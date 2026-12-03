@@ -62,8 +62,29 @@ typedef enum {
     REG( FPU, name, type, offsetof( mad_registers, x86.fpu.basereg )*8+startbit,        \
         size, FP, sublist, LX, fpulevel )
 
+/*
+ * This horrible crap is only here because the Microsoft C compiler is broken, and
+ * always has been. The problem has been there since Microsoft C 6.0 (1990) until
+ * at least MSVC 19.40, 30+ years later.
+ * The C standard (since C89) clearly says that the offsetof macro expands to
+ * an integer constant expression, which is naturaly perfectly good for sizing arrays,
+ * initializing, case statement, etc. etc. But for whatever reason Microsoft's offsetof
+ * has no trouble with taking the offset of an array within a struct, but refuses to
+ * deal with individual array members.
+ * So we do it the hard way and calculate the offsets ourselves. Ugh!
+ */
+#ifndef _MSC_VER
 #define FPU_STK( num )  \
     FPU( st##num, EXTENDED, reg[num], 0, 80, NULL, L1 )
+#else
+#define FPU_REG( name, type, regno, startbit, size, sublist, fpulevel )   \
+    REG( FPU, name, type, (offsetof( mad_registers, x86.fpu.reg ) + \
+        ((regno) * sizeof( ((mad_registers *)0)->x86.fpu.reg[0] )))*8+startbit,        \
+        size, FP, sublist, LX, fpulevel )
+
+#define FPU_STK( num )  \
+    FPU_REG( st##num, EXTENDED, num, 0, 80, NULL, L1 )
+#endif
 
 #define FPU_SW( name, fpulevel )        \
     FPU( name, BYTE, sw, SHIFT_##name, LEN_##name, NULL, fpulevel )
@@ -71,13 +92,27 @@ typedef enum {
 #define FPU_CW( name, fpulevel )        \
     FPU( name, BYTE, cw, SHIFT_##name, LEN_##name, NULL, fpulevel )
 
+#ifndef _MSC_VER
 #define MMX( num )      \
     REG( MMX, mm##num, U64, offsetof( mad_registers, x86.mmx.mm[num] )*8,\
     64, MM, MMXSubList##num, L5, LX )
+#else
+#define MMX( num )      \
+    REG( MMX, mm##num, U64, (offsetof( mad_registers, x86.mmx.mm) + \
+        ((num) * sizeof( ((mad_registers *)0)->x86.mmx.mm[0] )))*8,\
+        64, MM, MMXSubList##num, L5, LX )
+#endif
 
+#ifndef _MSC_VER
 #define XMM( num )      \
     REG( XMM, xmm##num, U128, offsetof( mad_registers, x86.xmm.xmm[num] )*8,\
     128, XMM, XMMSubList##num, L6, LX )
+#else
+#define XMM( num )      \
+    REG( XMM, xmm##num, U128, (offsetof( mad_registers, x86.xmm.xmm ) + \
+        ((num) * sizeof( ((mad_registers *)0)->x86.xmm.xmm[0] )))*8,\
+    128, XMM, XMMSubList##num, L6, LX )
+#endif
 
 #define MXCSR( name )        \
     REG( XMM_mxcsr, name, BYTE, offsetof( mad_registers, x86.xmm.mxcsr )*8 + SHIFT_mxcsr_##name, \
@@ -85,10 +120,22 @@ typedef enum {
 
 
 /* forward definitions */
+#ifndef _MSC_VER
 static const x86_reg_info       * const EFLRegList[];
 static const x86_reg_info       * const SWRegList[];
 static const x86_reg_info       * const CWRegList[];
 static const x86_reg_info       * const MXCSRRegList[];
+#else
+/* The Microsoft C compiler appears to be deficient and won't
+ * accept the forward array declarations without specifying
+ * a size. So we hack it by hardcoding the sizes, it's not like
+ * they will change very often or at all.
+ */
+static const x86_reg_info       * const EFLRegList[13];
+static const x86_reg_info       * const SWRegList[16];
+static const x86_reg_info       * const CWRegList[11];
+static const x86_reg_info       * const MXCSRRegList[16];
+#endif
 
 /* register definitions */
 CPU( eax, DWORD, eax, 0, 32, NULL, L3 );
@@ -239,6 +286,7 @@ NULL };
 #define XMMS_d  32
 #define XMMS_q  64
 
+#ifndef _MSC_VER
 #define MMX_SUBREG( s, i, reg ) \
     REG( MMX##reg, s##i, s,     \
     offsetof( mad_registers, x86.mmx.mm[reg] )*8 + MMXS_##s * i,\
@@ -248,6 +296,20 @@ NULL };
     REG( XMM##reg, s##i, s,     \
     offsetof( mad_registers, x86.xmm.xmm[reg] )*8 + XMMS_##s * i,\
     XMMS_##s, XMM, NULL, L6, LX )
+#else
+#define MMX_SUBREG( s, i, reg ) \
+    REG( MMX##reg, s##i, s,     \
+        (offsetof( mad_registers, x86.mmx.mm) + \
+        ((reg) * sizeof( ((mad_registers *)0)->x86.mmx.mm[0] )))*8 + MMXS_##s * i,\
+        MMXS_##s, MM, NULL, L5, LX )
+
+#define XMM_SUBREG( s, i, reg ) \
+    REG( XMM##reg, s##i, s,     \
+        (offsetof( mad_registers, x86.xmm.xmm ) + \
+        ((reg) * sizeof( ((mad_registers *)0)->x86.xmm.xmm[0] )))*8 + XMMS_##s * i,\
+        XMMS_##s, XMM, NULL, L6, LX )
+
+#endif
 
 #define MMX_SUBLIST( n )        \
         MMX_SUBREG( b, 0, n )   \
@@ -1947,6 +2009,7 @@ void DIGENTRY MIRegUpdateEnd( mad_registers *mr, unsigned flags, unsigned bit_st
     case offsetof( mad_registers, x86.fpu.tag ) * 8 + 14:
         MCNotify( MNT_REDRAW_REG, (void *)&RegSet[FPU_REG_SET] );
         break;
+#ifndef _MSC_VER
     case offsetof( mad_registers, x86.fpu.reg[0] ) * 8:
     case offsetof( mad_registers, x86.fpu.reg[1] ) * 8:
     case offsetof( mad_registers, x86.fpu.reg[2] ) * 8:
@@ -1955,6 +2018,17 @@ void DIGENTRY MIRegUpdateEnd( mad_registers *mr, unsigned flags, unsigned bit_st
     case offsetof( mad_registers, x86.fpu.reg[5] ) * 8:
     case offsetof( mad_registers, x86.fpu.reg[6] ) * 8:
     case offsetof( mad_registers, x86.fpu.reg[7] ) * 8:
+#else
+    /* See above for why this ugliness is needed for Microsoft C. */
+    case (offsetof( mad_registers, x86.fpu.reg ) + (0 * sizeof( ((mad_registers *)0)->x86.fpu.reg[0] ))) * 8:
+    case (offsetof( mad_registers, x86.fpu.reg ) + (1 * sizeof( ((mad_registers *)0)->x86.fpu.reg[0] ))) * 8:
+    case (offsetof( mad_registers, x86.fpu.reg ) + (2 * sizeof( ((mad_registers *)0)->x86.fpu.reg[0] ))) * 8:
+    case (offsetof( mad_registers, x86.fpu.reg ) + (3 * sizeof( ((mad_registers *)0)->x86.fpu.reg[0] ))) * 8:
+    case (offsetof( mad_registers, x86.fpu.reg ) + (4 * sizeof( ((mad_registers *)0)->x86.fpu.reg[0] ))) * 8:
+    case (offsetof( mad_registers, x86.fpu.reg ) + (5 * sizeof( ((mad_registers *)0)->x86.fpu.reg[0] ))) * 8:
+    case (offsetof( mad_registers, x86.fpu.reg ) + (6 * sizeof( ((mad_registers *)0)->x86.fpu.reg[0] ))) * 8:
+    case (offsetof( mad_registers, x86.fpu.reg ) + (7 * sizeof( ((mad_registers *)0)->x86.fpu.reg[0] ))) * 8:
+#endif
         if( flags & RF_FPREG ) {
             unsigned    index;
 

@@ -31,11 +31,11 @@
 
 
 #include <errno.h>
-#include <unistd.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <unistd.h>
 #include "misc.h"
 #include "getopt.h"
 #include "argvrx.h"

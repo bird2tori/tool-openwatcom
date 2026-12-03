@@ -56,7 +56,6 @@ void CCusage( void )
 #else
 
 #include <conio.h>
-#include <unistd.h>
 
 
 #ifdef __OSI__

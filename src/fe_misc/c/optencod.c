@@ -276,7 +276,7 @@ static void dumpUsage( void )
     for( p = validTargets; *p; ++p ) {
         fprintf( stderr, "%s ", *p );
     }
-    fprintf( stderr, "\n", *p );
+    fprintf( stderr, "\n" );
 }
 
 static void emitPrintf( unsigned depth, char *msg, ... )
@@ -1758,7 +1758,7 @@ static void emitUsageH( void )
     }
     fprintf( ufp, "\"" );
     s = tokbuff;
-    while( q = strchr( s, '"' ) ) {
+    while( (q = strchr( s, '"' )) ) {
         // replace " with \"
         *q = '\0';
         fprintf( ufp, "%s\\\"", s );

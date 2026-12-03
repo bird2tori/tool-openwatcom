@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  POSIX sleep utility.
 *
 ****************************************************************************/
 
@@ -67,7 +66,7 @@ void main( int argc, char **argv )
         secs  = 0;
 
         op = argv[1];
-        for( p = argv[1]; *p != NULL; p++ ) {
+        for( p = argv[1]; *p != '\0'; p++ ) {
             switch( *p ) {
                 case 'h':
                     *p = 0;
@@ -91,6 +90,10 @@ void main( int argc, char **argv )
             }
         }
         secs += atoi( op ) + 60*mins + 3600*hours;
+#ifdef _MSC_VER
+        _sleep( secs * 1000 );
+#else
         sleep( secs );
+#endif
     }
 }

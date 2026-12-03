@@ -40,10 +40,9 @@
 #include "zoiks.h"
 #include "feprotos.h"
 #include "cgaux.h"
+#include "rgtbl.h"
 
 
-extern  hw_reg_set      InLineParm(hw_reg_set,hw_reg_set);
-extern  reg_list        *ParmChoices(type_class_def);
 extern  hw_reg_set      ParmRegConflicts(hw_reg_set);
 
 extern  type_length     ParmAlignment( type_def *tipe ) {

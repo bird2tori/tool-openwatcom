@@ -45,7 +45,6 @@
 
 #include <stdlib.h>
 #include <ctype.h>
-#include <process.h>
 
 
 // Extension of a .HLP file.
@@ -53,71 +52,38 @@ static char const   HlpExt[] = ".hlp";
 
 
 //  Memory tracking (debug version only)
-#ifdef TRACKER
+#ifdef TRMEM
 static Memory bogus;
 #endif
 
 
-int main( int argc, char *[] )
+int main( int argc, char **argv )
 {
-    if( argc < 2 || argc > 3 ) {
-        HCWarning( USAGE );
-        return( -1 );
-    }
-
-    // Parse the command line.
-    char    cmdline[80];
-    char    *pfilename, *temp;
+    char    *pfilename = NULL;
     int     quiet = 0;
 
-    getcmd( cmdline );
-    temp = cmdline;
-    pfilename = NULL;
-    while( *temp != '\0' && isspace( *temp ) ) {
-        temp++;
-    }
-    if( *temp == '-' || *temp == '/' ) {
-        temp++;
-        if( (*temp != 'q' && *temp != 'Q') || !isspace( *(temp+1) ) ) {
-            HCWarning( USAGE );
-            return( -1 );
-        } else {
-            quiet = 1;
-            temp++;
-            while( *temp != '\0' && isspace( *temp ) ) {
-                temp++;
-            }
-            if( *temp == '\0' ) {
-                HCWarning( USAGE );
-                return( -1 );
-            } else {
-                pfilename = temp;
-            }
-        }
-    } else if( *temp != '\0' ) {
-        pfilename = temp++;
-        while( *temp != '\0' && *temp != '/' && *temp != '-' ) {
-            temp++;
-        }
-        if( *temp != '\0' ) {
-            *temp = '\0';
-            temp++;
-            if( *temp != 'q' && *temp != 'Q' ) {
-                HCWarning( USAGE );
-                return( -1 );
-            } else {
-                temp++;
-                while( *temp != '\0' && isspace( *temp ) ) {
-                    temp++;
-                }
-                if( *temp != '\0' ){
-                    HCWarning( USAGE );
-                    return( -1 );
-                } else {
+    // Parse the command line.
+    if( argc == 3 ) {
+        if( argv[1][0] == '-'
+#ifndef __UNIX__
+            || argv[1][0] == '/'
+#endif
+            ) {
+            if( tolower( argv[1][1] ) == 'q' ) {
+                if( argv[1][2] == '\0' ) {
                     quiet = 1;
+                    pfilename = argv[2];
                 }
             }
         }
+    } else if( argc == 2 ) {
+        pfilename = argv[1];
+    }
+
+    if( !pfilename ) {
+        // Invalid command line arguments
+        HCWarning( USAGE );
+        return( -1 );
     }
 
     SetQuiet( quiet );

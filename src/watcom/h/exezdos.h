@@ -32,8 +32,6 @@
 #ifndef _EXEZDOS_H
 #define _EXEZDOS_H
 
-#pragma pack(push,1)
-
 typedef struct _zdos_exe_header {
     unsigned_32     signature;      /* signature to mark valid EXE file */
     unsigned_32     EIP;            /* initial EIP value                */
@@ -51,7 +49,5 @@ typedef struct _zdos_exe_header {
 } zdos_exe_header;
 
 #define ZDOS_SIGNATURE  0x20cd545a  /* 'ZT' followed by INT 20h         */
-
-#pragma pack(pop)
 
 #endif

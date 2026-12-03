@@ -72,7 +72,7 @@ extern  void            LayReg( hw_reg_set );
 extern  void            GCondFwait( void );
 extern  type_length     NewBase( name * );
 extern  int             GetLog2( unsigned_32 );
-extern  unsigned        UseRepForm( unsigned );
+extern  bool            UseRepForm( unsigned );
 
 /* forward declarations */
 extern  void            DoRelocConst( name *op, type_class_def kind );

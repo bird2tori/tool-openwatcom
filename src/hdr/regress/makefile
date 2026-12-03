@@ -3,7 +3,7 @@
 # wcl is a suitable alternative $(CC). An alternative will select 16-bit values.
 
 !ifndef CC
-CC = bwcl386
+CC = wcl386
 !endif
 
 all : .symbolic
@@ -58,7 +58,7 @@ int main( void )
     return( 0 );
 }
 <<
-!ifeq CC bwcl386
+!ifeq CC wcl386
     exercise | diff - <<
 CHAR_BIT      = 8
 CHAR_MAX      = 255
@@ -94,7 +94,6 @@ _UI16_MAX     = 65535
 _UI32_MAX     = 4294967295
 _UI64_MAX     = 18446744073709551615
 _UI8_MAX      = 255
-
 <<
 !else
     exercise | diff - <<
@@ -132,7 +131,6 @@ _UI16_MAX     = 65535
 _UI32_MAX     = 4294967295
 _UI64_MAX     = 18446744073709551615
 _UI8_MAX      = 255
-
 <<
 !endif
     rm -f exercise.*

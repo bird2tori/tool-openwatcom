@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Analyze new-expression and delete-expression.
 *
 ****************************************************************************/
 
@@ -737,6 +736,7 @@ PTREE AnalyseDelete(            // ANALYSE DELETE OPERATOR
             PTreeErrorExpr( data, WARN_DLT_PTR_TO_VOID );
         }
         opdel_scope = GetFileScope();
+        info = NULL;    // dummy assignment to silence warning
     } else {
         if( ! TypeDefined( cltype ) ) {
             // 5.3.5 para 5 can delete undef'd class ptr

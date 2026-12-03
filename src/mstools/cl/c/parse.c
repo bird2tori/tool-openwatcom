@@ -623,7 +623,6 @@ static void handle_debug_info( OPT_STORAGE *cmdOpts, int x )
     } else {
         hasBeenCalled = 1;
     }
-    Warning( "Using Dwarf debugging information" );
     prevValue = cmdOpts->debug_info;
 }
 
@@ -1223,6 +1222,24 @@ static int OPT_GET_NUMBER_DEFAULT( unsigned *p, unsigned value )
             return( 0 );
         }
     }
+    return( 1 );
+}
+
+
+/*
+ * Scan an id.  Leading whitespace is skipped.
+ */
+static int OPT_GET_ID( OPT_STRING **p )
+/*************************************/
+{
+    char *              str;
+
+    CmdScanWhitespace();
+    str = CmdScanString();
+    if( str == NULL ) {
+        return( 0 );
+    }
+    add_string( p, str );
     return( 1 );
 }
 

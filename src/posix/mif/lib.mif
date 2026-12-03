@@ -12,4 +12,7 @@ libobjs = &
     isdotdot.obj &
     lineprt.obj &
     quit.obj &
-    regexp.obj
+    regexp.obj &
+!ifdef bootstrap
+    clibext.obj
+!endif

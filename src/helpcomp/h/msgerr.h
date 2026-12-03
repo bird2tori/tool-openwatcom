@@ -24,17 +24,16 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Error messages for the Watcom .HLP compiler.
 *
 ****************************************************************************/
 
 
-//
-//  msgerr.h    --errors for the Watcom .HLP compiler.
-//
-
+#ifdef __UNIX__
+_MSGERR( USAGE, "Usage: whc [-q] {Project Filename|RTF filename}\n" ),
+#else   
 _MSGERR( USAGE, "Usage: whc [/q] {Project Filename|RTF filename}\n" ),
+#endif
 _MSGERR( BAD_EXT, "Project filenames can't end in \".HLP\" or \".PH\".\n" ),
 
 _MSGERR( PROGRAM_STOPPED, "The program was terminated abnormally.\n" ),

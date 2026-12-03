@@ -24,17 +24,9 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Classes to support the inclusion of images in .HLP files.
 *
 ****************************************************************************/
-
-
-//
-//  bmx.h   --Classes to support the inclusion of images
-//        in Windows helpfiles.
-//        For the Watcom .HLP compiler.
-//
 
 
 #ifndef BMX_H
@@ -156,6 +148,8 @@ class HFBitmaps
 
     // Assignment of HFBitmaps's is not permitted.
     HFBitmaps( HFBitmaps const & ){};
+    // No default constructor allowed
+    HFBitmaps( ){};
     HFBitmaps & operator=( HFBitmaps const & ) { return *this; };
 
 public:

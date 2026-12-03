@@ -139,7 +139,7 @@ extern  int     TrFreeSize( void *, unsigned, tracker * );
 
 static char *CopyStr( char *src, char *dest )
 {
-    while( *dest = *src ) {
+    while( (*dest = *src) ) {
         ++src;
         ++dest;
     }

@@ -24,13 +24,21 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  WCommandArgs class implementation.
 *
 ****************************************************************************/
 
 
 #include "wcmdargs.hpp"
+
+extern "C" {
+#ifdef __WATCOMC__
+    #include <process.h>
+#else
+    #include "clibext.h"
+#endif
+}
+
 
 
 WEXPORT WCommandArgs::WCommandArgs() {

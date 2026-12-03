@@ -50,30 +50,7 @@
 .extensions:
 .extensions: .exe .rex .exp .obj .c .asm
 
-.before
-!ifdef __UNIX__
-    @set WATCOM=$(%RELROOT)
-    @set INCLUDE=
-    @set DOS_INCLUDE=$(%WATCOM)/h
-    @set NT_INCLUDE=$(%WATCOM)/h
-    @set OS2_INCLUDE=$(%WATCOM)/h
-    @set QNX_INCLUDE=$(%WATCOM)/qh
-    @set LINUX_INCLUDE=$(%WATCOM)/lh
-    @set WINDOWS_INCLUDE=$(%WATCOM)/h/win:$(%WATCOM)/h
-    @set PATH=$(%WATCOM)/binl:$(%WATCOM)/binw:$(%PATH)
-!else
-    @set WATCOM=$(%RELROOT)
-    @set INCLUDE=
-    @set DOS_INCLUDE=$(%WATCOM)\h
-    @set NT_INCLUDE=$(%WATCOM)\h
-    @set OS2_INCLUDE=$(%WATCOM)\h
-    @set QNX_INCLUDE=$(%WATCOM)\qh
-    @set LINUX_INCLUDE=$(%WATCOM)\lh
-    @set WINDOWS_INCLUDE=$(%WATCOM)\h\win;$(%WATCOM)\h
-    @set PATH=$(%WATCOM)\binnt;$(%WATCOM)\binw;$(%PATH)
-!endif
-
-mathtest = ../c/mathtest.c
+mathtest = $(mathlib_dir)/c/mathtest.c
 
 comp_opts = -za99 -ox -d2 -zq -fo=$^*.obj
 link_opts = NAME $^* OPTION quiet, map DEBUG all

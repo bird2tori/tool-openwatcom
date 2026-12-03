@@ -4,6 +4,6 @@ host_os  = qnx
 host_cpu = 386
 extra_files = $(qnx)
 
-extra_c_flags += -4r
+extra_wcc_flags += -4r
 
 !include ../qnx.mif

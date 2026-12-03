@@ -17,7 +17,7 @@ gui_autodepends = .AUTODEPEND
 
 !include trmem.mif
 
-wv_objs = &
+dbg_objs = &
        guicreat.obj   &
        guihint.obj    &
        guihook.obj    &
@@ -59,10 +59,10 @@ mem_objs = &
        $(trmem_objs)
 
 
-objs = $(wv_objs) $(mem_objs)
+objs = $(dbg_objs) $(mem_objs)
 
 !ifeq sys_windowed 1
-libs = $(wpi_dir)/$(host_os)$(host_cpu)/wpi.lib $(commonui_dir)/$(host_os)$(host_cpu)/commonui.lib
+libs = $(wpi_dir)/$(host_os)$(host_cpu)/wpi.lib $(cmnui_dir)/$(host_os)$(host_cpu)/commonui.lib
 !endif
 
 !ifndef bootstrap
@@ -104,12 +104,12 @@ extra_c_flags_helpio += -fh=gui03.pch
 !endif
 
 !ifeq sys_windowed 1
-inc_dirs = -I. -I"../h" -I"../../h" -I"$(help_dir)/h" -I"$(wpi_dir)/h" -I"$(commonui_dir)/h"
+inc_dirs = -I. -I"../h" -I"../../h" -I"$(hlpview_dir)/h" -I"$(wpi_dir)/h" -I"$(cmnui_dir)/h"
 !else
-inc_dirs = -I. -I"../h" -I"../../h" -I"$(help_dir)/h" -I"$(ui_dir)/h"
+inc_dirs = -I. -I"../h" -I"../../h" -I"$(hlpview_dir)/h" -I"$(ui_dir)/h"
 !endif
 
-.c:     ../c;../../c;$(help_dir)/c;$(trmem_dir)
+.c:     ../c;../../c;$(hlpview_dir)/c;$(trmem_dir)
 .h:     ../h;../../h;$(wpi_dir)/h
 .msg:   ../../h
 
@@ -117,7 +117,7 @@ $(name).lib : _guimsgs.gh $(objs) $(extra_objs) $(sysobjs) $(libs) $(__MAKEFILES
         $(librarian) $(libflags) $(objs) $(extra_objs) $(sysobjs) $(libs)
 
 ./mkstr.exe: $(gui_dir)/c/mkstr.c $(gui_dir)/h/gui.msg
-        $(bld_cl) -I"$(gui_dir)/h" $(wcl_util_opts) $[@
+        $(host_cl) $(host_cl_opts) -I"$(gui_dir)/h" $[@
 
 _guimsgs.gh: ./mkstr.exe $(gui_dir)/h/gui.msg
         $[@ $^@ $(gui_msg_id_modifier)

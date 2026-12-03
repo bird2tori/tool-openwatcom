@@ -30,7 +30,7 @@
 ****************************************************************************/
 
 
-#include <io.h>
+#include <unistd.h>
 #include <fcntl.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -40,6 +40,7 @@
 #include "getopt.h"
 #include "argvrx.h"
 #include "argvenv.h"
+
                                         // Search flags:
 #define  M_SEARCH_INVERT        0x01    //      - invert sense of search
 #define  M_SEARCH_EXACT         0x02    //      - pattern must match entire line

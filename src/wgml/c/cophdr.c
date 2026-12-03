@@ -104,8 +104,7 @@ cop_file_type parse_header( FILE * in_file )
         return( file_error );
     }
 
-    text_version[0x0b] = '\0';
-    if( strcmp( text_version, "V4.1 PC/DOS" ) ) {
+    if( memcmp( text_version, "V4.1 PC/DOS", 0x0b ) ) {
         return( not_bin_dev );
     }
 

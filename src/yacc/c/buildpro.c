@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Build YACC productions.
 *
 ****************************************************************************/
 
@@ -45,6 +44,8 @@ index_t nitem;
 
 a_sym   **symtab, *symlist, *startsym, *eofsym, *goalsym, *nosym, *errsym;
 a_pro   **protab, *startpro;
+
+unsigned sym_serial = 1;
 
 a_sym   *addsym( char *s );
 a_pro   *addpro( a_sym *sym, a_sym **rhs, int n );
@@ -125,6 +126,7 @@ a_sym *addsym( char *s )
     if( *sym == NULL ) {
         p = CALLOC( 1, a_sym );
         p->name = DUPSTR( s );
+        p->sn = sym_serial++;
         *sym = p;
     }
     return( *sym );
@@ -136,7 +138,7 @@ a_pro *addpro( a_sym *sym, a_sym **rhs, int n )
     size_t      amt;
     int         i;
 
-    amt = sizeof( a_pro ) + n * sizeof( an_item );
+    amt = sizeof( a_pro ) + (n + 1) * sizeof( an_item );
     pro = (a_pro *)calloc( amt, sizeof( char ) );
     pro->pidx = npro++;
     for( i = 0; i < n; ++i ) {

@@ -1610,7 +1610,16 @@ static  an  TNCallback( tn node )
 
 
 
-an  TNFlow( tn node )
+an
+/* On macOS Sonoma with clang 17.0.0 there appears to be a compiler
+ * bug which calls NotAddrGen with a null pointer despite the null
+ * pointer check right above the call.
+ * As a workaround, disable optimizations for this function.
+ */
+#if defined(__APPLE__) && (__clang_major__ == 17)
+__attribute((optnone))
+#endif
+TNFlow( tn node )
 /********************
     generate basic blocks for a flow of control node
 */

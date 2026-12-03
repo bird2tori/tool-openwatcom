@@ -260,7 +260,7 @@ unsigned ReqProg_load( void )
             if( ptrace( PTRACE_TRACEME, 0, NULL, NULL ) < 0 ) {
                 exit( 1 );
             }
-            execve( exe_name, (const char **)args, (const char **)dbg_environ );
+            execve( exe_name, args, dbg_environ );
             exit( 1 ); /* failsafe */
         }
         setpgid( 0, save_pgrp );

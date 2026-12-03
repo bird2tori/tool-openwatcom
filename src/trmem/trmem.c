@@ -33,7 +33,7 @@
 #include <string.h>
 #include <ctype.h>
 
-#if defined( _M_IX86 )
+#if defined( __WATCOMC__ ) && defined( _M_IX86 )
 #include <i86.h>
 #endif
 
@@ -97,9 +97,8 @@ msg(PRT_LIST_3,         "%C %D %U %L %X" );
 
 #undef msg
 
-#define ALLOC_BYTE      0xCC    /* Filler for memory allocated by user. */
-#define MARKER_BYTE     0xA5    /* End-of-block marker to detect overruns. */
-#define FREED_BYTE      0xBD    /* Filler for freed memory. */
+#define ALLOC_BYTE      0xA5
+#define FREED_BYTE      0xBD
 
 /*
    SIZE_DELTA is the maximum allowed difference between the requested size
@@ -140,7 +139,9 @@ struct _trmem_internal {
 
 static int isValidChunk( entry_ptr, const char *, _trmem_who, _trmem_hdl );
 
+#ifdef __WATCOMC__
 #pragma warning 579 9;  // shut up pointer truncated warning
+#endif
 static void setSize( entry_ptr p, size_t size )
 {
     p->size = size ^ (size_t)p->mem ^ (size_t)p->who ^ (size_t)p;
@@ -150,9 +151,11 @@ static size_t getSize( entry_ptr p )
 {
     return( p->size ^ (size_t)p->mem ^ (size_t)p->who ^ (size_t)p );
 }
+#ifdef __WATCOMC__
 #pragma warning 579 4;  // reenable pointer truncated warning.
+#endif
 
-static char *stpcpy( char *dest, const char *src )
+static char *my_stpcpy( char *dest, const char *src )
 {
     *dest = *src;
     while( *dest ) {
@@ -240,7 +243,7 @@ static void trPrt( _trmem_hdl hdl, const char *fmt, ... )
             ch = *fmt++;
             switch( ch ) {
             case 'W':   /* "a1(a2):" */
-                ptr = stpcpy( ptr, va_arg( args, const char * ) );
+                ptr = my_stpcpy( ptr, va_arg( args, const char * ) );
                 who = va_arg( args, _trmem_who );
                 if( who != _TRMEM_NO_ROUTINE ) {
                     *ptr++ = '(';
@@ -262,7 +265,7 @@ static void trPrt( _trmem_hdl hdl, const char *fmt, ... )
 #endif
                 break;
             case 'S':   /* char * (string) pointer */
-                ptr = stpcpy( ptr, va_arg( args, char * ) );
+                ptr = my_stpcpy( ptr, va_arg( args, char * ) );
                 break;
             case 'U':   /* unsigned integer */
                 ui = va_arg( args, uint );
@@ -474,8 +477,7 @@ void *_trmem_alloc( size_t size, _trmem_who who, _trmem_hdl hdl )
     }
     mem = hdl->alloc( size + 1 );
     if( mem != NULL ) {
-        MEMSET( mem, ALLOC_BYTE, size );
-        *(unsigned char *)_PtrAdd( mem, size ) = MARKER_BYTE;
+        MEMSET( mem, ALLOC_BYTE, size + 1 );
         tr = allocEntry( hdl );
         if( tr != NULL ) {
             tr->mem = mem;
@@ -497,13 +499,16 @@ static int isValidChunk( entry_ptr tr, const char *rtn,
 {
     void *mem;
     size_t size;
+#if 0
     size_t blk_size;
+#endif
 
     size = getSize( tr );
     mem = tr->mem;
+#if 0
+    /* This code can only possibly work with the Watcom clib! */
     blk_size = *(size_t*)_PtrSub( mem, sizeof( size_t ) );
 #ifndef __NETWARE__
-#if 0
     if(( blk_size & 1 ) == 0 ) {
         trPrt( hdl, MSG_UNDERRUN_ALLOCATION, rtn, who, mem, tr->who, size );
         return( 0 );
@@ -515,7 +520,7 @@ static int isValidChunk( entry_ptr tr, const char *rtn,
     }
 #endif
 #endif
-    if( *(unsigned char *)_PtrAdd( mem, size ) != MARKER_BYTE ) {
+    if( *(unsigned char *)_PtrAdd( mem, size ) != ALLOC_BYTE ) {
         trPrt( hdl, MSG_OVERRUN_ALLOCATION, rtn, who, mem, tr->who, size );
         return( 0 );
     }
@@ -607,8 +612,7 @@ static void * ChangeAlloc( void *old, size_t size, _trmem_who who,
         }
         new_block = fn( NULL, size + 1 );
         if( new_block != NULL ) {
-            MEMSET( new_block, ALLOC_BYTE, size );
-            *(unsigned char *)_PtrAdd( new_block, size ) = MARKER_BYTE;
+            MEMSET( new_block, ALLOC_BYTE, size + 1 );
             tr = allocEntry( hdl );
             if( tr != NULL ) {
                 tr->mem = new_block;
@@ -640,9 +644,10 @@ static void * ChangeAlloc( void *old, size_t size, _trmem_who who,
     }
     old_size = getSize( tr );
     if( size > old_size ) {
-        MEMSET(_PtrAdd( new_block, old_size ), ALLOC_BYTE, size - old_size);
+        MEMSET(_PtrAdd( new_block, old_size ), ALLOC_BYTE, size + 1 - old_size);
+    } else {
+        *(unsigned char *)_PtrAdd( new_block, size ) = ALLOC_BYTE;
     }
-    *(unsigned char *)_PtrAdd( new_block, size ) = MARKER_BYTE;
     hdl->mem_used -= old_size;
     hdl->mem_used += size;
     if( hdl->mem_used > hdl->max_mem ) {
@@ -761,7 +766,7 @@ unsigned long _trmem_get_peak_usage( _trmem_hdl hdl ) {
     return hdl->max_mem;
 }
 
-#ifndef _M_IX86
+#if !(defined( __WATCOMC__ ) && defined( _M_IX86 ))
 _trmem_who  _trmem_guess_who( void )
 /**********************************/
 /* NYI: stubbed for now */

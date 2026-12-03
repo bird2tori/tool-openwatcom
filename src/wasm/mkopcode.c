@@ -33,12 +33,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watcom.h"
-#include "hash.h"
-#include "mkopcode.h"
 
-#include "asmops.h"
+#include "hash.h"
+#include "asmops.gh"
+
 #define MKOPCODE
 #include "asminsd.h"
+
+#include "mkopcode.h"
 
 char Chars[ 32000 ];
 
@@ -205,7 +207,7 @@ int main( int argc, char *argv[] )
     for( i = 0; i < count; i++ ) {
         word = Words[ i ].word;
         fprintf( out, "\t{\t%d,\t%d,\t%d,\t%d\t},\t/* %s */\n", pos_table[ i ],
-            strlen( word ), Words[ i ].index, index_table[ i ], 
+            (int)strlen( word ), Words[ i ].index, index_table[ i ], 
             get_enum_key( word ) );
     }
     fprintf( out, "\t{\t0,\t0,\t0,\t0\t}\t/* T_NULL */\n" );

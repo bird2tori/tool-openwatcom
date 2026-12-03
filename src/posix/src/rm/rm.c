@@ -31,6 +31,7 @@
 
 #include <stdio.h>
 #include <io.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
@@ -40,8 +41,11 @@
 #include "lineprt.h"
 #include "misc.h"
 #include "getopt.h"
-#include "filerx.h"
 #include "fnutils.h"
+#ifndef __WATCOMC__
+  #include "clibext.h"
+#endif
+#include "filerx.h"
 
 char                    *OptEnvVar = "rm";
 

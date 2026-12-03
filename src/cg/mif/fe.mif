@@ -2,7 +2,7 @@
 
 # target_cpu = 386 | i86 | ppc | axp | mps
 # host_cpu = 386 | ppc | axp
-# host_os  = nt | os2 | qnx | dos | linux | osx | bsd
+# host_os  = nt | os2 | qnx | dos | linux | osx | bsd | solaris
 
 !include $(as_dir)/mif/client.mif
 !include $(wasm_dir)/mif/client.mif
@@ -10,7 +10,7 @@
 !include $(cfloat_dir)/client.mif
 
 !ifdef bootstrap
-obj_dir = $(%OBJDIR)
+obj_dir = $(%OWOBJDIR)
 !else ifeq cg_dll 1
 obj_dir = $(host_os)$(host_cpu).dll
 !else ifeq $(proj_name)_rtdll 1
@@ -91,10 +91,10 @@ cg_libs = &
 !endif
 
 cg_debug_deps = &
-    $(cg_deps)
+    $(o_dir)/dmpinc.obj $(cg_deps)
 
 cg_debug_libs = &
-    $(cg_libs)
+    $(o_dir)/dmpinc.obj $(cg_libs)
 
 !ifndef cg_dll
 owl_debug_refs_axp_axp = , OWLDumpSymTab

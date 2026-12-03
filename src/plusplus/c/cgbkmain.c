@@ -63,7 +63,6 @@
 #include "fmtsym.h"
 #include "floatsup.h"
 #include "rtti.h"
-#include "cgdllcli.h"
 
 #ifndef NDEBUG
 #include "pragdefn.h"
@@ -470,6 +469,7 @@ static unsigned cgDestructGroup(// DESTRUCT UP TO STATE ENTRY
     COND_LABEL* lab_ring;       // - ring hdr. for conditional labels
 
     lab_ring = NULL;
+    virt_label = NULL;
     destructions = 0;
     cdtor = DTOR_NULL;
     try_se = NULL;
@@ -760,7 +760,7 @@ static STAB_OBJ* buildObjectStateTable( // BUILD STATE TABLE FOR OBJECT
                 obj->defn = StabDefnAllocate( DTRG_OBJECT );
 #ifndef NDEBUG
                 if( PragDbgToggle.dump_stab ) {
-                    printf( "State Table for static object: %x\n"
+                    printf( "State Table for static object: %p\n"
                           , &obj->defn->state_table );
                 }
 #endif
@@ -992,6 +992,7 @@ static SYMBOL saveGenedExpr(    // SAVE OPTIONAL GENERATED EXPRESSION
         }
         break;
       DbgDefault( "saveGenedExpr -- too many temps" );
+        temp = NULL;  // silence warning
     }
     return temp;
 }
@@ -1253,6 +1254,8 @@ static cg_name accessAuto(      // get cg_name for an auto var
             cgname = CgSymbol( fctl->return_symbol );
         } else if( file_ctl->s.opt_retn_ref ) {
             cgname = IbpFetchRef( fctl->return_symbol );
+        } else {
+            cgname = NULL; // TODO: Is this case valid?
         }
     } else {
         sym = SymTrans( sym );
@@ -1344,19 +1347,41 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
     cg_type exprn_type;         // - current expression type
     cg_type lvalue_type;        // - current lvalue expression type
     cg_name op1;                // - operand [1]
-    cg_name op2;                // - operand [2]
+    cg_name op2 = NULL;         // - operand [2]
     cg_name op3;                // - operand [3]
     cg_type indexing_type;      // - type of array being indexed
-    unsigned ptr_offset;        // - offset set by IC_DATA_PTR_OFFSET
-    unsigned data_size;         // - size set by IC_DATA_SIZE
-    segment_id curr_seg;        // - current segment
+    unsigned ptr_offset = 0;    // - offset set by IC_DATA_PTR_OFFSET
+    unsigned data_size  = 0;    // - size set by IC_DATA_SIZE
+    segment_id curr_seg = 0;    // - current segment
     cg_op cg_opcode;            // - opcode for code generator
-    SRCFILE current_src;        // - current source file
+    SRCFILE current_src = NULL; // - current source file
     SYMBOL vf_exact_ind;        // - exact function for indirect virt. call
     unsigned ic_sp;             // - IC parm stack pointer
     CGVALUE ic_parms[IC_PARM_STACK_SIZE]; // - parm stack for complex ICs
     SYMBOL dtor_last_reqd;      // - dtor set by IC_SCOPE_CALL_CDTOR
     unsigned dtor_kind;         // - DTC_... when ctor called
+                                // Virtual Base reference with inlined args
+    target_offset_t vbr_exact  = 0; // exact for virtual base
+    target_offset_t vbr_delta  = 0; // delta for virtual base
+    target_offset_t vbr_offset = 0; // offset to virtual base ptr.
+    target_offset_t vbr_index  = 0; // index for virtual base
+                                // Virtual Function reference with inlined args
+    boolean vf_call;            // TRUE ==> virtual call gen'ed
+    target_offset_t vf_adj_this;// adjustment for "this" on virt call
+    target_offset_t vf_adj_retn;// adjustment for return on virt call
+
+    target_offset_t vf_offset = 0;  // offset to virtual function ptr
+    target_offset_t vf_index  = 0;  // index for virtual function
+    cg_name vf_ptr = NULL;      // pre-computation of vf_ptr
+    SYMBOL vf_this = NULL;      // this for function (bound ?)
+                                // IC_CATCH_xxx
+    SE* try_se = NULL;          // try SE for catch
+    SE* catch_se = NULL;        // catch SE
+                                // IC_DLT_DTOR_xxx
+    target_size_t elem_size = 0;// size of element
+    SE* se_dlt = NULL;          // SE entry created
+                                // IC_INIT_REF_xxx
+    cg_name set_expr = NULL;    // expression for set
 
     static cg_op cg_opcodes[] ={// - opcodes for code generator
     #include "ppopscop.h"
@@ -1368,6 +1393,7 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
     ic_sp = 0;
     dtor_kind = 0;
     dtor_last_reqd = NULL;
+    exprn_type = lvalue_type = indexing_type = TY_LAST_FREE; // invalid value
     for( ; ; ) {
         ins = CgioReadIC( file_ctl );
         if( ins->opcode == IC_EOF ) break;
@@ -1397,7 +1423,7 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
             for( ctr = ins_value.uvalue; ctr > 0; -- ctr ) {
                 lab = VstkPush( &stack_labs_cs );
                 *lab = BENewLabel();
-                dump_label( printf( "LabCs Push %d %x\n"
+                dump_label( printf( "LabCs Push %d %p\n"
                                   , VstkDimension( &stack_labs_cs )
                                   , *lab ) );
             }
@@ -1406,7 +1432,7 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
           case IC_LABFREE_CS :              // FREE CONTROL-SEQUENCE LABELS
             dump_label( printf( "LabCs Pop %d %d\n"
                               , VstkDimension( &stack_labs_cs )
-                              , ins_value.uvalue
+                              , (int)ins_value.uvalue
                               ) );
             CgLabelsPop( &stack_labs_cs, ins_value.uvalue );
             break;
@@ -1415,7 +1441,7 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
           { label_handle *label;            // - goto label
             label = VstkPush( &stack_goto_near );
             *label = BENewLabel();
-            dump_label( printf( "LabGoTo Push %d %x\n"
+            dump_label( printf( "LabGoTo Push %d %p\n"
                               , VstkDimension( &stack_goto_near )
                               , *label ) );
           } break;
@@ -1425,8 +1451,8 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
             lab = VstkIndex( &stack_labs_cs
                            , fctl->base_labs_cs + ins_value.uvalue );
             CgLabel( *lab );
-            dump_label( printf( "LabCs Def %d %x\n"
-                              , fctl->base_labs_cs + ins_value.uvalue
+            dump_label( printf( "LabCs Def %d %p\n"
+                              , (int)(fctl->base_labs_cs + ins_value.uvalue)
                               , *lab ) );
           } break;
 
@@ -1435,8 +1461,8 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
             label = VstkIndex( &stack_goto_near
                              , fctl->base_goto_near + ins_value.uvalue );
             CgLabel( *label );
-            dump_label( printf( "LabGoto Def %d %x\n"
-                              , fctl->base_goto_near + ins_value.uvalue
+            dump_label( printf( "LabGoto Def %d %p\n"
+                              , (int)(fctl->base_goto_near + ins_value.uvalue)
                               , *label ) );
           } break;
 
@@ -1445,8 +1471,8 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
             lab = VstkIndex( &stack_labs_cs
                            , fctl->base_labs_cs + ins_value.ivalue );
             op2 = *lab;
-            dump_label( printf( "LabCs Set %d %x\n"
-                              , fctl->base_labs_cs + ins_value.uvalue
+            dump_label( printf( "LabCs Set %d %p\n"
+                              , (int)(fctl->base_labs_cs + ins_value.uvalue)
                               , op2 ) );
           } break;
 
@@ -1455,8 +1481,8 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
             label = VstkIndex( &stack_goto_near
                              , fctl->base_goto_near + ins_value.uvalue );
             op2 = *label;
-            dump_label( printf( "LabGoto Set %d %x\n"
-                              , fctl->base_goto_near + ins_value.uvalue
+            dump_label( printf( "LabGoto Set %d %p\n"
+                              , (int)(fctl->base_goto_near + ins_value.uvalue)
                               , op2 ) );
           } break;
 
@@ -1470,7 +1496,7 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
                 op1 = NULL;
             }
             CgControl( ins_value.uvalue, op1, type, op2 );
-            dump_label( printf( "Goto near %x %x\n"
+            dump_label( printf( "Goto near %p %p\n"
                               , op1
                               , op2 ) );
           } break;
@@ -1483,7 +1509,7 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
           { label_handle select;
             select = CgSwitchBeg( fctl );
             CGControl( O_GOTO, NULL, select );
-            dump_label( printf( "Goto switch beg %x\n", select ) );
+            dump_label( printf( "Goto switch beg %p\n", select ) );
           } break;
 
           case IC_SWITCH_CASE :             // SWITCH : CASE
@@ -2609,9 +2635,6 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
             CondInfoPop();
             break;
 
-        {
-            cg_name set_expr;       // expression for set
-
           case IC_INIT_REF_BEG :    // START OF DTORABLE REF INIT
           { SE* se;                 // - state entry
             se = dtorAutoSymbol( fctl, ins_value.pvalue );
@@ -2645,20 +2668,10 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
             CgExprPush( top_expr, top_type );
           } break;
 
-        }
 
 //
 //          Virtual Function reference with inlined args
 //
-        {
-            boolean vf_call;            // TRUE ==> virtual call gen'ed
-            target_offset_t vf_offset;  // offset to virtual function ptr
-            target_offset_t vf_index;   // index for virtual function
-            target_offset_t vf_adj_this;// adjustment for "this" on virt call
-            target_offset_t vf_adj_retn;// adjustment for return on virt call
-            SYMBOL vf_this;             // this for function (bound ?)
-            cg_name vf_ptr;             // pre-computation of vf_ptr
-
           case IC_CALL_EXEC_VFUN :      // EXECUTE VIRTUAL FUNCTION CALL
           { call_handle handle;         // - handle for call
             target_offset_t retn_adj;   // - return adjustment
@@ -2734,44 +2747,35 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
             CgExprPush( op, exprn_type );
           } break;
 
-        }
-
 //
 //          Virtual Base reference with inlined args
 //
-        {
-            target_offset_t vb_exact;   // exact for virtual base
-            target_offset_t vb_delta;   // delta for virtual base
-            target_offset_t vb_offset;  // offset to virtual base ptr.
-            target_offset_t vb_index;   // index for virtual base
-
-          case IC_VB_EXACT :        // SET vb_exact
-            vb_exact = ins_value.uvalue;
+          // uses vbr_xxx variables
+          case IC_VB_EXACT :        // SET vbr_exact
+            vbr_exact = ins_value.uvalue;
             break;
 
-          case IC_VB_DELTA :        // SET vb_delta
-            vb_delta = ins_value.uvalue;
+          case IC_VB_DELTA :        // SET vbr_delta
+            vbr_delta = ins_value.uvalue;
             break;
 
-          case IC_VB_OFFSET :       // SET vb_offset
-            vb_offset = ins_value.uvalue;
+          case IC_VB_OFFSET :       // SET vbr_offset
+            vbr_offset = ins_value.uvalue;
             break;
 
-          case IC_VB_INDEX :        // SET vb_index
-            vb_index = ins_value.uvalue;
+          case IC_VB_INDEX :        // SET vbr_index
+            vbr_index = ins_value.uvalue;
             break;
 
           case IC_VB_FETCH :        // FETCH VBASE PTR
           { cg_name op;             // - operand
             op = IbpFetchVbRef( ins_value.pvalue
-                              , vb_delta
-                              , vb_exact
-                              , vb_offset
-                              , vb_index );
+                              , vbr_delta
+                              , vbr_exact
+                              , vbr_offset
+                              , vbr_index );
             CgExprPush( op, exprn_type );
           } break;
-
-        }
 
 //
 //          TEST OF EXTRA ARG
@@ -2863,10 +2867,6 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
           } break;
 
 
-        {
-            target_size_t elem_size;        // size of element
-            SE* se_dlt;                     // SE entry created
-
           case IC_DLT_DTOR_SIZE :           // SET SIZE OF ELEMENT
             elem_size = ins_value.uvalue;
             break;
@@ -2890,8 +2890,6 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
           case IC_DLT_DTORED :              // DTORABLE ELEMENT DTORED
             DtorForDelEnd( fctl, se_dlt );
             break;
-
-        }
 
           case IC_DTORABLE_INIT :           // INITIALIZATION OF DTORABLE
             fctl->ctor_test = TRUE;
@@ -2943,9 +2941,7 @@ static FN_CTL* emit_virtual_file( // EMIT A VIRTUAL FILE
           } break;
 
 
-        { SE* try_se;                       // try SE for catch
-          SE* catch_se;                     // catch SE
-
+        { 
           case IC_CATCH_VAR :               // SET TRY_IMPL FOR CATCH
             try_se = stateTableTryBlk( tryImpl( ins_value.pvalue ) );
             FstabSetSvSe( FstabPrevious( try_se ) );
@@ -3347,75 +3343,69 @@ void CgBackEnd(                 // BACK-END CONTROLLER
     }
 #endif
     CtxSetContext( CTX_CG_FUNC );
-    if( BEDLLLoad( NULL ) ) {
-        cg_info = BEInitCg( GenSwitches, TargetSwitches, OptSize, CpuSwitches );
-        if( ! cg_info.success ) {
-            CErr1( ERR_CODEGEN_CANT_INITIALIZE );
-            CSuicide();
-#ifndef NDEBUG
-        } else if( cg_info.version.revision != II_REVISION ) {
-            CFatal( "Incorrect Code Generator version" );
-#endif
-        } else {
-            ExitPointAcquire( cgback );
-            SegmentCgInit();
-            BEStart();
-            CgBackStatHandlesInit();
-            thisSym = AllocSymbol();
-            thisSym->id = SC_AUTO;
-            cdtorSym = AllocSymbol();
-            cdtorSym->id = SC_AUTO;
-            statics = NULL;
-            if( GenSwitches & DBG_DF ){
-                DwarfDebugInit();
-                DwarfDebugEmit();
-            }else{
-                SymbolicDebugInit();
-                SymbolicDebugEmit();
-            }
-#ifdef FASTCG
-            if( GenSwitches & NO_OPTIMIZATION ) {
-                extern void InitExpressCode(int,int);
-                InitExpressCode( SEG_CONST2, 1 );
-            }
-#endif
-//            MstabInit();
-            CgioWalkFiles( &process_virtual_file );
-            writeVirtualFile( data_file );
-//            MstabGenerate();
-            do {
-                CgCmdsGenerate();
-                ThrowRoGen();
-                BeGenTypeSignatures();
-                sig_thunk_genned = FALSE;
-                BeGenRttiInfo();
-                CgioWalkThunks( &process_thunk );
-            } while( sig_thunk_genned );
-            freeObjTables();
-            CgioWalkFiles( &CgioFreeFile );
-            if( GenSwitches & DBG_DF ){
-                DwarfDebugFini();
-            }else{
-                SymbolicDebugFini();
-            }
-            CtxSetContext( CTX_CG_OPT );
-            if( ErrCount != 0 ) {
-                BEAbort();
-            }
-            BEStop();
-            // BEStop() can generate some back handles that must be freed
-            CgBackFreeFileHandles();
-            StringWalk( &undefine_string_const );
-            CgBackStatHandlesFini();
-            BEFiniCg();
-            ExitPointRelease( cgback );
-            FreeSymbol( thisSym );
-            FreeSymbol( cdtorSym );
-        }
-        BEDLLUnload();
-    } else {
+    cg_info = BEInitCg( GenSwitches, TargetSwitches, OptSize, CpuSwitches );
+    if( ! cg_info.success ) {
         CErr1( ERR_CODEGEN_CANT_INITIALIZE );
         CSuicide();
+#ifndef NDEBUG
+    } else if( cg_info.version.revision != II_REVISION ) {
+        CFatal( "Incorrect Code Generator version" );
+#endif
+    } else {
+        ExitPointAcquire( cgback );
+        SegmentCgInit();
+        BEStart();
+        CgBackStatHandlesInit();
+        thisSym = AllocSymbol();
+        thisSym->id = SC_AUTO;
+        cdtorSym = AllocSymbol();
+        cdtorSym->id = SC_AUTO;
+        statics = NULL;
+        if( GenSwitches & DBG_DF ){
+            DwarfDebugInit();
+            DwarfDebugEmit();
+        }else{
+            SymbolicDebugInit();
+            SymbolicDebugEmit();
+        }
+#ifdef FASTCG
+        if( GenSwitches & NO_OPTIMIZATION ) {
+            extern void InitExpressCode(int,int);
+            InitExpressCode( SEG_CONST2, 1 );
+        }
+#endif
+//      MstabInit();
+        CgioWalkFiles( &process_virtual_file );
+        writeVirtualFile( data_file );
+//      MstabGenerate();
+        do {
+            CgCmdsGenerate();
+            ThrowRoGen();
+            BeGenTypeSignatures();
+            sig_thunk_genned = FALSE;
+            BeGenRttiInfo();
+            CgioWalkThunks( &process_thunk );
+        } while( sig_thunk_genned );
+        freeObjTables();
+        CgioWalkFiles( &CgioFreeFile );
+        if( GenSwitches & DBG_DF ){
+            DwarfDebugFini();
+        }else{
+            SymbolicDebugFini();
+        }
+        CtxSetContext( CTX_CG_OPT );
+        if( ErrCount != 0 ) {
+            BEAbort();
+        }
+        BEStop();
+        // BEStop() can generate some back handles that must be freed
+        CgBackFreeFileHandles();
+        StringWalk( &undefine_string_const );
+        CgBackStatHandlesFini();
+        BEFiniCg();
+        ExitPointRelease( cgback );
+        FreeSymbol( thisSym );
+        FreeSymbol( cdtorSym );
     }
 }
 
@@ -3441,7 +3431,7 @@ void FEGenProc(                 // INLINE SUPPORT
         printf( "start of inline function: %s\n"
               , DbgSymNameFull( sym ) );
         if( PragDbgToggle.dump_stab ) {
-            printf( "   positions: state-table(%x) call(%x)\n"
+            printf( "   positions: state-table(%p) call(%p)\n"
                   , FstabCurrPosn()
                   , curr );
         }
@@ -3460,7 +3450,7 @@ void FEGenProc(                 // INLINE SUPPORT
         printf( "end of inline function: %s\n"
               , DbgSymNameFull( sym ) );
         if( PragDbgToggle.dump_stab ) {
-            printf( "   positions: state-table(%x) marked_posn(%x)\n"
+            printf( "   positions: state-table(%p) marked_posn(%p)\n"
                   , FstabCurrPosn()
                   , FstabMarkedPosn() );
         }

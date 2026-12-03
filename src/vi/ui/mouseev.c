@@ -99,7 +99,7 @@ void PopMouseEventHandler( void )
         hookHead = hookHead->next;
         MemFree( mh );
     } else {
-#ifndef NDEBUG
+#ifdef DBG
         Message1( "Popped null mouse event handler!!!" );
         while( getch() != ' ' );
 #endif

@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Watcom globals processing.
 *
 ****************************************************************************/
 
@@ -160,7 +159,7 @@ static search_result LkupGblName( section_info *inf, imp_mod_handle cim,
     gbl_link            *lnk_array;
     gbl_info            *gbl;
     hash_link           lnk_off;
-    int                 (*compare)(void const*,void const*,unsigned);
+    int                 (*compare)(const char *, const char *, size_t);
     char                *gblname;
     size_t              gbllen;
     char                *nam;
@@ -178,7 +177,7 @@ static search_result LkupGblName( section_info *inf, imp_mod_handle cim,
     search_result       sr;
 
     sr = SR_NONE;
-    compare = lc->case_sensitive ? &memcmp : &memicmp;
+    compare = lc->case_sensitive ? strncmp : strncasecmp;
 
     lkup_dtor = (lc->type == ST_DESTRUCTOR);
     /* only want to hash the source code portion of the name */
@@ -348,6 +347,7 @@ search_result LookupGblAddr( imp_image_handle *ii, address addr,
     SET_GBLNAMEOFF( ii );
     inf = FindInfo( ii, is->im );
     curr = inf->gbl;
+    sr = SR_NONE;
     for( ;; ) {
         if( curr == NULL ) break;
         if( addr.sect_id == 0 || addr.sect_id == inf->sect_id ) {

@@ -56,7 +56,7 @@ WCLASS WString : public WObject
                 virtual WString& self() { return *this; }
 #endif
                 virtual bool WEXPORT isEqual( const WObject* ) const;
-                virtual bool WEXPORT operator==( char* cstring ) const;
+                virtual bool WEXPORT operator==( const char* cstring ) const;
                 virtual bool operator==( WObject const & obj ) const
                         { return( isEqual( &obj ) ); }
                 virtual int WEXPORT compare( const WObject * ) const;

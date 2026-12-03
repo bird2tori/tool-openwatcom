@@ -161,21 +161,25 @@ uint CVpack::DoSrcModule( const uint module )
 }
 
 
-uint CVpack::DoSegMap()
-/*********************/
+uint CVpack::FindCSeg( char*& buffer, unsigned_32& length )
+/*********************************************************/
 {
     uint        cSeg = 0;
-    unsigned_32 length;
-    char*       buffer;
 
-    if ( _aRetriever.ReadSubsection(buffer,length,sstSegMap) ) {
+    if( _aRetriever.ReadSubsection( buffer, length, sstSegMap ) ) {
         cSeg = * (unsigned_16 *) buffer;
-        _newDir.Insert(sstSegMap,MODULE_INDEPENDENT,OFBase(),length);
-        _eMaker.DumpToExe(buffer,length);
     } else {
-        throw MiscError("no sstSegMap present.");
+        throw MiscError( "no sstSegMap present." );
     }
     return( cSeg );
+}
+
+
+void CVpack::DoSegMap( char *buffer, unsigned_32 length )
+/*******************************************************/
+{
+    _newDir.Insert(sstSegMap,MODULE_INDEPENDENT,OFBase(),length);
+    _eMaker.DumpToExe(buffer,length);
 }
 
 void CVpack::DoAlignSym( SstAlignSym*      alignSym,
@@ -286,6 +290,8 @@ void CVpack::DoLibraries()
     if ( _aRetriever.ReadSubsection(buffer,length,sstLibraries) ) {
         _newDir.Insert(sstLibraries,MODULE_INDEPENDENT,OFBase(),length);
         _eMaker.DumpToExe(buffer,length);
+    } else {
+        _newDir.Insert( sstLibraries, MODULE_INDEPENDENT, 0, 0 );
     }
 }
 
@@ -346,12 +352,22 @@ void CVpack::CreatePackExe()
         }
 
     }
-    uint cSeg = DoSegMap();
+
+    unsigned_32 segmap_length;
+    char        *segmap_tmp;
+    uint cSeg = FindCSeg( segmap_tmp, segmap_length );
+
+    char        *segmap_buffer = new char[segmap_length];
+    memcpy( segmap_buffer, segmap_tmp, segmap_length );
+
     DoPublics(cSeg,moduleNum);
     //cerr << "finished DoPublics.\n"; cerr.flush();
 
     DoGlobalSym(globalSym,cSeg);
     //cerr << "finished DoGlobalSym.\n"; cerr.flush();
+
+    DoStaticSym(staticSym,cSeg);
+    //cerr << "finished DoStaticSym.\n"; cerr.flush();
 
     DoLibraries();
     //cerr << "finished DoLibraries.\n"; cerr.flush();
@@ -359,8 +375,9 @@ void CVpack::CreatePackExe()
     DoGlobalTypes(globalType);
     //cerr << "finished DoGlobalTypes.\n"; cerr.flush();
 
-    DoStaticSym(staticSym,cSeg);
-    //cerr << "finished DoStaticSym.\n"; cerr.flush();
+    DoSegMap( segmap_buffer, segmap_length );
+    //cerr << "finished DoSegMap.\n"; cerr.flush();
+    delete segmap_buffer;
 
     DoDirectory();
     //cerr << "finished DoDirectory.\n"; cerr.flush();

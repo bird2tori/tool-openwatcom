@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Emit intermediate code from analyzed parse tree.
 *
 ****************************************************************************/
 
@@ -464,6 +463,12 @@ static boolean goodArgType(     // DEBUG -- verify arg/expr consistency
     }
     return retn;
 }
+
+#else
+
+// Fakes for a non-debug build
+#define goodArgType( a )    (1)
+
 #endif
 
 static TYPE setFloatUsed( TYPE type ) {

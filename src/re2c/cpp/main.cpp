@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  re2c mainline.
 *
 ****************************************************************************/
 
@@ -39,9 +38,9 @@
 #include "parser.h"
 #include "dfa.h"
 
-char *fileName;
-bool sFlag = false;
-bool bFlag = false;
+const char   *fileName;
+bool         sFlag = false;
+bool         bFlag = false;
 
 int main(int argc, char *argv[]){
     fileName = NULL;
@@ -68,17 +67,17 @@ int main(int argc, char *argv[]){
         }
     }
     fileName = *++argv;
-    int fd;
+    FILE *f;
     if(fileName[0] == '-' && fileName[1] == '\0'){
         fileName = "<stdin>";
-        fd = 0;
+        f = NULL;
     } else {
-        if((fd = open(fileName, O_RDONLY)) < 0){
+        if((f = fopen(fileName, "rt")) == NULL) {
             std::cerr << "can't open " << fileName << "\n";
             return 1;
         }
     }
-    parse(fd, std::cout);
+    parse(f, std::cout);
     return 0;
 usage:
     std::cerr << "usage: re2c [-esb] name\n";

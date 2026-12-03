@@ -24,16 +24,10 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Class to write the |SYSTEM internal file of a .HLP file.
 *
 ****************************************************************************/
 
-
-//
-//  system.h    --Class to write the |SYSTEM internal file of a .HLP file.
-//                For the Watcom .HLP compiler.
-//
 
 #ifndef  SYSTEM_H
 #define  SYSTEM_H
@@ -78,7 +72,7 @@ class SystemText : public SystemRec
     SystemText &    operator=( SystemText const & ){ return *this; };
 
 public:
-    SystemText( uint_16 flg, char *txt );
+    SystemText( uint_16 flg, const char *txt );
     ~SystemText();
 
     int dump( OutFile * dest );

@@ -25,6 +25,18 @@ ncurses_objs = &
     lib_ttyf.obj &
     read_ent.obj
 
+!ifdef nctrace
+extra_c_flags += -DTRACE
 
-ncurses.lib : $(ncurses_objs) $(__MAKEFILES__)
-    $(librarian) $(libflags) $(ncurses_objs)
+ncurses_objs += &
+    lib_data.obj &
+    lib_trce.obj &
+    lib_trcb.obj &
+    tracebuf.obj &
+    version.obj &
+    visbuf.obj
+!endif
+
+
+ncurses.lib : $(ncurses_objs)
+    $(librarian) $(libflags) $<

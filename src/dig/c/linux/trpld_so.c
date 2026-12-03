@@ -94,27 +94,37 @@ int PathOpenTrap( char const *name, unsigned len, char *ext, char *trap_name, in
 char *LoadTrap( char *trapbuff, char *buff, trap_version *trap_ver )
 {
     char                init_error[256];
-    int                 filehndl;
     char                *ptr;
     char                *parm;
     const trap_requests *(*ld_func)( const trap_callbacks * );
     char                trap_name[_MAX_PATH];
+    char                trap_file[_MAX_PATH];
 
     if( trapbuff == NULL )
         trapbuff = "std";
-    for( ptr = trapbuff; *ptr != '\0' && *ptr != ';'; ++ptr )
+    for( ptr = trapbuff; *ptr != '\0' && *ptr != ';' && *ptr != ':'; ++ptr )
         ;
     parm = (*ptr != '\0') ? ptr + 1 : ptr;
-    filehndl = PathOpenTrap( trapbuff, ptr - trapbuff, "so", trap_name, sizeof( trap_name ) );
+    PathOpenTrap( trapbuff, ptr - trapbuff, "so", trap_name, sizeof( trap_name ) );
 
     parm = (*ptr != '\0') ? ptr + 1 : ptr;
 
 #if !defined( BUILTIN_TRAP_FILE )
     TrapFile = dlopen( trap_name, RTLD_NOW );
     if( TrapFile == NULL ) {
-        puts( dlerror() );
-        sprintf( buff, TC_ERR_CANT_LOAD_TRAP, trapbuff );
-        return( buff );
+        /* Rebuild the trap file name and look for it along the PATH. */
+        memcpy( trap_file, trapbuff, ptr - trapbuff );
+        trap_file[ptr - trapbuff] = '\0';
+        strcat( trap_file, ".so" );
+        _searchenv( trap_file, "PATH", trap_name );
+        /* If _searchenv() didn't find anything, don't dlopen(). */
+        if( *trap_name )
+            TrapFile = dlopen( trap_name, RTLD_NOW );
+        if( TrapFile == NULL ) {
+            puts( dlerror() );
+            sprintf( buff, TC_ERR_CANT_LOAD_TRAP, trapbuff );
+            return( buff );
+        }
     }
     ld_func = dlsym( TrapFile, "TrapLoad" );
 #else

@@ -24,15 +24,10 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Directory for the WinHelp "file system".
 *
 ****************************************************************************/
 
-
-/*
-HLPDIR:  directory for the WinHelp "file system"
-*/
 
 #include <string.h>
 #include "hlpdir.h"

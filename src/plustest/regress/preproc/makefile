@@ -72,7 +72,7 @@ gen_input: .procedure ./geninput.exe
     @rm *.obj
 
 ./geninput.exe : geninput.c
-    $(bld_cl) $< $(wcl_util_opts) -cc++
+    $(host_cl) $(host_cl_opts) $<
 
 save : .symbolic
     @if exist exec.out cp exec.out s$(arch)_$(alt_error).sav

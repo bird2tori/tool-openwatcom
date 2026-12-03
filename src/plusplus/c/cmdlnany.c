@@ -468,7 +468,12 @@ static char *reduceToOneString( OPT_STRING **h )
             *h = s->next;
             OPT_CLEAN_STRING( h );
             p = (char*)s;
+#if 0
             strcpy( p, s->data );
+#else
+            /* The source and destination overlaps... */
+            memmove( p, s->data, strlen( s->data ) + 1 );
+#endif
         } else {
             OPT_CLEAN_STRING( h );
             p = NULL;

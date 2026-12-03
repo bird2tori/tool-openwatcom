@@ -34,7 +34,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#include <unistd.h>
 #include "walloca.h"
 
 #define _NLONGS( x )    ( ( (x) + 31 ) / 32 )

@@ -24,10 +24,10 @@
 *
 *  ========================================================================
 *
-* Description:  Wrapper for regexp.c module.
+* Description:  Wrapper for regexp.c module. 
 *
 ****************************************************************************/
 
 
-#include "rxwrap.h"
+#include "wndregx.h"
 #include "../../posix/misc/regexp.c"

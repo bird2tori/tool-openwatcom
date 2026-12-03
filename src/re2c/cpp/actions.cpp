@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Semantic actions of re2c.
 *
 ****************************************************************************/
 
@@ -80,7 +79,7 @@ uint RegExp::fixedLength(){
     return ~0;
 }
 
-char *NullOp::type = "NullOp";
+const char *NullOp::type = "NullOp";
 
 void NullOp::calcSize(Char*){
     size = 0;
@@ -183,7 +182,7 @@ MatchOp *merge(MatchOp *m1, MatchOp *m2){
     return new MatchOp(doUnion(m1->match, m2->match));
 }
 
-char *MatchOp::type = "MatchOp";
+const char *MatchOp::type = "MatchOp";
 
 void MatchOp::display(std::ostream &o) const{
     o << match;
@@ -280,7 +279,7 @@ RegExp *mkAlt(RegExp *e1, RegExp *e2){
     return doAlt(merge(m1, m2), doAlt(e1, e2));
 }
 
-char *AltOp::type = "AltOp";
+const char *AltOp::type = "AltOp";
 
 void AltOp::calcSize(Char *rep){
     exp1->calcSize(rep);
@@ -291,7 +290,7 @@ void AltOp::calcSize(Char *rep){
 uint AltOp::fixedLength(){
     uint l1 = exp1->fixedLength();
     uint l2 = exp1->fixedLength();
-    if(l1 != l2 || l1 == ~0)
+    if(l1 != l2 || l1 == ~0u)
         return ~0;
     return l1;
 }
@@ -311,7 +310,7 @@ void AltOp::split(CharSet &s){
     exp2->split(s);
 }
 
-char *CatOp::type = "CatOp";
+const char *CatOp::type = "CatOp";
 
 void CatOp::calcSize(Char *rep){
     exp1->calcSize(rep);
@@ -321,8 +320,8 @@ void CatOp::calcSize(Char *rep){
 
 uint CatOp::fixedLength(){
     uint l1, l2;
-    if((l1 = exp1->fixedLength()) != ~0 &&
-       (l2 = exp2->fixedLength()) != ~0)
+    if((l1 = exp1->fixedLength()) != ~0u &&
+       (l2 = exp2->fixedLength()) != ~0u)
         return l1+l2;
     return ~0;
 }
@@ -337,7 +336,7 @@ void CatOp::split(CharSet &s){
     exp2->split(s);
 }
 
-char *CloseOp::type = "CloseOp";
+const char *CloseOp::type = "CloseOp";
 
 void CloseOp::calcSize(Char *rep){
     exp->calcSize(rep);
@@ -380,9 +379,9 @@ uchar unescape(SubStr &s){
         return xlat['\a'];
     case '0': case '1': case '2': case '3':
     case '4': case '5': case '6': case '7': {
-        uchar v = (uchar)(c - '0');
+        uchar v = c - '0';
         for(; s.len != 0 && '0' <= (c = *s.str) && c <= '7'; s.len--, s.str++)
-            v = (uchar)(v*8 + (c - '0'));
+            v = v*8 + (c - '0');
         return v;
     } default:
         return xlat[c];
@@ -428,10 +427,10 @@ RegExp *ranToRE(SubStr s){
     return new MatchOp(r);
 }
 
-char *RuleOp::type = "RuleOp";
+const char *RuleOp::type = "RuleOp";
 
 RuleOp::RuleOp(RegExp *e, RegExp *c, Token *t, uint a)
-        : ins(NULL), exp(e), ctx(c), code(t), accept(a) {
+        : exp(e), ctx(c), ins(NULL), accept(a), code(t) {
     ;
 }
 
@@ -486,6 +485,7 @@ void optimize(Ins *i){
 }
 
 void genCode(std::ostream& o, RegExp *re){
+    int i;
     uint j;
     CharSet cs;
     memset(&cs, 0, sizeof(cs));
@@ -521,12 +521,12 @@ void genCode(std::ostream& o, RegExp *re){
     eoi->i.link = eoi;
 
     optimize(ins);
-    for(j = 0; j < re->size;){
-        unmark(&ins[j]);
-        if(ins[j].i.tag == CHAR){
-            j = (Ins*) ins[j].i.link - ins;
+    for(i = 0; i < re->size;){
+        unmark(&ins[i]);
+        if(ins[i].i.tag == CHAR){
+            i = (Ins*) ins[i].i.link - ins;
         } else {
-            j++;
+            i++;
         }
     }
 

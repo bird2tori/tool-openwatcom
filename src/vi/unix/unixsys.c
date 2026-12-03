@@ -29,8 +29,8 @@
 ****************************************************************************/
 
 
-#include "vi.h"
 #include "curses.h"
+#include "vi.h"
 #include "win.h"
 #include "stdui.h"
 #include "vibios.h"
@@ -87,7 +87,7 @@ void MyBeep( void )
 void ScreenInit( void )
 {
     if( !uistart() )
-        StartupError( ERR_WIND_NO_MORE_WINDOWS );
+        StartupError( ERR_BAD_TERMINAL );
 
     BIOSKeyboardInit();
 

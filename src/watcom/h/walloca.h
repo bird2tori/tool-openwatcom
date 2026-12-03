@@ -32,10 +32,23 @@
 #ifndef WALLOCA_H_INCLUDED
 #define WALLOCA_H_INCLUDED
 
-#ifdef __WATCOMC__
+#if defined(__WATCOMC__) || defined(_MSC_VER)
     #include <malloc.h>
 #else
+  #if defined(__SUNPRO_C)
+    #include <alloca.h>
+  #else
     #include <stdlib.h>
+  #endif
+#endif
+
+/* __alloca() in the Watcom runtime is a special version with no stack
+ * checking. It is needed in some code built for DOS and similar funny
+ * environments, but on most other environments we can safely map it
+ * to alloca().
+ */
+#ifndef __alloca
+  #define __alloca      alloca
 #endif
 
 #endif

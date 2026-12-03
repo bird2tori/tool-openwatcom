@@ -24,37 +24,32 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Memory functions and tracking.
 *
 ****************************************************************************/
 
 
-/*
-MEM:  memory functions and tracking
-*/
-
-
-#include <malloc.h>
+#include <stdlib.h>
 #include "hcmem.h"
 
-#ifdef TRACKER
+#ifdef TRMEM
 extern "C" {
 #include "trmem.h"
 }
-#include <io.h>
+#include <unistd.h>
 #include <fcntl.h>
 
 static _trmem_hdl TrHdl;
 
+#ifdef __WATCOMC__
 #pragma initialize 40;
-
+#endif
 
 //
 //  PrintLine   -- output function used by the memory tracker.
 //
 
-void PrintLine( void *parm, const char *buf, size_t len )
+void PrintLine( int *parm, const char *buf, size_t len )
 {
     parm = parm;
     write( STDOUT_FILENO, (void *) buf, (unsigned int) len );
@@ -67,7 +62,15 @@ void PrintLine( void *parm, const char *buf, size_t len )
 //                     functions for the mem. tracker.
 //
 
-#ifdef TRACKER
+#ifdef TRMEM
+
+#ifdef __WATCOMC__
+// wpp386 complains about malloc/free/realloc that
+// "converted function type has different #pragma from original function type"
+// and I don't know why; disable the warning
+#pragma disable_message( 601 )
+#endif
+
 Memory::Memory()
 {
     TrHdl = _trmem_open( malloc, free, realloc, NULL, NULL, PrintLine,
@@ -80,6 +83,11 @@ Memory::~Memory()
     _trmem_prt_list( TrHdl );
     _trmem_close( TrHdl );
 }
+
+void Memory::validate()
+{
+    _trmem_validate_all( TrHdl );
+}
 #endif
 
 
@@ -90,7 +98,23 @@ Memory::~Memory()
 void *operator new( size_t size )
 {
     void *p;
-#ifdef TRACKER
+#ifdef TRMEM
+        p = _trmem_alloc( size, HCMemerr, TrHdl );
+#else
+        p = malloc( size );
+#endif
+    return p;
+}
+
+
+//
+//  new[] -- global allocator with hooks into the memory tracker.
+//
+
+void *operator new[]( size_t size )
+{
+    void *p;
+#ifdef TRMEM
         p = _trmem_alloc( size, HCMemerr, TrHdl );
 #else
         p = malloc( size );
@@ -105,7 +129,7 @@ void *operator new( size_t size )
 
 void *renew( void * p, size_t size )
 {
-#ifdef TRACKER
+#ifdef TRMEM
     p = _trmem_realloc( p, size, HCMemerr, TrHdl );
 #else
     p = realloc( p, size );
@@ -121,7 +145,22 @@ void *renew( void * p, size_t size )
 void operator delete( void *p )
 {
     if( p == NULL ) return;
-#ifdef TRACKER
+#ifdef TRMEM
+    _trmem_free( p, HCMemerr, TrHdl );
+#else
+    free( p );
+#endif
+}
+
+
+//
+//  delete[]  -- global deallocator with hooks into the memory tracker.
+//
+
+void operator delete[]( void *p )
+{
+    if( p == NULL ) return;
+#ifdef TRMEM
     _trmem_free( p, HCMemerr, TrHdl );
 #else
     free( p );
@@ -133,11 +172,11 @@ void operator delete( void *p )
 // Pool::Pool   --Default constructor.
 //
 
-static const unsigned Pool::BLOCK_SIZE = 1024;
+const unsigned Pool::BLOCK_SIZE = 1024;
 
 Pool::Pool( size_t size, unsigned b_size )
-    : _size( size > sizeof(void*) ? size : sizeof(void*) ),
-      _block( b_size ? b_size : BLOCK_SIZE )
+    : _block( b_size ? b_size : BLOCK_SIZE ),
+      _size( size > sizeof(void*) ? size : sizeof(void*) )
 {
     uint_8  *index;
     _array = new uint_8[ _block * _size + sizeof( uint_8 * ) ];

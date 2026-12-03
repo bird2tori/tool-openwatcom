@@ -20,5 +20,5 @@ cf_objs = &
     cfutil.obj &
     u32moddi.obj
 
-cf.lib : $(cf_objs) $(__MAKEFILES__)
-        $(librarian) $(libflags) $(cf_objs)
+cf.lib : $(cf_objs)
+        $(librarian) $(libflags) $<

@@ -13,9 +13,9 @@ sys_windowed = 1
 
 !include $(wdisasm_dir)/mif/disasm.mif
 
-msgfiles = $(commonui_dir)/h/about.msg $(commonui_dir)/h/alias.msg &
-           $(commonui_dir)/h/hint.msg $(commonui_dir)/h/log.msg &
-           $(commonui_dir)/h/memwnd.msg $(commonui_dir)/h/savelbox.msg
+msgfiles = $(cmnui_dir)/h/about.msg $(cmnui_dir)/h/alias.msg &
+           $(cmnui_dir)/h/hint.msg $(cmnui_dir)/h/log.msg &
+           $(cmnui_dir)/h/memwnd.msg $(cmnui_dir)/h/savelbox.msg
 
 objs =  ctl3d32.obj  &
         loadcc.obj   &
@@ -82,8 +82,8 @@ all : uistr.gh $(name).lib .symbolic
 uistr.gh : uistrmsg.gh
     $(awk) -f $(misc_dir)/msgtoh.awk -v rcbase=10000 -v basename=MSG_UI_BASE $[@ > $^@
 
-uistrmsg.gh : $(commonui_dir)/commonui.msg
-    $(c_pp) -zk0 -I"$(commonui_dir)/h" $[@ >$^@
+uistrmsg.gh : $(cmnui_dir)/commonui.msg
+    $(cc) $(preproc_opts) $(c_japan_charset) $(inc_path) $[@ -fo=$^@
 
 $(name).lib : $(objs)
     $(librarian) $(libflags) $<

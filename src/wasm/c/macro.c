@@ -225,7 +225,7 @@ static int macro_local( void )
         }
         strcpy( buffer, AsmBuffer[i]->string_ptr );
         strcat( buffer, " TEXTEQU " );
-        sprintf( buffer + strlen( buffer ), "??%#04d", MacroLocalVarCounter );
+        sprintf( buffer + strlen( buffer ), "??%04d", MacroLocalVarCounter );
         MacroLocalVarCounter++;
         InputQueueLine( buffer );
         i++;

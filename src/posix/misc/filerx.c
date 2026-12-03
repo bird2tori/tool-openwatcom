@@ -38,7 +38,9 @@
 #include <direct.h>
 #endif
 #include <malloc.h>
-
+#ifndef __WATCOMC__
+  #include "clibext.h"
+#endif
 #define STANDALONE
 #include "regexp.h"
 #include "misc.h"

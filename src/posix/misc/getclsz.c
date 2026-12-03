@@ -44,7 +44,7 @@
 #define INCL_DOS
 #include <os2.h>
 #endif
-#if defined( __OS_nt__ )
+#if defined(__OS_nt386__) || defined( __OS_ntaxp__ )
 #include <windows.h>
 #endif
 
@@ -52,7 +52,7 @@ long GetClusterSize( unsigned drive )
 {
     if( drive == 0 )
         _dos_getdrive( &drive );
-#if defined( __OS_nt__ )
+#if defined(__OS_nt386__) || defined( __OS_ntaxp__ )
     {
         char    root[4];
         char    *proot;

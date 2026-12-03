@@ -25,7 +25,7 @@ mstools_objs        = cmdline.obj cmdscan.obj context.obj error.obj file.obj mem
 .c :  ../c;../../c
 .h :  ../h;../../h
 
-inc_dirs = -I"../h" -I"../../h" -I"../c"
+inc_dirs = -I. -I"../h" -I"../../h" -I"../c"
 
 #
 # Include standard .mif files to do the work.
@@ -50,7 +50,7 @@ optparsc.gh optparsh.gh : ./optencod.exe ../gml/ms.gml
 # Dependencies for source in $(fe_misc_dir).
 #
 ./optencod.exe : $(fe_misc_dir)/c/optencod.c
-        $(bld_cl) $(wcl_util_opts) -I"$(fe_misc_dir)/h" -I"$(watcom_dir)/h" $[@
+        $(host_cl) $(host_cl_opts) -I"$(fe_misc_dir)/h" -I"$(watcom_dir)/h" $[@
 
 # systems where version resources must be added to .EXE
 version_res_nt_386 = exever.res

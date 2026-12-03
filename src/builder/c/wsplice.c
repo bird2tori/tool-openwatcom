@@ -71,7 +71,11 @@
 #include <ctype.h>
 #include <limits.h>
 #include <sys/stat.h>
-#include <utime.h>
+#ifdef __UNIX__
+  #include <utime.h>
+#else
+  #include <sys/utime.h>
+#endif
 #include "watcom.h"
 
 //#define local static
@@ -266,7 +270,11 @@ int main(               // MAIN-LINE
                 continue;
             }
 
-            fgets( st, 512, f );
+            if( !fgets( st, 512, f ) ) {
+                Error( "Unable to read from indirect argument file" );
+                continue;
+            }
+
             fclose( f );
 
             len = strlen( st );
@@ -575,7 +583,7 @@ local int GetToken( char op )
         return( FALSE );
     ScanString();
     return( TRUE );
-};
+}
 
 local int PrimaryExpr( void )
 {

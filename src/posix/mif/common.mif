@@ -70,6 +70,10 @@ posixlibdir=$(libpath)m$(model)
 altposixlibdir=$(libpath)$(alt_model_$(targos)_$(model))
 !endif
 
+!ifdef bootstrap
+posixlibdir=$(posix_dir)/misc/bootstrp
+!endif
+
 !include cproj.mif
 !include defrule.mif
 

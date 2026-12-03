@@ -79,6 +79,9 @@ unsigned long BSeek( dig_fhandle h, unsigned long p, dig_seek w )
     case DIG_ORG:
         npos = p;
         break;
+    default:
+        DCStatus( DS_ERR | DS_BAD_PARM );
+        return( -1UL ); /* invalid seek type */
     }
     if( npos >= bpos && npos < (bpos+Buff.len) ) {
         Buff.off = npos - bpos;
@@ -254,7 +257,7 @@ static dip_status ProcTable( dig_fhandle h, imp_image_handle *ii,
         if( BRead( h, buff, len + 2 ) != len + 2 ) {
             return( DS_ERR|DS_FREAD_FAILED );
         }
-        ord = *(unsigned_16 *)&buff[len];
+        ord = (uint8_t)buff[len] + ((uint8_t)buff[len+1] << 8);
         if( resident && first ) {
             first = 0;
             ds = AddName( ii, len, buff );

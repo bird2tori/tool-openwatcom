@@ -41,6 +41,34 @@
 #include "cv4.h"
 
 
+/* Known subsection names; max length 14 chars */
+static struct {
+    uint16_t    sst_num;
+    const char  *sst_name;
+} cv4_sst_names[] = {
+    { 0x120,    "sstModule"      },
+    { 0x121,    "sstTypes"       },
+    { 0x122,    "sstPublic"      },
+    { 0x123,    "sstPublicSym"   },
+    { 0x124,    "sstSymbols"     },
+    { 0x125,    "sstAlignSym"    },
+    { 0x126,    "sstSrcLnSeg"    },
+    { 0x127,    "sstSrcModule"   },
+    { 0x128,    "sstLibraries"   },
+    { 0x129,    "sstGlobalSym"   },
+    { 0x12a,    "sstGlobalPub"   },
+    { 0x12b,    "sstGlobalTypes" },
+    { 0x12c,    "sstMPC"         },
+    { 0x12d,    "sstSegMap"      },
+    { 0x12e,    "sstSegName"     },
+    { 0x12f,    "sstPreComp"     },
+    { 0x130,    "unused"         },
+    { 0x131,    "reserved"       },
+    { 0x132,    "reserved"       },
+    { 0x133,    "sstFileIndex"   },
+    { 0x134,    "sstStaticSym"   }
+};
+
 static  char    *cv4_dir_hdr_msg[] = {
     "2cbDirHeader - length of directory header      = ",
     "2cbDirEntry  - lentgh of each entry            = ",
@@ -50,8 +78,18 @@ static  char    *cv4_dir_hdr_msg[] = {
     NULL
 };
 
+/*
 static  char    *cv4_dir_entry_msg[] = {
     "2  subsection  - subsection index              = ",
+    "2  iMod        - module index (1 based)        = ",
+    "4  lfo         - offset from base              = ",
+    "4  cb          - subsection size               = ",
+    NULL
+};
+*/
+
+static  char    *cv4_dir_entry_msg_short[] = {
+    "2= ",
     "2  iMod        - module index (1 based)        = ",
     "4  lfo         - offset from base              = ",
     "4  cb          - subsection size               = ",
@@ -106,6 +144,30 @@ static  char    *cv_lnoff16_msg[] = {
     NULL
 };
 
+static  char    *cv4_sym_hdr_msg[] = {
+    "2    symhash    - index of symbol hash func    = ",
+    "2    addrhash   - index of address hash func   = ",
+    "4    cbSymbol   - bytes in symbol table        = ",
+    "4    cbSymHash  - bytes in symbol hash table   = ",
+    "4    cbAddrHash - bytes in address hash table  = ",
+    NULL
+};
+
+
+static const char *find_cv4_sst_name( uint16_t sst )
+{
+    int         i;
+    const char  *np = NULL;
+
+    for( i = 0; i < sizeof( cv4_sst_names ) / sizeof( cv4_sst_names[0] ); ++i ) {
+        if ( cv4_sst_names[i].sst_num == sst ) {
+            np = cv4_sst_names[i].sst_name;
+            break;
+        }
+    }
+
+    return( np );
+}
 
 /*
  * read_name - read length-prefixed name into 'buffer'
@@ -149,7 +211,7 @@ static int dump_name( bool align )
  * from 'base 'containing 'size' bytes
  */
 static void dump_cv4_sstPublic( unsigned_32 base, unsigned_32 offset,
-                                                 unsigned_32 size )
+                                                  unsigned_32 size )
 /*******************************************************************/
 {
     cv_sst_public_16    pub16;
@@ -173,6 +235,47 @@ static void dump_cv4_sstPublic( unsigned_32 base, unsigned_32 offset,
         read += name_len;
         Wdputslc( "\"\n" );
     }
+    Wdputslc( "\n" );
+}
+
+
+/*
+ * dump_cv4_symbols - dump CV4 sstGlobalSym/sstGlobalPub at 'offset'
+ * from 'base 'containing 'size' bytes
+ */
+static void dump_cv4_symbols( unsigned_32 base, uint16_t sst_type,
+                              unsigned_32 offset, unsigned_32 size )
+/******************************************************************/
+{
+    cv_sst_global_pub_header    pub_hdr;
+//    unsigned_32         read = 0;
+//    unsigned_8          name_len;
+//    char                name[256];
+
+    if( sst_type == sstGlobalSym )
+        Wdputs( "==== sstGlobalSym at offset " );
+    else
+        Wdputs( "==== sstGlobalPub at offset " );
+    Puthex( offset, 8 );
+    Wdputslc( "\n" );
+
+    Wlseek( base + offset );
+    Wread( &pub_hdr, sizeof( pub_hdr ) );
+    Dump_header( &pub_hdr, cv4_sym_hdr_msg );
+#if 0
+    while( read < size ) {
+        Wread( &pub16, sizeof( pub16 ) );
+        name_len = (unsigned_8)pub16.name[0];
+        Dump_header( &pub16, cv_sstPublic_msg );
+        read += sizeof( pub16 );
+        Wread( name, name_len );
+        name[name_len] = '\0';
+        Wdputs( "  symbol name: \"" );
+        Wdputs( name );
+        read += name_len;
+        Wdputslc( "\"\n" );
+    }
+#endif
     Wdputslc( "\n" );
 }
 
@@ -543,6 +646,12 @@ static void dump_cv4_subsection( unsigned_32 base, cv_directory_entry *dir )
             dump_cv4_sstSrcModule( base, dir->lfo );
         }
         break;
+    case sstGlobalSym:
+    case sstGlobalPub:
+        if( Debug_options & GLOBAL_INFO ) {
+            dump_cv4_symbols( base, sst_index, dir->lfo, dir->cb );
+        }
+        break;
     }
 }
 
@@ -572,9 +681,26 @@ static void dump_cv4( unsigned_32 base )
     Dump_header( &sst_dir_hdr , cv4_dir_hdr_msg );
     Wdputslc( "\n" );
     for( i = 0; i < sst_dir_hdr.cDir; ++i ) {
+        const char  *sst_name;
+        int         pad;
+
         Wlseek( base + header.offset + sst_dir_hdr.cbDirHeader + i * sst_dir_hdr.cbDirEntry );
         Wread( &sst_dir_entry, sizeof( sst_dir_entry ) );
-        Dump_header( &sst_dir_entry, cv4_dir_entry_msg );
+
+        sst_name = find_cv4_sst_name( sst_dir_entry.subsection );
+        Wdputs( "  subsection  - type (" );
+        if( sst_name ) {
+            Wdputs( sst_name );
+            pad = 20 - strlen( sst_name );
+        } else {
+            Wdputs( "unsupported" );
+            pad = 9;
+        }
+        Wdputs( ")   " );
+        while ( pad-- )
+            Wdputc( ' ' );
+
+        Dump_header( &sst_dir_entry, cv4_dir_entry_msg_short );
         Wdputslc( "\n" );
         dump_cv4_subsection( base, &sst_dir_entry );
     }

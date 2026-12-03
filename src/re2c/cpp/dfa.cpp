@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  DFA class for re2c.
 *
 ****************************************************************************/
 
@@ -37,8 +36,8 @@
 #include "substr.h"
 #include "dfa.h"
 
-inline static char octCh(uint c){
-    return (char)('0' + (char)(c%8));
+inline char octCh(uint c){
+    return '0' + (char)c%8;
 }
 
 void prtCh(std::ostream &o, uchar c){
@@ -70,7 +69,7 @@ void printSpan(std::ostream &o, uint lb, uint ub){
     } else {
     prtCh(o, (uchar)lb);
     o << "-";
-    prtCh(o, (uchar)(ub-1));
+    prtCh(o, (uchar)ub-1);
     }
     o << "]";
 }
@@ -100,7 +99,7 @@ std::ostream& operator<<(std::ostream &o, const DFA &dfa){
     return o;
 }
 
-State::State() : rule(NULL), action(NULL), link(NULL), kCount(0), kernel(NULL) {
+State::State() : rule(NULL), link(NULL), kCount(0), kernel(NULL), action(NULL) {
     go.nSpans = 0;
     go.span = NULL;
 }
@@ -153,10 +152,10 @@ DFA::DFA(Ins *ins, uint ni, uint lb, uint ub, Char *rep)
     s->rule = NULL;
     for(iP = s->kernel; (i = *iP) != NULL; ++iP){
         if(i->i.tag == CHAR){
-        for(Ins *j = i + 1; j < (Ins*) i->i.link; ++j){
-            if((j->c.link = goTo[j->c.value - lb].to) == 0)
-            goTo[nGoTos++].ch = (Char)j->c.value;
-            goTo[j->c.value - lb].to = j;
+        for(Ins *ji = i + 1; ji < (Ins*) i->i.link; ++ji){
+            if((ji->c.link = goTo[ji->c.value - lb].to) == 0)
+            goTo[nGoTos++].ch = (Char)ji->c.value;
+            goTo[ji->c.value - lb].to = ji;
         }
         } else if(i->i.tag == TERM){
         if(!s->rule || ((RuleOp*) i->i.link)->accept < s->rule->accept)

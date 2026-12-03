@@ -2,9 +2,9 @@ proj_name = cvpack
 
 cvpack_autodepends = .autodepend
 
-inc_dirs = -I"$(dev_dir)/$(proj_name)/hpp"
+inc_dirs = -I"../hpp"
 
-extra_cpp_flags = -xs
+extra_wpp_flags = -xs
 extra_l_flags   = name $(exe_file) op map #option eliminate
 
 !include cproj.mif
@@ -13,9 +13,9 @@ extra_l_flags   = name $(exe_file) op map #option eliminate
 
 exe_file = $(proj_name).exe
 
-h_dir = $(dev_dir)/$(proj_name)/hpp/
-cpp_dir = $(dev_dir)/$(proj_name)/cpp/
-makefile = $(dev_dir)/$(proj_name)/master.mif
+h_dir    = ../hpp/
+cpp_dir  = ../cpp/
+makefile = ../master.mif
 
 object_files =  cvpack.obj retrieve.obj cverror.obj packtype.obj
 object_files += subsect.obj cssymbol.obj makeexe.obj symdis.obj
@@ -26,5 +26,3 @@ object_files += typemap.obj typearay.obj typercrd.obj common.obj
 
 $(exe_file) : $(object_files) $(makefile)
     $(linker) $(lflags) FILE { $(object_files) }
-
-

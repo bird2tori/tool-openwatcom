@@ -633,9 +633,7 @@ static target_offset_t getOffset // SEARCH FOR OFFSET IN DECORATION
     ( PTREE expr                // - expression
     , PTD_KIND kind )           // - decoration kind
 {
-#ifndef NDEBUG
     boolean found = FALSE;      // - checks for found
-#endif
     PTD* ptd;                   // - current entry
     target_offset_t retn;       // - offset in decoration
 

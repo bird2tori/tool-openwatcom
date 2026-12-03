@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Support for node creation for use in analysis processing.
 *
 ****************************************************************************/
 
@@ -241,6 +240,8 @@ PTREE NodePruneTop(             // PRUNE TOP OPERAND NODE
                 dlt = NULL;
             }
             break;
+          DbgDefault( "unexpected PT_ type" );
+            dlt = NULL;
         }
         PTreeFree( dlt );
     }
@@ -714,6 +715,7 @@ unsigned long NodeConstantValue(// GET CONSTANT VALUE FOR A NODE
         retn = sym->u.sval;
         break;
       DbgDefault( "non-constant node passed to NodeConstantValue" );
+        retn = 0;
     }
     return retn;
 }
@@ -1115,9 +1117,9 @@ static PTREE nodeRefedRvalue(   // PROPOGATE RVALUE RESULT
     PTREE start;                // - starting node
     PTREE* r_mod;               // - ref[ modified node ]
     PTREE mod;                  // - modified node
-    TYPE src_type;              // - starting (source) type
+//  TYPE src_type;              // - starting (source) type
 
-    src_type = (*r_start)->type;
+//  src_type = (*r_start)->type;
     r_mod = PTreeRef( r_start );
     mod = NodeRvalue( *r_mod );
     *r_mod = mod;
@@ -2001,6 +2003,7 @@ static boolean nodeMakesTemporary(  // CHECK IF NODE PRODUCES A TEMPORARY
                  , "nodeMakesTemporary -- not symbol" );
         retn = SymIsTemporary( node->u.symcg.symbol );
 #else
+        fun = NULL;
         if( node->op == PT_SYMBOL ) {
             retn = SymIsTemporary( node->u.symcg.symbol );
         } else {

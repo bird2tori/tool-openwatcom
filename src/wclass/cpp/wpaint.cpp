@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  WWindow class painting functions.
 *
 ****************************************************************************/
 
@@ -178,7 +177,7 @@ void WEXPORT WWindow::drawText( const WPoint& p, const char *str,
                                 WPaintAttr attr ) {
 /*************************************************/
 
-    drawText( p, str, strlen( str ), attr );
+    drawText( p, str, (int)strlen( str ), attr );
 }
 
 
@@ -194,7 +193,7 @@ void WEXPORT WWindow::drawText( int row, int indent, const char *str, int len,
 void WEXPORT WWindow::drawText( int row, int indent, const char *str, Color fg, Color bg ) {
 /******************************************************************************************/
 
-    drawText( row, indent, str, strlen( str ), fg, bg );
+    drawText( row, indent, str, (int)strlen( str ), fg, bg );
 }
 
 
@@ -211,7 +210,7 @@ void WEXPORT WWindow::drawText( int row, int indent, const char *str,
                                 WPaintAttr attr ) {
 /*************************************************/
 
-    drawText( row, indent, str, strlen( str ), attr );
+    drawText( row, indent, str, (int)strlen( str ), attr );
 }
 
 
@@ -299,7 +298,7 @@ void WEXPORT WWindow::drawTextExtent( int row, int offset, const char *str,
                                       WPaintAttr attr, int extent ) {
 /*******************************************************************/
 
-    drawTextExtent( row, offset, str, strlen( str ), attr, extent );
+    drawTextExtent( row, offset, str, (int)strlen( str ), attr, extent );
 }
 
 
@@ -321,7 +320,7 @@ void WEXPORT WWindow::drawTextExtent( const WPoint &p, const char *str,
                                       WPaintAttr attr, int extent ) {
 /*******************************************************************/
 
-    drawTextExtent( p, str, strlen( str ), attr, extent );
+    drawTextExtent( p, str, (int)strlen( str ), attr, extent );
 }
 
 

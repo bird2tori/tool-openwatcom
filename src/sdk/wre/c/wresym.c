@@ -224,7 +224,8 @@ static char *WRELoadSymbols( WRHashTable **table, char *file_name, Bool prompt )
     WRESetWaitCursor( TRUE );
 
     if( ok ) {
-        flags = PPFLAG_IGNORE_INCLUDE | PPFLAG_EMIT_LINE;
+        flags = 0;
+        flags |= PPFLAG_IGNORE_INCLUDE;
         inc_path = NULL;
         ret = setjmp( SymEnv );
         if( ret ) {

@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  The WFileName class.
 *
 ****************************************************************************/
 
@@ -332,19 +331,15 @@ bool WEXPORT WFileName::attribs( char* attribs ) const
 #else
 bool WEXPORT WFileName::attribs( char* attribs ) const
 {
-    struct find_t fileinfo;
-    #define FIND_STYLE _A_NORMAL
-    int rc = _dos_findfirst( *this, FIND_STYLE, &fileinfo );
-    if( rc == 0 ) {
+    struct _finddata_t fileinfo;
+    long fh = _findfirst( *this, &fileinfo );
+    if( fh != -1 ) {
         if( attribs != NULL ) {
-            *attribs = fileinfo.attrib;
+            *attribs = (char)fileinfo.attrib;
         }
+        _findclose( fh );
     }
-    #undef FIND_STYLE
-    #ifndef __WINDOWS__
-    _dos_findclose( &fileinfo );
-    #endif
-    return rc == 0;
+    return fh != -1;
 }
 #endif
 
@@ -437,7 +432,7 @@ static bool isSpecialChar( char ch ) {
     return( FALSE );
 }
 
-static const char illegalChars[] = { "\/:*?\"<>|" };
+static const char illegalChars[] = { "\\/:*?\"<>|" };
 static bool isIllegalChar( char ch ) {
     char const        *ptr;
 
@@ -619,9 +614,11 @@ bool WEXPORT WFileName::renameFile( const char* newname ) const
 }
 
 
+#ifdef __WATCOMC__
 // Complain about defining trivial destructor inside class
 // definition only for warning levels above 8 
 #pragma warning 657 9
+#endif
 
 WEXPORT WFileName::~WFileName()
 {

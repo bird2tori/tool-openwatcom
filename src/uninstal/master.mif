@@ -1,5 +1,4 @@
 proj_name = uninstal
-name = uninstal
 
 !ifndef uninstal_autodepends
 uninstal_autodepends = .AUTODEPEND
@@ -13,34 +12,37 @@ sys_windowed = 1
 
 objs = uninstal.obj
 
-.c: $(uninstal_dir)
+.c: ..
 
-inc_dirs = -I".." -I"$(commonui_dir)/h"
+inc_dirs = -I".." -I"$(cmnui_dir)/h"
 
-xlibs = $(commonui_dir)/$(host_os)$(host_cpu)/commonui.lib
+libs = $(cmnui_dir)/$(host_os)$(host_cpu)/commonui.lib
 
 # systems where version resources must be added to .EXE
 version_res_nt_386  = exever.res
 
-$(name).exe : rcstr.gh $(objs) $(name).res $(xlibs) $(version_res_$(host_os)_$(host_cpu))
-        %create $^&.lnk
-        @%append $^&.lnk $(lflags)
-        @%append $^&.lnk file { $(objs) }
-        @%append $^&.lnk lib { $(xlibs) }
-        $(linker) name $^@ @$^&.lnk
-!ifdef version_res_$(host_os)_$(host_cpu)
-        $(rc) -k $(name).res $^@ -fr=$(version_res_$(host_os)_$(host_cpu))
+# Can't use exetarg.mif because of the additional resource file
+# and extra dependencies
+$(proj_name).exe : rcstr.gh $(objs) $(proj_name).res $(libs) $(cl_objs) $(version_res_$(host_os)_$(host_cpu))
+!ifeq verbose 1
+        $(cl) $(clflags) $(objs) $(libs) $(cl_objs) $(cl_libs)
 !else
-        $(rc) -k $(name).res $^@
+        @echo cl $@
+        @$(cl) $(clflags) $(objs) $(libs) $(cl_objs) $(cl_libs)
+!endif
+!ifdef version_res_$(host_os)_$(host_cpu)
+        $(rc) -k $(proj_name).res $^@ -fr=$(version_res_$(host_os)_$(host_cpu))
+!else
+        $(rc) -k $(proj_name).res $^@
 !endif
 
 rcstr.gh : rcstrmsg.gh
         $(awk) -f $(misc_dir)/msgtoh.awk $[@ > $^@
 
-rcstrmsg.gh : $(uninstal_dir)/uninstal.msg
-        $(c_pp) -zk0 $(inc_path) $[@ >$^@
+rcstrmsg.gh : ../uninstal.msg
+        $(cc) $(preproc_opts) -zk0 $(inc_path) $[@ >$^@
 
-$(name).res: ../$(name).rc .AUTODEPEND
+$(proj_name).res: ../$(proj_name).rc .AUTODEPEND
         $(rc) $(rc_flags) -ad -zk0 $(inc_path) $[@ -fo=$^@
 
 !include verrc.mif

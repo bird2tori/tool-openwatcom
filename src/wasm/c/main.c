@@ -389,23 +389,6 @@ static void add_constant( char *string )
     StoreConstant( string, tmp, FALSE ); // don't allow it to be redef'd
 }
 
-static void AddStringToIncludePath( char *string, int len )
-/*********************************************************/
-{
-    if( *string == '"' ) {
-        ++string;
-        --len;
-        while( isspace( *string ) && len > 0 ) {
-            ++string;
-            --len;
-        }
-        if( len > 0 ) {
-            --len;
-        }
-    }
-    AddItemToIncludePath( string, len );
-}
-
 static void get_fname( char *token, int type )
 /********************************************/
 /*
@@ -439,7 +422,7 @@ static void get_fname( char *token, int type )
 
         _makepath( name, pg.drive, pg.dir, NULL, NULL );
         /* add the source path to the include path */
-        AddItemToIncludePath( name, strlen( name ) );
+        AddStringToIncludePath( name );
 
         if( AsmFiles.fname[OBJ] == NULL ) {
             /* set up default object and error filename */
@@ -577,7 +560,7 @@ static void Set_FL( void ) { get_fname( GetAFileName(), LST ); Options.write_lis
 
 static void Set_FO( void ) { get_fname( GetAFileName(), OBJ ); }
 
-static void SetInclude( void ) { AddStringToIncludePath( OptParm, OptScanPtr - OptParm ); }
+static void SetInclude( void ) { AddStringToIncludePath( GetAFileName() ); }
 
 static void Set_S( void ) { Options.sign_value = TRUE; }
 
@@ -717,7 +700,7 @@ static void get_os_include( void )
 
     env = getenv( tmp );
     if( env != NULL ) {
-        AddItemToIncludePath( env, strlen( env ) );
+        AddStringToIncludePath( env );
     }
 }
 
@@ -835,6 +818,7 @@ static char *ReadIndirectFile( void )
     char        *str;
     int         handle;
     int         len;
+    int         rlen;
     char        ch;
 
     env = NULL;
@@ -842,8 +826,11 @@ static char *ReadIndirectFile( void )
     if( handle != -1 ) {
         len = filelength( handle );
         env = AsmAlloc( len + 1 );
-        read( handle, env, len );
-        env[len] = '\0';
+        rlen = read( handle, env, len );
+        if( rlen == len )
+            env[len] = '\0';
+        else
+            env[0] = '\0';
         close( handle );
         // zip through characters changing \r, \n etc into ' '
         str = env;
@@ -1175,7 +1162,7 @@ static void do_init_stuff( char **cmdline )
     get_os_include();
     env = getenv( "INCLUDE" );
     if( env != NULL )
-        AddItemToIncludePath( env, strlen( env ) );
+        AddStringToIncludePath( env );
     if( !Options.quiet && !Options.banner_printed ) {
         Options.banner_printed = TRUE;
         trademark();
@@ -1267,6 +1254,10 @@ void set_cpu_parameters( void )
         break;
     case 6:
         token =  SWData.protect_mode ? T_DOT_686P : T_DOT_686;
+        break;
+    default:
+        /* Will not happen. */
+        token = T_DOT_8086;
         break;
     }
     cpu_directive( token );

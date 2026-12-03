@@ -46,6 +46,8 @@
 #endif
 #ifdef __WATCOMC__
     #include <process.h>    /* For _bgetcmd(). */
+#else
+    #include "clibext.h"
 #endif
 
 #define  BINC                   1024
@@ -793,7 +795,7 @@ static void executeWgrep( void )
                 dp = readdir( dirh );
                 if( dp == NULL )
                     break;
-#if defined( __WATCOMC__ ) && !defined( __UNIX__ )
+#if (defined( __WATCOMC__ ) && !defined( __UNIX__ )) || defined(_MSC_VER)
                 if( dp->d_attr & _A_SUBDIR )
                     continue;
 #else

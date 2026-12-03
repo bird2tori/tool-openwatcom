@@ -46,8 +46,6 @@ extern FILE     *ErrorFile;
 extern jmp_buf  AsmParse;
 
 unsigned        ErrorLimit = 20;        // default error limit
-unsigned        WarningLevel = 1;       // default warning level = 1
-unsigned        DebugLevel = 0;
 bool            DoReport;
 char            AsResBuffer[ MAX_RESOURCE_SIZE ];
 
@@ -122,7 +120,7 @@ static void outMsg( FILE *fp, msg_type mtype, int resource_id, va_list *arglist 
     if( arglist ) {
         vfprintf( fp, AsResBuffer, *arglist );
     } else {
-        fprintf( fp, AsResBuffer );
+        fputs( AsResBuffer, fp );
     }
     fputc( '\n', fp );
 }

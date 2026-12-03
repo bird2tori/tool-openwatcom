@@ -24,29 +24,20 @@ and tools.
 .np
 .ix 'setting up'
 .ix 'installation'
-A Win32 or OS/2 system can be used to produce most of the documentation.
-OS/2 Warp is required for the final step in producing the OS/2 online help
-files and Win32 system is needed for producing Windows help files (unless
-you can run the required help compilers on your host platform). DOS may
-work for producing some of the documentation but is untested at this time.
+Any supported host system can be used to produce most of the documentation.
+A Win32 system is needed for producing Windows help files in the WinHlp32
+and CHM format (unless you can run the required help compilers on your host
+platform).
 .np
-The environment variable
-.id doc_root
-must point to the root of the docunmentation tree.
-Add
-.id %doc_root%\cmds
-to your
-.id PATH.
-Your
-.id PATH
-must also contain the Open Watcom C/C++
-binary directories appropriate for your host platform (for wmake). This is
-taken care of automatically by using
-.id setvars.cmd/setvars.bat.
+A tool for converting PostScript files to PDF is required to produce PDF
+documentation. GhostScript has been found to work well for this purpose.
 .np
-Note that to produce Windows and/or OS/2 online documentation, you will need
-the appropriate SDKs and Toolkits containing the platform specific online
-help compilers.
+The required environment setup is taken care of by running appropriately
+modified
+.id setvars.cmd/setvars.bat/setvars.sh.
+.np
+Note that to produce Win32 online documentation, you will need the appropriate
+help compilers (usually hcrtf and hcw).
 
 
 .section Building PostScript Documentation
@@ -56,7 +47,7 @@ help compilers.
 Here are the steps to formatting a book for printing on a PostScript
 printer.
 .millust begin
-cd %doc_root%\ps
+cd %OWROOT%\docs\ps
 wmake hbook=<bn>
 .millust end
 .np
@@ -100,14 +91,15 @@ For Microsoft Help format (old Windows 3.x help format):
 .bull
 Switch to the appropriate directory:
 .millust begin
-cd %doc_root%\win
+cd %OWROOT%\docs\win
 .millust end
 .bull
 Run
 .id wmake
 to create all online help.
 .bull
-Note that you must have the Microsoft Help Compiler (HC) installed.
+Note that the requisite help processing tools (whpcvt, whc) must be built
+first.
 .endbull
 .np
 For Microsoft Help format ("new" Windows NT/95 help format):
@@ -115,14 +107,15 @@ For Microsoft Help format ("new" Windows NT/95 help format):
 .bull
 Switch to the appropriate directory:
 .millust begin
-cd %doc_root%\nt
+cd %OWROOT%\docs\nt
 .millust end
 .bull
 Run
 .id wmake
 to create all online help.
 .bull
-Note that you must have the Microsoft Help Compiler (HCRTF) installed.
+Note that you must have the Microsoft Help Compiler (hcrtf) installed
+and the whcpvt tool must be built first.
 .endbull
 .np
 For Watcom Help format (for the WHELP command):
@@ -130,12 +123,15 @@ For Watcom Help format (for the WHELP command):
 .bull
 Switch to the appropriate directory:
 .millust begin
-cd %doc_root%\dos
+cd %OWROOT%\docs\dos
 .millust end
 .bull
 Run
 .id wmake
 to create all online help.
+.bull
+Note that the requisite help processing tools (whpcvt, hcdos) must be built
+first.
 .endbull
 .np
 For OS/2 Help format:
@@ -143,15 +139,15 @@ For OS/2 Help format:
 .bull
 Switch to the appropriate directory:
 .millust begin
-cd %doc_root%\os2
+cd %OWROOT%\docs\os2
 .millust end
 .bull
 Run
 .id wmake
 to create all OS/2 online help.
 .bull
-Note that this will only work on an OS/2 system with the IBM IPF
-Compiler (IPFC) installed.
+The Watcom IPF Compiler (wipfc) is used for this and the OS/2
+documentation no longer needs to be built on OS/2 systems.
 .endbull
 .np
 To format one document at a time, go to the appropriate directory
@@ -168,9 +164,10 @@ is one of the online books listed above.
 .np
 All the documentation is stored in ASCII text files with the file
 extension "GML". The files are annotated with a combination of Script
-and GML (Generalized Markup Language) tags.
+keywords/macros and GML (Generalized Markup Language) tags.
 .np
-The Script tags are of the form ".tag" (i.e., they begin with a period
+The Script keywords and macros are of the form ".tag" (i.e., they
+begin with a period
 and are followed by two or more letters or digits). Script tags will
 be most familiar to anyone who has ever used Waterloo Script or IBM
 Script. The tagged format is also similar in idea to other tagged
@@ -188,14 +185,14 @@ just another variant of SGML.
 .np
 The tag set includes a base set of predefined tags. In addition to
 this base set, you can define an extended tag set using the built-in
-macro language. The base Script tag set employs two letters (e.g.,
-.dm, .if, .se, .cp, .us). The user-defined (extended set) can employ
+macro language. The base Script keyword set employs two letters (e.g.,
+.dm, .if, .se, .cp, .us). The user-defined macros can employ
 two, three, four or more letters (e.g. .chapter, .section, .beglevel).
-For a good example of user-defined Script tags, see
-.id %doc_root%\doc\gml\fmtmacro.gml.
+For a good example of user-defined Script macros, see
+.id %OWROOT%\docs\doc\gml\fmtmacro.gml.
 GML tags can also be defined. For a
 good example of user-defined GML tags, see
-.id %doc_root%\doc\gml\cppextra.gml.
+.id %OWROOT%\docs\doc\gml\cppextra.gml.
 .np
 These tags are described here for you, not so that you can begin defining
 your own tags, but so that you will recognize them in the ASCII text
@@ -229,14 +226,14 @@ Here's a snippet from one of the doc files.
     are:
 .millust end
 .np
-The ".np" is a user-defined tag for "start a new paragraph". The ".ix"
+The ".np" is a user-defined macro for "start a new paragraph". The ".ix"
 creates an index entry in the index. It doesn't appear with the text.
 In on-line help, this index entry becomes a searchable item. The
-".begnote", ".note", and ".endnote" user-defined tags are used to
+".begnote", ".note", and ".endnote" user-defined macros are used to
 create an unordered list. Every piece of text entered into the source
-file is identified by tags like these.
+file is identified by macros like these.
 .np
-The best way to understand what the tags do is to look at a printed
+The best way to understand what the macros do is to look at a printed
 copy of the document and see what it looks like. Luckily for you,
 you don't have to look very far:
 .np
@@ -301,4 +298,3 @@ If you see
 .id ***ERROR***
 messages, you cannot ignore them and have to fix them before any
 output is produced.
-

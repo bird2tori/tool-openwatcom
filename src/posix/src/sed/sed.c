@@ -18,7 +18,11 @@ readout() and memeql() are output and string-comparison utilities.
 */
 
 #include <assert.h>
+#ifdef __UNIX__
 #include <unistd.h>                     /* isatty() */
+#else
+#include <io.h>
+#endif
 #include <stdio.h>                      /* {f}puts, {f}printf, etc. */
 #include <ctype.h>                      /* isprint(), isdigit(), toascii() */
 #include <stdlib.h>                     /* for exit() */

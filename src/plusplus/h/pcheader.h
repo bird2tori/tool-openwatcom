@@ -79,6 +79,7 @@ enum {
 #define PHH_ARCHITECTURE_386    0x02
 #define PHH_ARCHITECTURE_AXP    0x03
 #define PHH_ARCHITECTURE_PPC    0x04
+#define PHH_ARCHITECTURE_X64    0x08
 
 #if _CPU == 386
 #define PHH_TARG_ARCHITECTURE   PHH_ARCHITECTURE_386
@@ -105,6 +106,8 @@ enum {
 #define PHH_HOST_ARCHITECTURE   PHH_ARCHITECTURE_386
 #elif defined(__AXP__)
 #define PHH_HOST_ARCHITECTURE   PHH_ARCHITECTURE_AXP
+#elif defined(__X64__)
+#define PHH_HOST_ARCHITECTURE   PHH_ARCHITECTURE_X64
 #else
 #error missing host architecture check
 #endif
@@ -132,11 +135,6 @@ typedef enum {
     PCHCB_OK,
     PCHCB_ERROR,
 } pch_status;
-
-typedef struct pch_reloc_info {
-    fpos_t              start;
-    fpos_t              stop;
-} pch_reloc_info;
 
 /* R/W function indices */
 typedef enum {
@@ -183,10 +181,12 @@ typedef enum {
     PCHA_NULL
 } pch_absorb;
 
+/* Unsigned integer type big enough to store a pointer */
+typedef unsigned long           pch_uint;
 
 // MACROS
 
-#define _pch_align_size( x )    (((x)+(sizeof(unsigned)-1))&~(sizeof(unsigned)-1))
+#define _pch_align_size( x )    (((x)+(sizeof(pch_uint)-1))&~(sizeof(pch_uint)-1))
 
 
 #define PCHReadLocSize( tgt, src, size )        \
@@ -264,10 +264,10 @@ extern void* PCHRead( void *, size_t );
 extern void* PCHReadUnaligned( void *, size_t );
 extern void* PCHReadLocate( void *p, size_t size );
 extern void* PCHReadLocateUnaligned( void *p, size_t size );
-extern unsigned PCHReadUInt( void );
-extern unsigned PCHReadUIntUnaligned( void );
+extern pch_uint PCHReadUInt( void );
+extern pch_uint PCHReadUIntUnaligned( void );
 extern void* PCHReadPtr( void );
-extern void PCHWriteUInt( unsigned );
+extern void PCHWriteUInt( pch_uint );
 extern void PCHRelocStart( pch_reloc_index );
 extern void PCHRelocStop( pch_reloc_index );
 extern void PCHPerformReloc( pch_reloc_index );

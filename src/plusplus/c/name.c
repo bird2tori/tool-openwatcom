@@ -33,6 +33,7 @@
 
 #include <stdio.h>
 #include <limits.h>
+#include <stdint.h>
 
 #include "errdefns.h"
 #include "memmgr.h"
@@ -88,12 +89,31 @@ unsigned const NameCmpMask[5] = {
     0xffffffff,
 };
 
+/* Carefully read the last 1-3 bytes of a string
+ * without potentially accessing invalid memory.
+ */
+static unsigned getLastBytes( void const *str )
+/*********************************************/
+{
+    const unsigned char *s = str;
+    unsigned    rem;
+    int         i;
+
+    for( i = 0, rem = 0; i < sizeof( unsigned ); ++i ) {
+        if( s[i] )
+            rem |= (unsigned)s[i] << (i * 8);
+        else
+            break;
+    }
+    return( rem );
+}
+
 int NameMemCmp( char const *t1, char const *t2, unsigned len )
 /************************************************************/
 {
     unsigned *s1 = (unsigned*) t1;
     unsigned *s2 = (unsigned*) t2;
-    unsigned mask;
+//  unsigned mask;
     int diff;
 
     // can only check for one null byte since the common length
@@ -110,15 +130,19 @@ int NameMemCmp( char const *t1, char const *t2, unsigned len )
             len -= sizeof( unsigned );
         } while( len > sizeof( unsigned ) );
     }
+#if 0
     mask = NameCmpMask[ len ];
     return( ( *s1 & mask ) - ( *s2 & mask ) );
+#else
+    return( getLastBytes( s1 ) - getLastBytes( s2 ) );
+#endif
 }
 
 unsigned NameCalcHashLen( char const *id, size_t len )
 /**********************************************/
 {
     unsigned *s = (unsigned*) id;
-    unsigned mask;
+//  unsigned mask;
     unsigned c;
     unsigned g;
     unsigned h;
@@ -139,8 +163,12 @@ unsigned NameCalcHashLen( char const *id, size_t len )
             len -= sizeof( unsigned );
         } while( len > sizeof( unsigned ) );
     }
+#if 0
     mask = NameCmpMask[ len ];
     c ^= *s & mask;
+#else
+    c ^= getLastBytes( s );
+#endif
     h = ( h << 4 ) + c;
     g = h & ~0x0ffffff;
     h ^= g;
@@ -400,11 +428,11 @@ char *NameMapIndex( char *index )
         return( NULL );
     }
 #ifndef NDEBUG
-    if( ((unsigned) index) >= nameCount + PCH_FIRST_INDEX ) {
+    if( ((uintptr_t)index) >= nameCount + PCH_FIRST_INDEX ) {
         CFatal( "invalid name index" );
     }
 #endif
-    return nameTranslateTable[ ((unsigned) index) - PCH_FIRST_INDEX ]->name;
+    return nameTranslateTable[ ((uintptr_t)index) - PCH_FIRST_INDEX ]->name;
 }
 
 static int cmpFindName( const void *kp, const void *tp )

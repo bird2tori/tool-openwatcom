@@ -162,8 +162,12 @@ extern unsigned DepthAlign( unsigned depth )
     static byte AlignArray[10] = { 0 };
 
     if( AlignArray[0] == 0 || depth == PROC_ALIGN ) {
+        /* The first byte of the align sequence contains
+         * the number of bytes that follow.
+         */
+        unsigned    align_len = *(byte *)FEAuxInfo( NULL, CODE_LABEL_ALIGNMENT );
         Copy( FEAuxInfo( NULL, CODE_LABEL_ALIGNMENT ), AlignArray,
-                    sizeof( AlignArray ) );
+              align_len );
     }
     if( OptForSize )
         return( 1 );

@@ -142,7 +142,7 @@ int HPJScanner::getLine()
 
         if( cur_len == _lineSize ){
         _lineSize += LINE_BLOCK;
-        renew( _curLine, _lineSize );
+        _curLine = (char *) renew( _curLine, _lineSize );
         }
 
         _curLine[cur_len++] = (char) current;
@@ -158,7 +158,7 @@ int HPJScanner::getLine()
     if( current != EOF || cur_len > 0 ){
         if( cur_len == _lineSize ){
         _lineSize += LINE_BLOCK;
-        renew( _curLine, _lineSize );
+        _curLine = (char *) renew( _curLine, _lineSize );
         }
         _curLine[cur_len++] = '\0';
     } else {
@@ -238,10 +238,10 @@ char *HPJScanner::endTok()
 }
 
 
-static HPJReader::StrNode   *HPJReader::_topFile    = NULL;
-static HPJReader::StrNode   *HPJReader::_curFile    = NULL;
-static HPJReader::StrNode   *HPJReader::_firstDir   = NULL;
-static char const       *HPJReader::_startDir   = NULL;
+HPJReader::StrNode   *HPJReader::_topFile    = NULL;
+HPJReader::StrNode   *HPJReader::_curFile    = NULL;
+HPJReader::StrNode   *HPJReader::_firstDir   = NULL;
+char const           *HPJReader::_startDir   = NULL;
 
 
 //  HPJReader::HPJReader
@@ -298,7 +298,7 @@ HPJReader::~HPJReader()
 
 //  HPJReader::firstFile    --Callback function for the phrase handler.
 
-static InFile *HPJReader::firstFile()
+InFile *HPJReader::firstFile()
 {
     _curFile = _topFile;
     return nextFile();
@@ -307,7 +307,7 @@ static InFile *HPJReader::firstFile()
 
 //  HPJReader::nextFile --Callback function for the phrase handler.
 
-static InFile *HPJReader::nextFile()
+InFile *HPJReader::nextFile()
 {
     static InFile   result;
     StrNode     *curdir;
@@ -467,7 +467,7 @@ int HPJReader::skipSection()
 
 int HPJReader::handleBaggage()
 {
-    int result;
+    int result = 0;
     while( _numBagFiles < NB_FILES ){
     result = _scanner.getLine();
     if( !result ) break;
@@ -693,8 +693,8 @@ int HPJReader::handleWindows()
     uint_16 wflags;
     char    name[HLP_SYS_NAME];
     char    caption[HLP_SYS_CAP];
-    uint_16 x,y,width,height;
-    uint_16 use_max_flag;
+    uint_16 x = 0,y = 0,width = 0,height = 0;
+    uint_16 use_max_flag = 0;
     uint_32 rgb_main, rgb_nonscroll;
 
     for( ;; ){

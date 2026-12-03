@@ -1,17 +1,32 @@
 @echo off
 if not exist wnt*.exe goto Usage
 if exist tmp.log erase tmp.log>nul
+rem DOS, Win16, and possibly OS/2 tests can only be run
+rem on x86 versions of NT, not AMD64 or anything else.
+rem NB: Checking PROCESSOR_ARCHITECTURE does not work! If this
+rem batch file is executed through a 32-bit process, then
+rem PROCESSOR_ARCHITECTURE will be x86 and not the real host
+rem CPU architecture. Checking ProgramFiles(x86) instead seems
+rem to work.
+if not "%ProgramFiles(x86)%" == "" goto NotX86
 dos_s
 dos_m
 dos_c
 dos_l
 dos_h
+rem Only Windows 2000 and later has the OS/2 subsystem; detect
+rem its presence by checking the Os2LibPath environment variable.
+if [%Os2LibPat%] == [] goto NoOS2
 os2_s
 os2_m
 os2_c
 os2_l
 os2_h
 os2_mt
+goto DONE_OS2
+:NoOS2
+echo ***NOTE: Os2LibPath not set, skipping...
+:DONE_OS2
 if [%TEST_PLS%] == [] goto NoPLS
 pls_3r
 pls_3s
@@ -75,6 +90,10 @@ rem wntw_3r
 rem wntw_3s
 cat tmp.log
 erase tmp.log>nul
+goto DONE_X86
+:NotX86
+echo ***NOTE: Process or architecture not x86, skipping...
+:DONE_X86
 wnt_3r
 wnt_3s
 goto DONE_WNT

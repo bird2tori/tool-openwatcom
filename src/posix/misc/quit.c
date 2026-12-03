@@ -53,7 +53,7 @@ void Quit( const char *usage_msg[], const char *str, ... )
     }
     i = 0;
     while( usage_msg[i] != NULL ) {
-        fprintf( stderr, "%s\n", usage_msg[i++] );
+        fprintf( stdout, "%s\n", usage_msg[i++] );
     }
     exit( EXIT_FAILURE );
 }

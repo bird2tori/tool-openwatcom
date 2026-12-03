@@ -49,6 +49,7 @@
 #include "wrfindt.h"
 #include "wrctl3d.h"
 #include "wrlist.h"
+#include "wrcmsg.gh"
 #include "wrhash.h"
 #include "editsym.h"
 #include "addsym.h"

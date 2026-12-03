@@ -24,15 +24,10 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Image file handling.
 *
 ****************************************************************************/
 
-
-/*
-BMX:  Image file handling
-*/
 
 #include <stdlib.h>
 #ifdef __UNIX__
@@ -64,11 +59,10 @@ Bitmap::Bitmap( InFile *fp ) : Bmx( fp )
     _fp->reset(0, SEEK_END);
     _fileSize = _fp->tell();
 
-    if( magic != BITMAP_MAGIC ||
-        filesize != _fileSize ){
-    _isValidImage = 0;
+    if( magic != BITMAP_MAGIC || filesize != _fileSize ){
+        _isValidImage = 0;
     } else {
-    _isValidImage = 1;
+        _isValidImage = 1;
     }
 
     _fp->close();   // To conserve file handles.
@@ -90,8 +84,8 @@ Bitmap::Bitmap( InFile *fp ) : Bmx( fp )
 
 uint_32 Bitmap::size()
 {
-    if( _size != 0 ){
-    return _size;
+    if( _size != 0 ) {
+        return _size;
     }
 
     _fp->open();
@@ -100,92 +94,92 @@ uint_32 Bitmap::size()
     _fp->readbuf( &_pixOffset, 1, sizeof( uint_32 ) );
     _fp->readbuf( &_headSize, 1, sizeof( uint_32 ) );
 
-    if( _headSize == BIH_SIZE ){
+    if( _headSize == BIH_SIZE ) {
 
-    // If _headSize==0x28, this bitmap uses a BitmapInfoHeader
-    // and RBG quads.
+        // If _headSize==0x28, this bitmap uses a BitmapInfoHeader
+        // and RBG quads.
 
-    _fp->readbuf( &_width, 1, sizeof( uint_32 ) );
-    _fp->readbuf( &_height, 1, sizeof( uint_32 ) );
+        _fp->readbuf( &_width, 1, sizeof( uint_32 ) );
+        _fp->readbuf( &_height, 1, sizeof( uint_32 ) );
 
-    _fp->readbuf( &_planes, 1, sizeof( uint_16 ) );
-    _fp->readbuf( &_bitsPerPix, 1, sizeof( uint_16 ) );
+        _fp->readbuf( &_planes, 1, sizeof( uint_16 ) );
+        _fp->readbuf( &_bitsPerPix, 1, sizeof( uint_16 ) );
 
-    _fp->readbuf( &_compression, 1, sizeof( uint_32 ) );
-    _fp->readbuf( &_imageSize, 1, sizeof( uint_32 ) );
-    _fp->readbuf( &_xpels, 1, sizeof( uint_32 ) );
-    _fp->readbuf( &_ypels, 1, sizeof( uint_32 ) );
-    _fp->readbuf( &_colsUsed, 1, sizeof( uint_32 ) );
+        _fp->readbuf( &_compression, 1, sizeof( uint_32 ) );
+        _fp->readbuf( &_imageSize, 1, sizeof( uint_32 ) );
+        _fp->readbuf( &_xpels, 1, sizeof( uint_32 ) );
+        _fp->readbuf( &_ypels, 1, sizeof( uint_32 ) );
+        _fp->readbuf( &_colsUsed, 1, sizeof( uint_32 ) );
 
-    if( _colsUsed == 0 ){
-        // We can calculate _colsUsed from _bitsPerPix, except
-        // in the case of a 24-bit bitmap.
-        if( _bitsPerPix < 24 ){
-        _colsUsed = 1<<_bitsPerPix;
+        if( _colsUsed == 0 ) {
+            // We can calculate _colsUsed from _bitsPerPix, except
+            // in the case of a 24-bit bitmap.
+            if( _bitsPerPix < 24 ) {
+                _colsUsed = 1<<_bitsPerPix;
+            }
         }
-    }
 
-    _fp->readbuf( &_colsImportant, 1, sizeof(uint_32) );
-    _dataPos = _fp->tell();
-    _fp->reset( sizeof(uint_32)*_colsUsed, SEEK_CUR );
+        _fp->readbuf( &_colsImportant, 1, sizeof(uint_32) );
+        _dataPos = _fp->tell();
+        _fp->reset( sizeof(uint_32)*_colsUsed, SEEK_CUR );
 
     } else {
 
-    // The other case is _headSize==0x0C, meaning this bitmap
-    // uses a BitmapCoreHeader and RGB triples.
+        // The other case is _headSize==0x0C, meaning this bitmap
+        // uses a BitmapCoreHeader and RGB triples.
 
-    _width = 0;
-    _fp->readbuf( &_width, 1, sizeof( uint_16 ) );
-    _height = 0;
-    _fp->readbuf( &_height, 1, sizeof( uint_16 ) );
-    _fp->readbuf( &_planes, 1, sizeof( uint_16 ) );
-    _fp->readbuf( &_bitsPerPix, 1, sizeof( uint_16 ) );
+        _width = 0;
+        _fp->readbuf( &_width, 1, sizeof( uint_16 ) );
+        _height = 0;
+        _fp->readbuf( &_height, 1, sizeof( uint_16 ) );
+        _fp->readbuf( &_planes, 1, sizeof( uint_16 ) );
+        _fp->readbuf( &_bitsPerPix, 1, sizeof( uint_16 ) );
 
-    // Again, calculate _colsUsed from _bitsPerPix, unless
-    // this is a 24-bit bitmap.
-    if( _bitsPerPix < 24 ){
-        _colsUsed = 1<<_bitsPerPix;
-    } else {
-        _colsUsed = 0;
-    }
-    _colsImportant = 0;
+        // Again, calculate _colsUsed from _bitsPerPix, unless
+        // this is a 24-bit bitmap.
+        if( _bitsPerPix < 24 ){
+            _colsUsed = 1<<_bitsPerPix;
+        } else {
+            _colsUsed = 0;
+        }
+        _colsImportant = 0;
 
-    _dataPos = _fp->tell();
-    _fp->reset( 3*_colsUsed, SEEK_CUR );
+        _dataPos = _fp->tell();
+        _fp->reset( 3*_colsUsed, SEEK_CUR );
     }
 
-    _objOffset = sizeof(uint_32)*_colsUsed + 0x1C; // 0x1C = size of
-                               // object header
+    _objOffset = sizeof(uint_32)*_colsUsed + 0x1C;  // 0x1C = size of
+                                                    // object header
 
-    if( _bitsPerPix >= MIN_16BIT ){
-    _objOffset += 1;
+    if( _bitsPerPix >= MIN_16BIT ) {
+        _objOffset += 1;
     }
-    if( _width >= MIN_32BIT ){
-    _objOffset += 2;
+    if( _width >= MIN_32BIT ) {
+        _objOffset += 2;
     }
-    if( _height >= MIN_32BIT ){
-    _objOffset += 2;
+    if( _height >= MIN_32BIT ) {
+        _objOffset += 2;
     }
-    if( _colsUsed >= MIN_32BIT ){
-    _objOffset += 2;
+    if( _colsUsed >= MIN_32BIT ) {
+        _objOffset += 2;
     }
 
     // Calculate the size of the compressed pixel data.
     CompWriter  riter;
     CompReader  reader( &riter );
-    char    *buffer = new char[BLOCK_SIZE];
-    int     blocksize;
-    int     count = _pixOffset;
+    char        *buffer = new char[BLOCK_SIZE];
+    int         blocksize;
+    int         count = _pixOffset;
 
     _pixSize = 0;
-    while( count < _fileSize ){
-    blocksize = _fp->readbuf( buffer, BLOCK_SIZE );
-    count += blocksize;
-    _pixSize += reader.compress( buffer, blocksize );
+    while( count < _fileSize ) {
+        blocksize = _fp->readbuf( buffer, BLOCK_SIZE );
+        count += blocksize;
+        _pixSize += reader.compress( buffer, blocksize );
     }
 
-    if( _pixSize >= MIN_32BIT ){
-    _objOffset += 2;
+    if( _pixSize >= MIN_32BIT ) {
+        _objOffset += 2;
     }
     _size = _objOffset+OBJ_OFFSET+_pixSize;
 
@@ -218,46 +212,46 @@ int Bitmap::dump( OutFile *dest )
     dest->writebuf( &two_hund, sizeof( uint_16 ), 1 );
 
     _bitsPerPix *= 2;
-    if( _bitsPerPix >= 2*MIN_16BIT ){
-    _bitsPerPix += 1;
-    dest->writebuf( &_bitsPerPix, sizeof( uint_16 ), 1 );
+    if( _bitsPerPix >= 2*MIN_16BIT ) {
+        _bitsPerPix += 1;
+        dest->writebuf( &_bitsPerPix, sizeof( uint_16 ), 1 );
     } else {
-    dest->writech( *((uint_8*) &_bitsPerPix) );
+        dest->writech( *((uint_8*) &_bitsPerPix) );
     }
 
     _width *= 2;
-    if( _width >= 2*MIN_32BIT ){
-    _width += 1;
-    dest->writebuf( &_width, sizeof( uint_32 ), 1 );
+    if( _width >= 2*MIN_32BIT ) {
+        _width += 1;
+        dest->writebuf( &_width, sizeof( uint_32 ), 1 );
     } else {
-    dest->writebuf( (uint_16*) &_width, sizeof( uint_16 ), 1 );
+        dest->writebuf( (uint_16*) &_width, sizeof( uint_16 ), 1 );
     }
 
     _height *= 2;
-    if( _height >= 2*MIN_32BIT ){
-    _height += 1;
-    dest->writebuf( &_height, sizeof( uint_32 ), 1 );
+    if( _height >= 2*MIN_32BIT ) {
+        _height += 1;
+        dest->writebuf( &_height, sizeof( uint_32 ), 1 );
     } else {
-    dest->writebuf( (uint_16*) &_height, sizeof( uint_16 ), 1 );
+        dest->writebuf( (uint_16*) &_height, sizeof( uint_16 ), 1 );
     }
 
     _colsUsed *= 2;
-    if( _colsUsed >= 2*MIN_32BIT ){
-    _colsUsed += 1;
-    dest->writebuf( &_colsUsed, sizeof( uint_32 ), 1 );
+    if( _colsUsed >= 2*MIN_32BIT ) {
+        _colsUsed += 1;
+        dest->writebuf( &_colsUsed, sizeof( uint_32 ), 1 );
     } else {
-    dest->writebuf( (uint_16*) &_colsUsed, sizeof( uint_16 ), 1 );
+        dest->writebuf( (uint_16*) &_colsUsed, sizeof( uint_16 ), 1 );
     }
     _colsUsed /= 2; // We need this quantity again later.
 
     dest->writebuf( (uint_16*) &big_zero, sizeof( uint_16 ), 1 );
 
     _pixSize *= 2;
-    if( _pixSize >= 2*MIN_32BIT ){
-    _pixSize += 1;
-    dest->writebuf( &_pixSize, sizeof( uint_32 ), 1 );
+    if( _pixSize >= 2*MIN_32BIT ) {
+        _pixSize += 1;
+        dest->writebuf( &_pixSize, sizeof( uint_32 ), 1 );
     } else {
-    dest->writebuf( (uint_16*) &_pixSize, sizeof( uint_16 ), 1 );
+        dest->writebuf( (uint_16*) &_pixSize, sizeof( uint_16 ), 1 );
     }
 
     dest->writebuf( (uint_16*) &big_zero, sizeof( uint_16 ), 1 );
@@ -269,17 +263,17 @@ int Bitmap::dump( OutFile *dest )
 
     _fp->open();
     _fp->reset( _dataPos );
-    if( _headSize == BIH_SIZE ){
-    for( int i=0; i<_colsUsed; i++ ){
-        _fp->readbuf( &colour, 1, sizeof( uint_32 ) );
-        dest->writebuf( &colour, sizeof( uint_32 ), 1 );
-    }
+    if( _headSize == BIH_SIZE ) {
+        for( int i = 0; i < _colsUsed; i++ ) {
+            _fp->readbuf( &colour, 1, sizeof( uint_32 ) );
+            dest->writebuf( &colour, sizeof( uint_32 ), 1 );
+        }
     } else {
-    colour = 0;
-    for( int i=0; i<_colsUsed; i++ ){
-        _fp->readbuf( &colour, 3 );
-        dest->writebuf( &colour, sizeof( uint_32 ), 1 );
-    }
+        colour = 0;
+        for( int i = 0; i < _colsUsed; i++ ) {
+            _fp->readbuf( &colour, 3 );
+            dest->writebuf( &colour, sizeof( uint_32 ), 1 );
+        }
     }
 
     CompOutFile     riter( dest );
@@ -288,10 +282,10 @@ int Bitmap::dump( OutFile *dest )
     int         blocksize;
     int         count = _pixOffset;
 
-    while( count < _fileSize ){
-    blocksize = _fp->readbuf( buffer, BLOCK_SIZE );
-    count += blocksize;
-    reader.compress( buffer, blocksize );
+    while( count < _fileSize ) {
+        blocksize = _fp->readbuf( buffer, BLOCK_SIZE );
+        count += blocksize;
+        reader.compress( buffer, blocksize );
     }
 
     delete[] buffer;
@@ -311,10 +305,10 @@ SegGraph::SegGraph( InFile * fp ) : Bmx( fp )
 
     fp->reset();
     fp->readbuf( &magic, 1, sizeof( uint_16 ) );
-    if( magic == SHG1_MAGIC || magic == SHG2_MAGIC ){
-    _isValidImage = 1;
+    if( magic == SHG1_MAGIC || magic == SHG2_MAGIC ) {
+        _isValidImage = 1;
     } else {
-    _isValidImage = 0;
+        _isValidImage = 0;
     }
     fp->reset( 0, SEEK_END );
     _size = fp->tell();
@@ -330,8 +324,8 @@ int SegGraph::dump( OutFile *dest )
     int     this_block;
 
     _fp->open();
-    while( (this_block=_fp->readbuf(block, BLOCK_SIZE)) != 0 ){
-    dest->writebuf( block, 1, this_block );
+    while( (this_block=_fp->readbuf(block, BLOCK_SIZE)) != 0 ) {
+        dest->writebuf( block, 1, this_block );
     }
 
     return 1;
@@ -346,8 +340,8 @@ HFBitmaps::HFBitmaps( HFSDirectory *d_file ) : _dfile(d_file)
     _files = NULL;
     _usedFiles = NULL;
 
-    _startDir = new char[80];   // Arbitrary-length large string
-    getcwd( _startDir, 80 );
+    _startDir = new char[_MAX_PATH];    // Arbitrary-length large string
+    getcwd( _startDir, _MAX_PATH );
 
     _numImages = 0;
 }
@@ -361,30 +355,30 @@ HFBitmaps::~HFBitmaps()
 
     StrNode *tempSN, *curSN = _root;
 
-    while( curSN != NULL ){
-    tempSN = curSN;
-    curSN = curSN->_next;
-    delete[] tempSN->_name;
-    delete tempSN;
+    while( curSN != NULL ) {
+        tempSN = curSN;
+        curSN = curSN->_next;
+        delete[] tempSN->_name;
+        delete tempSN;
     }
 
     Image   *tempBM, *curBM = _files;
 
-    while( curBM != NULL ){
-    tempBM = curBM;
-    curBM = curBM->_next;
-    delete[] tempBM->_name;
-    delete tempBM->_image;
-    delete tempBM;
+    while( curBM != NULL ) {
+        tempBM = curBM;
+        curBM = curBM->_next;
+        delete[] tempBM->_name;
+        delete tempBM->_image;
+        delete tempBM;
     }
 
     curBM = _usedFiles;
-    while( curBM != NULL ){
-    tempBM = curBM;
-    curBM = curBM->_next;
-    delete[] tempBM->_name;
-    delete tempBM->_image;
-    delete tempBM;
+    while( curBM != NULL ) {
+        tempBM = curBM;
+        curBM = curBM->_next;
+        delete[] tempBM->_name;
+        delete tempBM->_image;
+        delete tempBM;
     }
 }
 
@@ -394,46 +388,48 @@ HFBitmaps::~HFBitmaps()
 void HFBitmaps::addToPath( char const path[] )
 {
     char const  *arg = path;
-    if( arg == NULL ) return;
+    if( arg == NULL )
+        return;
 
     StrNode *current, *temp;
 
     // Update the search paths.
     current = _root;
-    if( current != NULL ){
-    while( current->_next != NULL ){
-        current = current->_next;
-    }
+    if( current != NULL ) {
+        while( current->_next != NULL ) {
+            current = current->_next;
+        }
     }
 
     // There may be many directories specified on each line.
     int j;
-    while( arg[0] != '\0' ){
-    j = 0;
-    while( arg[j] != '\0' && arg[j] != ',' && arg[j] != ';' ){
-        ++j;
-    }
-    temp = new StrNode;
-    temp->_name = new char[ j+1 ];
-    strncpy( temp->_name, arg, j );
-    temp->_name[j] = '\0';
-    temp->_next = NULL;
-    if( chdir( temp->_name ) == 0 ){
-        chdir( _startDir );
-        if( current == NULL ){
-        _root = temp;
-        current = _root;
-        } else {
-        current->_next = temp;
-        current = current->_next;
+    while( arg[0] != '\0' ) {
+        j = 0;
+        while( arg[j] != '\0' && arg[j] != ',' && arg[j] != ';' ) {
+            ++j;
         }
-    } else {
-        HCWarning( HPJ_BADDIR, temp->_name );
-        delete[] temp->_name;
-        delete temp;
-    }
-    arg += j;
-    if( arg[0] != '\0' ) ++arg;
+        temp = new StrNode;
+        temp->_name = new char[ j+1 ];
+        strncpy( temp->_name, arg, j );
+        temp->_name[j] = '\0';
+        temp->_next = NULL;
+        if( chdir( temp->_name ) == 0 ){
+            chdir( _startDir );
+            if( current == NULL ) {
+                _root = temp;
+                current = _root;
+            } else {
+                current->_next = temp;
+                current = current->_next;
+            }
+        } else {
+            HCWarning( HPJ_BADDIR, temp->_name );
+            delete[] temp->_name;
+            delete temp;
+        }
+        arg += j;
+        if( arg[0] != '\0' )
+            ++arg;
     }
 }
 
@@ -448,44 +444,45 @@ void HFBitmaps::note( char const name[] )
 
     InFile  *bmp = new InFile( name, 1 );
 
-    while( bmp->bad() && curdir != NULL ){
-    chdir( curdir->_name );
-    curdir = curdir->_next;
-    bmp->open( name );
-    chdir( _startDir );
+    while( bmp->bad() && curdir != NULL ) {
+        chdir( curdir->_name );
+        curdir = curdir->_next;
+        bmp->open( name );
+        chdir( _startDir );
     }
-    if( bmp->bad() ){
-    HCWarning( FILE_ERR, name );
-    delete bmp;
-    return;
+    if( bmp->bad() ) {
+        HCWarning( FILE_ERR, name );
+        delete bmp;
+        return;
     }
     bmp->reset();
     bmp->readbuf( &magic, 1, 2 );
-    switch( magic ){
+    switch( magic ) {
     case BITMAP_MAGIC:
     case SHG1_MAGIC:
     case SHG2_MAGIC:
-    break;
+        break;
 
     default:
-    throw ImageNotSupported();  // EXCEPTION
+        throw ImageNotSupported();  // EXCEPTION
     }
     bmp->reset();
 
     current = new Image;
     current->_name = new char[strlen(name)+1];
     strcpy( current->_name, name );
+    // Add file to the start of the _files list
     current->_next = _files;
     _files = current;
-    if( magic == BITMAP_MAGIC ){
-    current->_image = new Bitmap(bmp);
+    if( magic == BITMAP_MAGIC ) {
+        current->_image = new Bitmap(bmp);
     } else {
-    current->_image = new SegGraph(bmp);
+        current->_image = new SegGraph(bmp);
     }
-    if( !current->_image->validImage() ){
-    // Keep the bad image in the list for reference,
-    // but warn the user.
-    HCWarning( HLP_BADIMAGE, current->_name );
+    if( !current->_image->validImage() ) {
+        // Keep the bad image in the list for reference,
+        // but warn the user.
+        HCWarning( HLP_BADIMAGE, current->_name );
     }
 
     return;
@@ -506,12 +503,12 @@ uint_16 HFBitmaps::use( char const name[] )
     // Check to see if this bitmap has already been referenced.
     current = _usedFiles;
     result = (uint_16) 0;
-    while( current != NULL && stricmp( name, current->_name ) != 0 ){
-    result ++;
-    current = current->_next;
+    while( current != NULL && stricmp( name, current->_name ) != 0 ) {
+        result++;
+        current = current->_next;
     }
-    if( current != NULL ){
-    return result;
+    if( current != NULL ) {
+        return result;
     }
 
     // Check to see if the bitmap was referenced by note().
@@ -519,76 +516,79 @@ uint_16 HFBitmaps::use( char const name[] )
 
     current = _files;
     temp = NULL;
-    while( current != NULL && stricmp( name, current->_name ) != 0 ){
-    temp = current;
-    current = current->_next;
+    while( current != NULL && stricmp( name, current->_name ) != 0 ) {
+        temp = current;
+        current = current->_next;
     }
 
+    // Find the end of the _usedFiles list
     newimage = _usedFiles;
-    if( newimage != NULL ){
-    while( newimage->_next != NULL ){
-        newimage = newimage->_next;
-    }
-    }
-
-    if( current != NULL ){
-
-    if( !current->_image->validImage() ){
-        throw ImageNotValid();  // EXCEPTION
-    }
-
-    if( temp != NULL ){
-        temp->_next = current->_next;
-    } else {
-        _files = current->_next;
-    }
-    } else {
-    // Now we have to search for the file.
-    curdir = _root;
-    bmp = new InFile( name, 1 );
-
-    while( bmp->bad() && curdir != NULL ){
-        chdir( curdir->_name );
-        bmp->open( name, 1 );
-        chdir( _startDir );
-        curdir = curdir->_next;
-    }
-
-    if( bmp->bad() ){
-        delete bmp;
-        throw ImageNotFound();  // EXCEPTION
-    } else {
-        uint_16 magic;
-
-        bmp->reset();
-        bmp->readbuf( &magic, 1, sizeof( uint_16 ) );
-        switch( magic ){
-        case BITMAP_MAGIC:
-        case SHG1_MAGIC:
-        case SHG2_MAGIC:
-        break;
-
-        default:
-        throw ImageNotSupported();  // EXCEPTION
+    if( newimage != NULL ) {
+        while( newimage->_next != NULL ){
+            newimage = newimage->_next;
         }
-        bmp->reset();
+    }
 
-        current = new Image;
-        current->_name = new char[strlen(name)+1];
-        strcpy( current->_name, name );
-        if( magic == BITMAP_MAGIC ){
-        current->_image = new Bitmap(bmp);
+    if( current != NULL ) {
+
+        if( !current->_image->validImage() ) {
+            throw ImageNotValid();  // EXCEPTION
+        }
+
+        // Remove file from the _files list
+        if( temp != NULL ) {
+            temp->_next = current->_next;
         } else {
-        current->_image = new SegGraph(bmp);
+            _files = current->_next;
+        }
+    } else {
+        // Now we have to search for the file.
+        curdir = _root;
+        bmp = new InFile( name, 1 );
+
+        while( bmp->bad() && curdir != NULL ) {
+            chdir( curdir->_name );
+            bmp->open( name, 1 );
+            chdir( _startDir );
+            curdir = curdir->_next;
+        }
+
+        if( bmp->bad() ) {
+            delete bmp;
+            throw ImageNotFound();  // EXCEPTION
+        } else {
+            uint_16 magic;
+
+            bmp->reset();
+            bmp->readbuf( &magic, 1, sizeof( uint_16 ) );
+            switch( magic ){
+            case BITMAP_MAGIC:
+            case SHG1_MAGIC:
+            case SHG2_MAGIC:
+                break;
+
+            default:
+                throw ImageNotSupported();  // EXCEPTION
+            }
+            bmp->reset();
+
+            current = new Image;
+            current->_name = new char[strlen(name)+1];
+            strcpy( current->_name, name );
+            if( magic == BITMAP_MAGIC ) {
+                current->_image = new Bitmap(bmp);
+            } else {
+                current->_image = new SegGraph(bmp);
+            }
         }
     }
-    }
 
+    // Add file to the _usedFiles list
     current->_next = NULL;
-    if( newimage != NULL ){
-    newimage->_next = current;
+    if( newimage != NULL ) {
+        newimage->_next = current;
     } else {
-    _usedFiles = current;
+        _usedFiles = current;
     }
 
     ltoa( result, filename+3, 10 );

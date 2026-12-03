@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  The WClassList of dynamically registered classes.
 *
 ****************************************************************************/
 
@@ -58,8 +57,53 @@ bool WEXPORT WClassMapItem::isEqual( const WObject* obj ) const
         return streq( _name, ((WClassMapItem*)obj)->_name );
 }
 
+/* Watcom C++ has a very simple mechanism which solves the C++ static
+ * initialization order fiasco. The #pragma initialize can be used to
+ * ensure that the _classMap object gets initialized before any other
+ * static initializers run.
+ *
+ * Standard C++ offers no such mechanism. Instead, we use a singleton
+ * to ensure that the WClassList object gets initialized exactly once
+ * when it is first needed. We also use a separate "destroyer" class to
+ * ensure that the WClassList is properly destroyed, which is something
+ * a singleton class cannot do by itself.
+ */
+
+#ifdef __WATCOM_CPLUSPLUS__
+
 #pragma initialize before program
+
 static WClassList _classMap;
+
+#else
+
+struct WClassSingleton
+{
+        static WClassList *_cmap;
+
+        static WClassList& wcInstance()
+        {
+            static WClassList *ins = _cmap = new WClassList();
+            return( *ins );
+        }
+    private:
+        WClassSingleton() {}
+        ~WClassSingleton() {}
+
+    friend class WClassDestroyer;
+};
+
+WClassList *WClassSingleton::_cmap;
+
+class WClassDestroyer {
+public:
+  ~WClassDestroyer() { delete WClassSingleton::_cmap; }
+};
+
+static WClassDestroyer _destroyer;
+
+#define _classMap WClassSingleton::wcInstance()
+#endif
 
 bool WEXPORT WClass::addClass( const char* name, ctor ctor, int csize )
 {

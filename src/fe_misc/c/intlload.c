@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  International information loader.
 *
 ****************************************************************************/
 
@@ -33,13 +32,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 #include <fcntl.h>
 #include <limits.h>
-#ifdef __WATCOMC__
-#include <process.h>
-#include <share.h>
+#include <unistd.h>
+#if defined( __WATCOMC__ ) || defined( _MSC_VER )
+  #include <process.h>
+  #include <share.h>
 #endif
+
 #ifndef _MAX_PATH
 #define _MAX_PATH PATH_MAX+1
 #endif
@@ -179,7 +179,7 @@ IntlData *getData( int fh ) {
 
 static char *imageName( char *buff )
 {
-#if defined(__NT__) || ( defined(__OS2__) && ! defined(__OSI__) )
+#if (defined(__NT__) && !defined(_MSC_VER)) || ( defined(__OS2__) && ! defined(__OSI__) )
     {
         extern _crtn char *_LpDllName;
         if( _LpDllName != NULL ) {

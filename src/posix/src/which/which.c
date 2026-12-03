@@ -38,6 +38,9 @@
 #include "getopt.h"
 #include "misc.h"
 #include "fnutils.h"
+#ifndef __WATCOMC__
+#include "clibext.h"
+#endif
 
 static int foundAFile;
 static int findAll;

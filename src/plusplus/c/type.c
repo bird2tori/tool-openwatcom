@@ -2909,7 +2909,7 @@ TYPE TypeOverrideModifiers( TYPE prev_type, TYPE curr_type )
 /**********************************************************/
 {
     TYPE prev_unmod;
-    TYPE curr_unmod;
+//  TYPE curr_unmod;
     type_flag prev_flags;
     type_flag curr_flags;
     void *prev_base;
@@ -2918,7 +2918,8 @@ TYPE TypeOverrideModifiers( TYPE prev_type, TYPE curr_type )
     // override modifiers in prev with curr's modifiers
     // but keep any of prev's non-memory model modifiers
     prev_unmod = TypeModFlagsBaseEC( prev_type, &prev_flags, &prev_base );
-    curr_unmod = TypeModFlagsBaseEC( curr_type, &curr_flags, &curr_base );
+//  curr_unmod =
+    TypeModFlagsBaseEC( curr_type, &curr_flags, &curr_base );
     prev_flags &= ~TF1_MEM_MODEL;
     curr_flags |= prev_flags;
     curr_type = MakeBasedModifierOf( prev_unmod, curr_flags, curr_base );
@@ -2933,11 +2934,15 @@ static PTREE nameOfId( PTREE id )
     if( ( id->op == PT_BINARY ) && ( id->cgop == CO_TEMPLATE ) ) {
         CFatal( "template-id not supported in this context" );
     }
-#ifndef NDEBUG
+    // Uncommenting the following debug check fixes a problem
+    // with gcc 11.4.8 when optimizing verifyQualifiedId().
+    // It is not at all clear why uncommenting the check makes
+    // a difference.
+//#ifndef NDEBUG
     if( id->op != PT_BINARY || ( id->cgop != CO_COLON_COLON && id->cgop != CO_STORAGE )) {
         CFatal( "corrupted qualified id" );
     }
-#endif
+//#endif
     return( id->u.subtree[1] );
 }
 
@@ -3060,7 +3065,7 @@ static boolean applyFnSpec( TYPE declarator, DECL_SPEC *dspec, int status )
 static void applyFnClassMods( TYPE declarator, DECL_SPEC *dspec )
 {
     TYPE type;
-    TYPE fn_type;
+    TYPE fn_type = NULL;
 
     if( ! dspec->arg_declspec ) {
         if( ScopeType( GetCurrScope(), SCOPE_CLASS ) ) {
@@ -3452,6 +3457,7 @@ static TYPE adjustModifiers( DECL_SPEC *dspec, TYPE list )
     last_fn_mod = NULL;
     last_fn_type = NULL;
     prev = NULL;
+    last_prev = NULL;
     for( curr = list; curr != NULL; curr = curr->of ) {
         if( curr->id == TYP_FUNCTION ) {
             head = extractFunctionMods( curr, &tail, TRUE );
@@ -3613,7 +3619,7 @@ DECL_INFO *FinishDeclarator( DECL_SPEC *dspec, DECL_INFO *dinfo )
     TYPE fnmod_type;
     TYPE mod_type;
     TYPE leftover_type;
-    unsigned arg_count;
+    unsigned arg_count = 0;
     int status;
     int msg_num;
     type_flag mod_flags;
@@ -3901,6 +3907,7 @@ DECL_INFO *FinishDeclarator( DECL_SPEC *dspec, DECL_INFO *dinfo )
     }
     if( dinfo->id != NULL ) {
         flag.diagnose_sym = FALSE;
+        msg_num = ERR_CALL_WATCOM;  // Shut up warnings
         if( dspec->stg_class & STG_TYPEDEF ) {
             if( DefaultIntType( prev_type ) != NULL ) {
                 msg_num = ERR_TYPEDEF_ONLY_DEFAULT_INT;
@@ -4198,7 +4205,6 @@ DECL_SPEC *PTypeClassInstantiation( TYPE typ, PTREE id )
     } else {
         spec = NULL;
     }
-    
     return( spec );
 }
 
@@ -5267,6 +5273,9 @@ void FreeDeclInfo( DECL_INFO *dinfo )
     CarveFree( carveDECL_INFO, dinfo );
 }
 
+// If the following function is compiled with -O2 and above
+// using gcc 11.4.8, the resulting C++ compiler produces spurious
+// errors. However, see comment in nameOfId() above.
 static PTREE verifyQualifiedId( DECL_SPEC *dspec, PTREE id, SCOPE *scope,
                                 unsigned *pinfo )
 {
@@ -6234,7 +6243,7 @@ void VerifySpecialFunction( SCOPE scope, DECL_INFO *dinfo )
         if( is_a_member && name == scope_name ) {
             /* a constructor! */
             changeName( dinfo, CppConstructorName() );
-            if( ( DefaultIntType( fn_type->of ) == NULL ) 
+            if( ( DefaultIntType( fn_type->of ) == NULL )
              || ( fn_type->of->id == TYP_MODIFIER ) ) {
                 CErr1( ERR_CTOR_RETURNS_NOTHING );
             }
@@ -8112,6 +8121,7 @@ static void injectTemplateParm( SCOPE scope, PTREE parm, char *name )
         sym->u.alias = addr_sym;
         break;
     DbgDefault( "template parms are corrupted" );
+        sym = NULL;
     }
     if( sym != NULL ) {
         if( name == NULL ) {
@@ -8161,7 +8171,7 @@ int BindExplicitTemplateArguments( SCOPE parm_scope, PTREE templ_args )
                     something_went_wrong = TRUE;
                     break;
                 }
-                
+
                 typ = parm->type;
                 curr->sym_type->of->of = typ;
             } else if( parm->op == PT_INT_CONSTANT ) {
@@ -8708,9 +8718,9 @@ static unsigned pchCountHashes(
 
 static void pchWriteArgLists( type_pch_walk *data )
 {
-    unsigned count;
-    unsigned i;
-    unsigned except_spec_count;
+    pch_uint count;
+    pch_uint i;
+    pch_uint except_spec_count;
     TYPE *head;
     TYPE curr;
     TYPE tmp_type;
@@ -8828,8 +8838,8 @@ static arg_list *argListMapIndex( type_pch_walk *d, arg_list *index )
     if( index < (arg_list *) PCH_FIRST_INDEX ) {
         return( NULL );
     }
-    DbgAssert( !( ((unsigned) index) >= d->count + PCH_FIRST_INDEX ) );
-    return d->translate[ ((unsigned) index) - PCH_FIRST_INDEX ];
+    DbgAssert( !( ((unsigned long) index) >= d->count + PCH_FIRST_INDEX ) );
+    return d->translate[ ((unsigned long) index) - PCH_FIRST_INDEX ];
 }
 
 static arg_list *argListGetIndex( type_pch_walk *d, arg_list *arg )
@@ -8869,6 +8879,17 @@ static void saveType( void *e, carve_walk_base *d )
     s->next = TypeGetIndex( save_next );
     save_of = s->of;
     s->of = TypeGetIndex( save_of );
+
+    // Following assignments only shut up warnings
+    save_sym = NULL;
+    save_scope = NULL;
+    save_info = NULL;
+    save_type = NULL;
+    save_base = NULL;
+    save_pragma = NULL;
+    save_args = NULL;
+    save_string = NULL;
+
     switch( s->id ) {
     case TYP_TYPEDEF:
     case TYP_ENUM:
@@ -8941,7 +8962,7 @@ static void saveType( void *e, carve_walk_base *d )
         s->u.f.args = save_args;
         break;
     case TYP_TYPENAME:
-        PCHWrite( save_string, (unsigned int) s->u.n.name );
+        PCHWrite( save_string, (size_t) s->u.n.name );
         s->u.n.name = save_string;
         break;
     }
@@ -9170,7 +9191,7 @@ static void readTypeHashed( TYPE* vector )
 static void readTypes( type_pch_walk *type_data )
 {
     cv_index i;
-    unsigned int l;
+    size_t l;
     TYPE t;
     TYPE pch;
     auto cvinit_t data;
@@ -9216,7 +9237,7 @@ static void readTypes( type_pch_walk *type_data )
             t->u.f.pragma = PragmaMapIndex( pch->u.f.pragma_idx );
             break;
         case TYP_TYPENAME:
-            l = (unsigned int) pch->u.n.name;
+            l = (size_t) pch->u.n.name;
             t->u.n.name = CMemAlloc( l + 1 );
             PCHRead( t->u.n.name, l );
             t->u.n.name[l] = '\0';
@@ -9302,12 +9323,12 @@ pch_status PCHReadTypes( void )
     unsigned i;
     unsigned j;
     unsigned tci;
-    unsigned arglist_count;
-    unsigned except_spec_count;
+    pch_uint arglist_count;
+    pch_uint except_spec_count;
     arg_list **translate;
     arg_list *args;
     arg_list **set;
-    unsigned tmp_pragma;
+    pch_uint tmp_pragma;
     auto type_pch_walk type_data;
     auto arg_list tmp_arglist;
 
@@ -9358,7 +9379,7 @@ pch_status PCHReadTypes( void )
         for( j = 0; j < tmp_arglist.num_args; ++j ) {
             args->type_list[j] = TypeMapIndex( PCHReadPtr() );
         }
-        except_spec_count = (unsigned) tmp_arglist.except_spec;
+        except_spec_count = (pch_uint) tmp_arglist.except_spec;
         if( except_spec_count != 0 ) {
             args->except_spec = CPermAlloc( ( except_spec_count + 1 ) * sizeof( TYPE ) );
             for( j = 0; j < except_spec_count; ++j ) {

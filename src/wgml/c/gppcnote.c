@@ -39,6 +39,9 @@
 static void p_pc_setup( p_lay_tag * p_pc )
 {
     ProcFlags.keep_left_margin = true;  // special Note indent
+    if( ProcFlags.overprint && ProcFlags.cc_cp_done ) {
+        ProcFlags.overprint = false;    // cancel overprint
+    }
     ProcFlags.cc_cp_done = false;       // cancel CC/CP notification
     start_doc_sect();                   // if not already done
 
@@ -46,6 +49,7 @@ static void p_pc_setup( p_lay_tag * p_pc )
         ProcFlags.para_starting = false;    // clear for this tag's break
     }
     scr_process_break();
+
     g_line_indent = conv_hor_unit( &(p_pc->line_indent), g_curr_font );
 
     t_page.cur_width = t_page.cur_left + g_line_indent; // possibly indent first line
@@ -65,7 +69,7 @@ static void p_pc_setup( p_lay_tag * p_pc )
 /*  :P. :PC common routine                                                 */
 /***************************************************************************/
 
-static void proc_p_pc( p_lay_tag * p_pc )
+static void proc_p_pc( p_lay_tag * p_pc, e_tags t )
 {
     char    *   p;
 
@@ -75,11 +79,18 @@ static void proc_p_pc( p_lay_tag * p_pc )
     p = scan_start;
 
     SkipDot( p );                       // over '.'
-
-    ProcFlags.ix_in_block = true;
-
     if( *p != '\0' ) {
+        if( (t == t_P) && !ProcFlags.concat ) {
+            if( input_cbs->fmflags & II_tag ) {
+                g_post_skip = 0;
+            } else {
+                g_subs_skip = g_post_skip;
+                g_post_skip = 0;
+            }
+        }
         process_text( p, g_curr_font );
+    } else if( (t == t_P) && !ProcFlags.concat ) {
+        g_post_skip = 0;
     }
 
     scan_start = scan_stop + 1;
@@ -92,7 +103,7 @@ static void proc_p_pc( p_lay_tag * p_pc )
 
 extern void gml_p( const gmltag * entry )
 {
-    proc_p_pc( &layout_work.p );
+    proc_p_pc( &layout_work.p, t_P );
 }
 
 /***************************************************************************/
@@ -101,7 +112,7 @@ extern void gml_p( const gmltag * entry )
 
 extern void gml_pc( const gmltag * entry )
 {
-    proc_p_pc( &layout_work.pc );
+    proc_p_pc( &layout_work.pc, t_PC );
 }
 
 /***************************************************************************/
@@ -180,7 +191,6 @@ extern void do_force_pc( char * p )
 
     /* Inline tags use NULL because the text font is different from the font needed by PC */
     if( (p != NULL) && (*p != '\0') ) {
-        SkipDot( p );                       // over '.'
         process_text( p, g_curr_font );
     }
 

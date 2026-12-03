@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  The POSIX 'false' utility.
 *
 ****************************************************************************/
 
@@ -35,5 +34,9 @@
 void main( void )
 /***************/
 {
-    exit( EXIT_FAILURE );
+    /* Some versions of Watcom stdlib.h define EXIT_FALURE as 0xFF.
+     * That is entirely conforming to Standard C, but for consitency,
+     * we want to return 1 everywhere.
+     */
+    exit( 1 );
 }

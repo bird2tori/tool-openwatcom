@@ -33,7 +33,6 @@
 #define MADIMP_H_INCLUDED
 
 #include "madtypes.h"
-#include "digpck.h"
 
 typedef struct imp_mad_state_data       imp_mad_state_data;
 
@@ -323,7 +322,5 @@ mad_status      MCTypeConvert( const mad_type_info *in_t, const void *in_d, cons
 mad_status      MCTypeToString( unsigned radix, const mad_type_info *, const void *data, unsigned *max, char *buff );
 
 void            MCStatus( mad_status );
-
-#include "digunpck.h"
 
 #endif

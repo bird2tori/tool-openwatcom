@@ -95,11 +95,7 @@ sys_x86_qnx  = sys pharlap rex disable 1014, 1023
 # For now Linux is linked as a PE DLL file since we have code to load
 # this under Linux already. Eventually it should be an ELF shared library.
 
-!ifdef __LINUX__
 extra_libpath = libpath $(clib_dir)/library/linux.386/mf_r
-!else
-extra_libpath = libpath $(lang_root)/lib386/linux
-!endif
 sys_x86_linux = form windows nt dll opt dosseg $(extra_libpath) &
             export TrapLoad_.1 &
             option description $(description)
@@ -124,30 +120,27 @@ sys_ppc_nt   = sys ntppc_dll initinstance &
             option description $(description) &
             op modname=$^&
 
+
 targ_x86_os2    = $(xname).dll
 targ_x86_os2v2  = $(xname).d32
 targ_x86_qnx    = $(xname).trp
-!ifdef bootstrap
-targ_x86_linux  = $(xname).so
-!else
-targ_x86_linux  = $(xname).trp
-!endif
 targ_x86_win    = $(xname).dll
 targ_x86_dos    = $(xname).trp
 targ_x86_rdos   = $(xname).dll
-targ_x86_nt     = $(xname).dll
 !ifdef bootstrap
 targ_x86_nto    = $(xname).so
 !else
 targ_x86_nto    = $(xname).trp
 !endif
 
-targ_axp_nt     = $(xname).dll
+!ifdef bootstrap
+!define targ_$(cpu)_linux       $(xname).so
+!else
+!define targ_$(cpu)_linux       $(xname).trp
+!endif
 
-targ_ppc_nt     = $(xname).dll
+!define targ_$(cpu)_nt          $(xname).dll
 
-targ_ppc_linux  = $(xname).so
-targ_mips_linux = $(xname).so
 
 !ifeq os linux
 TRAP_common_objs = lnxstrt.obj

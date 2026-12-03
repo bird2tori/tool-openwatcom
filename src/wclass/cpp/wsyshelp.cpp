@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  WSystemHelp class implementation.
 *
 ****************************************************************************/
 
@@ -39,8 +38,8 @@ WEXPORT WSystemHelp::WSystemHelp( WWindow *win, const char *title,
     , _library( hlib )
     , _chmfile( chmfile )
     , _helpWindow( win )
-    , _helpInstance( NULL ) {
-/***************************/
+    , _helpInstance( 0 ) {
+/************************/
 
     _helpInstance = GUIHelpInit( win->handle(), (char *)hlib, (char *)title );
 }

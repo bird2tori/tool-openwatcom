@@ -24,18 +24,11 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Classes to write the |TOPIC internal file in a .HLP file.
 *
 ****************************************************************************/
 
 
-//
-//
-//  TOPIC.H -- Classes to write the |TOPIC internal file in a .HLP file.
-//             For the Watcom .HLP compiler.
-//
-//
 #ifndef TOPIC_H
 #define TOPIC_H
 
@@ -131,7 +124,7 @@ class TextHolder;
 class HFTopic : public Dumpable
 {
     uint_32     _size;
-    int         _numPages;
+    unsigned    _numPages;
     int         _numTopics;
     int         _useCompress;
     TopicLink   *_head, *_tail;

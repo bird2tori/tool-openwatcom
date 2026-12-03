@@ -43,6 +43,10 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
+#ifdef _MSC_VER
+typedef int mode_t;
+#endif
+
 #include "zip.h"
 #include "zipint.h"
 

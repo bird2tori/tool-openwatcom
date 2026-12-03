@@ -42,7 +42,7 @@
 */
 #define _Validate(__e)  _Assert(__e)
 #ifdef NDEBUG
-#define _Assert(__ignore)       ((void)0)
+#define _Assert(__ignore)       ((void)sizeof(__ignore))
 #else
 /* Note: Old code used to call __assert() directly - not such a good idea
          since that is an undocumented function.

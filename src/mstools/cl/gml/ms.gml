@@ -206,6 +206,12 @@
 :enumerate. arch_i86
 :usage. 386 instructions, optimize for 486
 
+:option. \G\c
+:target. any
+:enumerate. calling_convention
+:internal.
+:usage. use __pascal (stack-based) calling convention
+
 :option. \G\d
 :target. any
 :enumerate. calling_convention
@@ -325,6 +331,24 @@
 :option. \n\o\l\o\g\o
 :target. any
 :usage. operate quietly
+
+:option. \N\D
+:target. any
+:id
+:internal
+:usage. set data segment name
+
+:option. \N\M
+:target. i86
+:id
+:internal
+:usage. set module name of medium/large/huge-model code segment
+
+:option. \N\T
+:target. any
+:id
+:internal
+:usage. set code segment name
 
 :option. \O\1
 :target. any

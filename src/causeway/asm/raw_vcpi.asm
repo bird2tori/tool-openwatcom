@@ -8,7 +8,7 @@
 ;Main (Kernal) section for RAW/VCPI stuff. This holds the mode switch, interrupt
 ;simulator and low level memory managers etc.
 ;
-_cwRaw  segment para public 'raw kernal code' use16
+_cwRaw  segment para public 'raw kernal' use16
         assume cs:_cwRaw, ds:_cwRaw
 ;
 InWindows       db 0
@@ -161,10 +161,12 @@ ALLCallBack     dw ?
 ALLICallBack    dw ?
 CallBackList    label byte
 ICallBackList   label byte
-        rept AutoCallBacks
+;; MED 02/16/96
+;;      rept 16+4
+        rept 16+3
         call    RawICallBack
         endm
-        rept UserCallBacks
+        rept 16 ;MaxCallBacks
         call    RawCallBack
         endm
 CallBackSize    equ     ($-CallBackList)/MaxCallBacks
@@ -228,7 +230,9 @@ RawVCPIRealMode proc far
         pop     d[rv1_RetAdd]
         ;
         mov     bx,offset CallBackTable ;list of call backs.
-        mov     cx,AutoCallBacks        ;number of entries to scan.
+;; MED 02/16/96
+;       mov     cx,16+4         ;number of entries to scan.
+        mov     cx,16+3         ;number of entries to scan.
 
 rv1_6:  test    CallBackStruc.CallBackFlags[bx],1       ;in use?
         jz      rv1_7
@@ -237,7 +241,7 @@ rv1_6:  test    CallBackStruc.CallBackFlags[bx],1       ;in use?
         mov     CallBackStruc.CallBackFlags[bx],0
         push    bx
         push    cx
-        mov     cx,w[CallBackStruc.CallBackReal+2+bx]   ;get original vector value.
+        mov     cx,w[CallBackStruc.CallBackReal+2+bx]   ;get origional vector value.
         mov     dx,w[CallBackStruc.CallBackReal+bx]
         mov     bl,CallBackStruc.CallBackNum[bx]        ;get vector number.
         xor     bh,bh
@@ -888,7 +892,7 @@ notzeroth:
 ;       mov     ax,0DE05h               ;free 4k page.
 ;       call    VCPICall
 
-;if 0
+;       if      0
         push    edi
         push    es
         push    ds
@@ -909,7 +913,7 @@ notzeroth:
 
         pop     es
         pop     edi
-;endif
+;       endif
 
         pop     es
         pop     ds
@@ -942,7 +946,7 @@ rv12_3:
 ;       mov     ax,0DE05h               ;free 4k page.
 ;       call    VCPICall
 
-;if 0
+;       if      0
         push    edi
         push    es
         push    ds
@@ -963,7 +967,7 @@ rv12_3:
 
         pop     es
         pop     edi
-;endif
+;       endif
 
         pop     es
         pop     ds
@@ -981,7 +985,7 @@ rv12_9: ret
 VCPIRelExtended endp
 
 
-if 0
+        if      0
 ;-------------------------------------------------------------------------------
 ;
 ;Call VCPI entry point directly rather than via INT 67h.
@@ -1014,7 +1018,7 @@ VCPICall        proc    near
         pop     ebx
         ret
 VCPICall        endp
-endif
+        endif
 
 
 ;-------------------------------------------------------------------------------
@@ -1465,7 +1469,7 @@ rv23_ret:
         jmp     DWORD PTR cs:[OldInt2F]
         assume ds:_cwRaw
 
-if 0
+        if      0
         push    ax
         push    dx
         push    ds
@@ -1481,10 +1485,12 @@ if 0
 rv23_Old:
         jmp     DWORD PTR cs:[OldInt2F]
         assume ds:_cwRaw
+        endif
 
+        if      0
 WinMessage      db 'Cannot run Windows in enhanced mode while a CauseWay application is active.',13,10
         db 'Run Windows in standard mode or remove the CauseWay application.',13,10,'$'
-endif
+        endif
 
 OldInt2F        dd 0
 Int2FPatch      endp
@@ -2398,7 +2404,7 @@ rv31_Use16Bit13:
         pop     ebx
         pop     eax
         assume ds:nothing
-        lss     sp,[esp]                ;restore original stack.
+        lss     sp,[esp]                ;restore origional stack.
         add     cs:RawStackPos,RawStackDif
         assume ds:_cwRaw
         iret
@@ -2664,7 +2670,7 @@ _cwRaw  ends
 ;This gets moved into extended memory during initialisation to keep conventional
 ;memory foot print down.
 ;
-_cwDPMIEMU      segment para public 'DPMI emulator code' use32
+_cwDPMIEMU      segment para public 'DPMI emulator' use32
         assume cs:_cwDPMIEMU, ds:_cwDPMIEMU
 cwDPMIEMUStart  label byte
 
@@ -2969,7 +2975,7 @@ rv46_000A_0:
         mov     edi,offset RawSelBuffer
         mov     ax,KernalDS     ;DpmiEmuDS
         mov     es,ax
-        call    RawBGetDescriptor       ;copy original details.
+        call    RawBGetDescriptor       ;copy origional details.
         mov     BYTE PTR es:[edi+5],DescPresent+DescPL3+DescMemory+DescRWData
         pop     ebx
         call    RawBPutDescriptor       ;set new descriptor details.
@@ -3224,10 +3230,10 @@ rv46_0300_0a:
         assume ds:_cwDPMIEMU
         jz      rv46_0300_0
         mov     bx,sp
-        mov     bx,ss:[bx+(4+4+4+2)+(2+2)]      ;get original flags.
+        mov     bx,ss:[bx+(4+4+4+2)+(2+2)]      ;get origional flags.
         jmp     rv46_0300_1
 rv46_0300_0:
-        mov     bx,ss:[esp+(4+4+4+2)+(4+4)]     ;get original flags.
+        mov     bx,ss:[esp+(4+4+4+2)+(4+4)]     ;get origional flags.
         and     bx,0000111000000000b            ;retain IF.
 rv46_0300_1:
         and     es:RealRegsStruc.Real_Flags[edi],1111000111111111b      ;lose IF.
@@ -3282,10 +3288,10 @@ rv46_0301_0a:
         assume ds:_cwDPMIEMU
         jz      rv46_0301_0
         mov     bx,sp
-        mov     bx,ss:[bx+(4+4+4+2)+(2+2)]      ;get original flags.
+        mov     bx,ss:[bx+(4+4+4+2)+(2+2)]      ;get origional flags.
         jmp     rv46_0301_1
 rv46_0301_0:
-        mov     bx,ss:[esp+(4+4+4+2)+(4+4)]     ;get original flags.
+        mov     bx,ss:[esp+(4+4+4+2)+(4+4)]     ;get origional flags.
         and     bx,0000111000000000b            ;retain IF.
 rv46_0301_1:
         and     es:RealRegsStruc.Real_Flags[edi],1111000111111111b      ;lose IF.
@@ -3339,10 +3345,10 @@ rv46_0302_0a:
         assume ds:_cwDPMIEMU
         jz      rv46_0302_0
         mov     bx,sp
-        mov     bx,ss:[bx+(4+4+4+2)+(2+2)]      ;get original flags.
+        mov     bx,ss:[bx+(4+4+4+2)+(2+2)]      ;get origional flags.
         jmp     rv46_0302_1
 rv46_0302_0:
-        mov     bx,ss:[esp+(4+4+4+2)+(4+4)]     ;get original flags.
+        mov     bx,ss:[esp+(4+4+4+2)+(4+4)]     ;get origional flags.
         and     bx,0000111000000000b            ;retain IF.
 rv46_0302_1:
         and     es:RealRegsStruc.Real_Flags[edi],1111000111111111b      ;lose IF.
@@ -4244,10 +4250,10 @@ rv46_Done:
         assume ds:_cwDPMIEMU
         jz      rv46_Use32Bit8
         mov     bx,sp
-        mov     bx,ss:[bx+(4+4)+(2+2)]          ;get original flags.
+        mov     bx,ss:[bx+(4+4)+(2+2)]          ;get origional flags.
         jmp     rv46_Use16Bit8
 rv46_Use32Bit8:
-        mov     bx,[esp+(4+4)+(4+4)]            ;get original flags.
+        mov     bx,[esp+(4+4)+(4+4)]            ;get origional flags.
 rv46_Use16Bit8:
         and     bx,0000111000000000b            ;retain IF.
         and     ax,1111000111111111b            ;lose IF.
@@ -5597,7 +5603,7 @@ rv58_0: cmp     w[esi],0        ;This entry in use?
         pop     ecx
         jz      rv58_GotOne
         ;
-        ;Make sure block goes back to original size.
+        ;Make sure block goes back to origional size.
         ;
         push    ecx
         push    esi
@@ -5996,10 +6002,10 @@ rv64_Done:
         assume ds:_cwDPMIEMU
         jz      rv64_Use32Bit8
         mov     bx,sp
-        mov     bx,ss:[bx+(4+4)+(2+2)]          ;get original flags.
+        mov     bx,ss:[bx+(4+4)+(2+2)]          ;get origional flags.
         jmp     rv64_Use16Bit8
 rv64_Use32Bit8:
-        mov     ebx,[esp+(4+4)+(4+4)]           ;get original flags.
+        mov     ebx,[esp+(4+4)+(4+4)]           ;get origional flags.
 rv64_Use16Bit8:
         and     bx,0000111000000000b            ;retain IF.
         and     ax,1111000111111111b            ;lose IF.

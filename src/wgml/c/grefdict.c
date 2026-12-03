@@ -59,10 +59,7 @@ char * get_refid_value( char * p, char * refid )
         refid[ID_LEN - 1] = '\0';
     }
     if( val_len > 7 ) {                     // wgml 4 warning level
-        g_warn( wng_id_xxx, refid );
-        g_info( inf_id_len );
-        file_mac_info();
-        wng_count++;
+        xx_warn_c_info( wng_id_xxx, refid, inf_id_len );
     }
     return( p );
 }

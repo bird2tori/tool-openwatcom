@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Alpha AXP registers structures and access routines.
 *
 ****************************************************************************/
 
@@ -37,7 +36,18 @@
 #include "axptypes.h"
 #include "madregs.h"
 
-#define BIT_OFF( who ) (offsetof( mad_registers, axp.who ) * BITS_PER_BYTE)
+#define BIT_OFF( who )      (offsetof( mad_registers, axp.who ) * BITS_PER_BYTE)
+/* The Microsoft C compiler is broken and offsetof does not always produce
+ * a constant expression. See x86reg.c for details.
+ * For Micrsosoft C, there has to be a special BIT_OFF_R macro for getting
+ * at register array members. For everyone else, BIT_OFF_R is almost the same
+ * as BIT_OFF.
+ */
+#ifndef _MSC_VER
+#define BIT_OFF_R( which )  (offsetof( mad_registers, axp.r[which] ) * BITS_PER_BYTE)
+#else
+#define BIT_OFF_R( which )  ((offsetof( mad_registers, axp.r ) + ((which) * sizeof(((mad_registers *)0)->axp.r[0]))) * BITS_PER_BYTE)
+#endif
 
 enum {
     RS_NONE,
@@ -87,6 +97,14 @@ static const sublist_data FltRegSubData[] = {
             1 },                        \
             PAL_all, reg_set##_REG_SET, RS_NONE },
 
+#define sublist_r( name, type, reg_set, base, start, len )        \
+        { { NAME_##name,                \
+            AXPT_##type,                \
+            BIT_OFF_R( base )+start,    \
+            len,                        \
+            1 },                        \
+            PAL_all, reg_set##_REG_SET, RS_NONE },
+
 REG_NAME( invd );
 REG_NAME( dzed );
 REG_NAME( ovfd );
@@ -100,17 +118,17 @@ REG_NAME( dyn );
 REG_NAME( sum );
 
 static const axp_reg_info       FPCRSubList[] = {
-    sublist( invd,BYTE, FPU, r[AR_fpcr], 49, 1 )
-    sublist( dzed,BYTE, FPU, r[AR_fpcr], 50, 1 )
-    sublist( ovfd,BYTE, FPU, r[AR_fpcr], 51, 1 )
-    sublist( inv, BYTE, FPU, r[AR_fpcr], 52, 1 )
-    sublist( dze, BYTE, FPU, r[AR_fpcr], 53, 1 )
-    sublist( ovf, BYTE, FPU, r[AR_fpcr], 54, 1 )
-    sublist( unf, BYTE, FPU, r[AR_fpcr], 55, 1 )
-    sublist( ine, BYTE, FPU, r[AR_fpcr], 56, 1 )
-    sublist( iov, BYTE, FPU, r[AR_fpcr], 57, 1 )
-    sublist( dyn, BYTE, FPU, r[AR_fpcr], 58, 2 )
-    sublist( sum, BYTE, FPU, r[AR_fpcr], 63, 1 )
+    sublist_r( invd,BYTE, FPU, AR_fpcr, 49, 1 )
+    sublist_r( dzed,BYTE, FPU, AR_fpcr, 50, 1 )
+    sublist_r( ovfd,BYTE, FPU, AR_fpcr, 51, 1 )
+    sublist_r( inv, BYTE, FPU, AR_fpcr, 52, 1 )
+    sublist_r( dze, BYTE, FPU, AR_fpcr, 53, 1 )
+    sublist_r( ovf, BYTE, FPU, AR_fpcr, 54, 1 )
+    sublist_r( unf, BYTE, FPU, AR_fpcr, 55, 1 )
+    sublist_r( ine, BYTE, FPU, AR_fpcr, 56, 1 )
+    sublist_r( iov, BYTE, FPU, AR_fpcr, 57, 1 )
+    sublist_r( dyn, BYTE, FPU, AR_fpcr, 58, 2 )
+    sublist_r( sum, BYTE, FPU, AR_fpcr, 63, 1 )
     { NULL }
 };
 
@@ -158,7 +176,7 @@ static const axp_reg_info       *SubList[] =
 #define regpick( name, type, reg_set )  \
         { { NAME_##name,                \
             RT_##type,                  \
-            BIT_OFF( r[AR_##name] ),    \
+            BIT_OFF_R( AR_##name ),     \
             REG_BITS_##type,            \
             1 },                        \
             PAL_all, reg_set##_REG_SET, RS_##type },
@@ -474,8 +492,8 @@ static const mad_modify_list    FltReg = { NULL, AXPT_DOUBLE, MSTR_NIL };
 mad_status      DIGENTRY MIRegSetDisplayModify( const mad_reg_set_data *rsd, const mad_reg_info *ri, const mad_modify_list **possible_p, unsigned *num_possible_p )
 {
     switch( ri->bit_start ) {
-    case BIT_OFF( r[AR_r31] ):
-    case BIT_OFF( r[AR_f31] ):
+    case BIT_OFF_R( AR_r31 ):
+    case BIT_OFF_R( AR_f31 ):
         *possible_p = NULL;
         *num_possible_p = 0;
         return( MS_FAIL );
@@ -742,10 +760,10 @@ void            DIGENTRY MIRegUpdateEnd( mad_registers *mr, unsigned flags, unsi
     case BIT_OFF( pal.nt.fir ):
         MCNotify( MNT_MODIFY_IP, NULL );
         break;
-    case BIT_OFF( r[AR_sp] ):
+    case BIT_OFF_R( AR_sp ):
         MCNotify( MNT_MODIFY_SP, NULL );
         break;
-    case BIT_OFF( r[AR_fp] ):
+    case BIT_OFF_R( AR_fp ):
         MCNotify( MNT_MODIFY_FP, NULL );
         break;
     }

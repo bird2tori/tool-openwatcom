@@ -116,6 +116,7 @@ static fe_seg_id cgSegIdBased( SYMBOL sym, type_flag flags )
             id = CgSegIdData( (SYMBOL)base_mod->u.m.base, SI_DEFAULT );
             break;
         DbgDefault( "invalid based cgsegid call" );
+            id = SEG_NULL;  // silence warning
         }
         if( id != SEG_NULL ) {
             align = cgSegIdAlign( sym, flags );

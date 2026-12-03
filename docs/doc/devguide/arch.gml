@@ -1,8 +1,8 @@
 .chap Build Architecture
 
 In an effort to clean up the build process, make it easier for projects to
-compile on various people's machines and allow for easier ports to other
-architectures, every project which is developed under the Open Watcom Project
+compile on various people's machines, and allow for easier porting to other
+architectures, every project which is developed as part of Open Watcom
 should follow certain conventions as far as makefile layout is concerned.
 This section describes the conventions and requirements for these makefiles,
 as well as the steps needed to get projects to compile.
@@ -11,9 +11,10 @@ For those who do not desire a lecture on the preparation and maintenance of
 makefiles, feel free to skip straight to the Executive Summary at the end.
 .np
 Every development and build machine must have the mif project (
-.us bld\build\mif
-) installed. That is taken care of by uncompressing the Open Watcom source
-archive and/or syncing up with Perforce.
+.us build\mif
+) installed. That is taken care of by uncompressing an Open Watcom source
+archive or checking out the source repository. Note that MIF stands for
+Make Include File.
 .*
 .section Makeinit
 .*
@@ -25,11 +26,23 @@ Every development machine must have a
 .us makeinit
 file with the following defined therein:
 .begnote
-.note mif_dir:
-        must point to the directory in which the mif project has been installed
+.note mif_path:
+        must point to the directory or directories in which the mif project
+	has been installed
 .note lang_root:
-        the location of the installed (Open) Watcom compiler
+        the location of the installed Open Watcom compiler
 .endnote
+
+The
+.us makeinit
+file must be stored in a directory listed in the
+.id PATH
+environment variable in order to be found by wmake. The .mif files
+included from
+.us makeinit
+and other makefiles are found using a separate
+.id mif_path
+make variable if their (usually relative) path is not explicitly given.
 
 For each project with name X you wish to have on the build machine,
 .id X_dir
@@ -38,13 +51,18 @@ code generator on your machine (and who wouldn't?), it is officially
 named cg (see Project Names below) and so you would define
 .id cg_dir.
 .np
-Alternatively, if all of your projects are in directories which correspond
-to their project names under a common directory, you can set dev_dir and
+In the typical case, all of your projects use the standard directory structure
+under a common directory, you can set
+.id dev_dir
+and
 .us !include cdirs.mif
 in your
 .us makeinit.
 This is the recommended setup and default for Open Watcom. You do not have
-to take any extra action to use it.
+to take any extra action to use it. In fact the default
+.us makeinit
+can almost always be used without modifications and all critical information
+is passed to it through several environment variables.
 .np
 Alternatively, you can do the above and then redefine
 .id X_dir
@@ -70,20 +88,22 @@ what not. The makefile must define the following:
 .note host_os:
         os which the resulting executable code will run on
 .note host_cpu:
-        architecture which the resulting executable code will run on.
+        processor architecture which the resulting executable code will run on.
 .note proj_name:
         the project name
 .endnote
 .np
 Valid values for
 .id host_cpu
-are 386, i86, axp, ppc. These should be self-explanatory.
+are 386, i86, axp, ppc, mps. These should be self-explanatory, except perhaps
+for mps which is a shorthand for MIPS.
 Valid values for
 .id host_os
 are dos, nt, os2, nov, qnx, win, osi, linux. These should be self-explanatory
 for the most part, with one possible exception: osi stands for OS Independent,
-the executables can run on multiple OSes if appropriate loader stub is
-provided.
+executables which can run on multiple OSes if appropriate loader stub is
+provided. There are also several osi libraries that do not contain any OS
+specific code or run-time conventions.
 .np
 The makefile must then include
 .us cproj.mif.
@@ -103,7 +123,7 @@ conventions:
 .autonote
 .note
 Tools which have macros defined for them must be referred to by the
-macros - these are currently (any additions should be brought to my attention):
+macros - these are currently (any additions should be added here):
 .begnote
 .note $(CC):
 The C compiler
@@ -136,7 +156,7 @@ macro, where X is the name of the project.
 .*
 .np
 .ix 'build requirements'
-A project should be able to build either a -d2 (if
+A project should be able to build either a -d2 level debug (if
 .id release_$(proj_name)
 != 1)
 or releaseable (if
@@ -159,7 +179,7 @@ set correctly
 all depended upon projects have been built
 .bull
 any required executables from under
-.us bld\build
+.us build\bin
 are in the path
 .endbull
 .np
@@ -173,8 +193,8 @@ or pretend to be Jim Welch
 in order to get a debuggable version of the executable.
 .np
 There is more than one way to switch between development and release build.
-A
-.id DEBUG_BUILD
+An
+.id OW_DEBUG_BUILD
 environment variable provides global control. When set to 1, debug builds
 are produced, otherwise release builds are created. When building individual
 projects with wmake, it is also possible to give the
@@ -183,7 +203,7 @@ macro on the wmake command line (0 means debug build, 1 means release build).
 .np
 Perhaps it should be noted that "releasable" build still contains debugging
 information, but only at the -d1 level and in a separate .sym file. In case
-of crashes or other highly unusual behaviour, release build should be enough
+of crashes or other highly unusual behaviour, a release build should be enough
 to point you in the right direction but usually not sufficient to fully
 diagnose and rectify the problem.
 .np
@@ -199,25 +219,16 @@ Any non-standard makefile variables which you do use should be prepended
 by the name of your project and an underscore, to prevent namespace clutter
 and clashes.
 .np
-Tools required to build are an issue that will have to be handled on a
-case-by-case basis. For example, stuff to bind up DOS protected mode apps
-will likely be added to the standard suite of tools available, and macros
-made for them. Before we do this, we should standardize on one extender and
-use it wherever possible. Any small special purpose tools should be checked
-in along with the project and built as part of the build process (so that
+Tools required to build are another issue. In general, the only tools required
+to build should be either a previous Open Watcom release or (on a set of supported
+platforms) the vendor's standard compiler suite. Anything else needs to be built
+from source.
+Any small special purpose build tools need to be checked-in in source form
+along with the project and built as part of the build process (so that
 we don't have to check in zillions of binaries for all supported platforms). An
-important future consideration will be the ability to build on a different
+important future consideration is the ability to build on a different
 architecture. Please try and avoid weirdo tools that have no hope of running
-on an Alpha or PPC running NT or on Linux. More general tools (yacc, re2c,
-w32bind) that are likely to be used by several projects should be copied up
-into the bin directories under
-.us bld\build
-&mdash bin for DOS, binp for OS/2, binl for Linux and binnt for some other OS,
-forget which. These tools should be referenced from the makefile as
-.id $(bld_dir)\tool.
-If your tool cannot run under a particular OS, you should at least put
-a batchfile in that bin which echoes a message to that effect (to alert
-people to the fact that you've just made their life difficult).
+on an Alpha or PPC or ARM running NT or Linux.
 
 
 .section The Runtime DLL Libraries
@@ -245,7 +256,7 @@ of the release mode, it is suggested that you enable it if
 is set to 1, and disable it otherwise.
 .np
 The source to the memory tracker can be found in
-.us bld\trmem.
+.us src\trmem.
 
 
 .section The Clean Target
@@ -253,7 +264,7 @@ The source to the memory tracker can be found in
 .np
 .ix 'clean target'
 Each makefile should support a clean target. This should not be part of the
-default target list, and should delete every makefile generated file. Which
+default target list, and should delete every makefile-generated file. Which
 means that after running "wmake clean", the directory should look exactly
 like a new installation of the project on a bare drive. !including
 .us deftarg.mif
@@ -359,8 +370,8 @@ of the
 .id host_os
 followed by the
 .id host_cpu,
-if convenient. For example, NT versions for the PPC should be genned into
-a ntppc directory. If a directory structure which is different than this
+if convenient. For example, NT versions for the Alpha AXP should be genned into
+an ntaxp directory. If a directory structure which is different than this
 is used for some reason, then comments explaining exactly what is built
 where would be nice in the
 .us master.mif
@@ -371,8 +382,12 @@ In that case three components are required in the name: for instance a
 .us ntaxp.386
 directory can hold the Alpha AXP NT compiler producing 386 code.
 .np
-This is also why the macro names are somewhat counterintuitive &mdash most
-people would think of the
+We are trying to get away from the three-component names and instead
+have a separate directory sub-tree for all compilers that generate 386
+code, another for all compilers that generate axp code, and so on.
+.np
+Cross-compilation is also why the macro names are somewhat
+counterintuitive &mdash most people would think of the
 .id host_os
 and
 .id host_cpu,
@@ -438,12 +453,16 @@ Note that the build system previously used to set the
 .id INCLUDE
 environment variable to hold the contents of
 .us inc_dirs
-macro. This mechanism is now considered obsolete and should no longer used.
+macro. This mechanism is now considered obsolete and should not be used.
 Instead, include paths are passed directly on the command line. This also
 means that all include paths must be prepended with a -I switch, for example:
 .millust begin
-inc_dirs_sys_nt    = -I$(lang_root)\h\nt
+inc_dirs_sys_nt    = -I"$(lang_root)/h/nt"
 .millust end
+Note that for portability, the paths must be included in double quotes and
+use forward slashes (not backslashes) as path separators. The compilers
+hosted on DOS-like platforms can deal with forward slashes, but Unix based
+tools cannot use backslashes as path separators.
 
 .section Executive Summary
 .*
@@ -479,7 +498,7 @@ Add
 .id inc_dirs
 = {list of directories, separated by spaces and each prepended with -I,
 which your project needs in include path - this does not include
-OS-specific includes (ie
+OS-specific includes (i.e.
 .us \lang\h\win
 )}
 .note
@@ -509,7 +528,7 @@ In each object file directory, create a makefile which looks like the following:
 #pmake: build os_X cpu_Y
 host_os  = X
 host_cpu = Y
-!include ..\master.mif
+!include ../master.mif
 .millust end
 .endnote
 .np
@@ -547,12 +566,13 @@ You shouldn't use these addresses for your own DLLs.
 
 .chap Build Process
 
-We use the (Open) Watcom C/C++ compilers and Watcom
+We use either the Open Watcom C/C++ compilers or the platform vendor's compilers
+together with Watcom
 .us wmake
 to build our tools, but at the top level we have a custom tool which oversees
 traversing the build tree, deciding which projects to build for what platforms,
 logging the results to a file, and copying the finished software into the
-release tree (rel2), making fully automated builds a possibility. If nothing
+release tree (rel), making fully automated builds a possibility. If nothing
 goes wrong that is.
 
 .section Builder
@@ -562,22 +582,22 @@ goes wrong that is.
 This wondrous tool is called
 .us builder.
 You can see
-.us bld\builder\builder.doc
+.us src\builder\builder.doc
 for detailed info on the tool and/or look at the source if the documentation
 doesn't satisfy you.
 .np
 So how does builder work? Each project has a
-.us lang.ctl
+.us builder.ctl
 builder script file. If you go to a project directory and run builder, it will
 make only that project; if you go to
-.us bld
+.us src
 and run builder, it will build everything under the sun. The overall build uses
-.us bat\lang.ctl
+.us src\builder.ctl
 which includes all of the individual project
-.us lang.ctl
+.us builder.ctl
 files that we use. Note that if you run builder, it will traverse directories upwards
 until it finds a
-.us lang.ctl
+.us builder.ctl
 (or it hits the root and still doesn't find anything, but then you must have
 surely done something wrong). Results are logged to
 .us build.log
@@ -591,8 +611,8 @@ Common commands:
 .begnote
 .note builder build
 &mdash build the software
-.note builder rel2
-&mdash build the software, and copy it into the "rel2" release tree
+.note builder rel
+&mdash build the software, and copy it into the "rel" release tree
 .note builder clean
 &mdash erase object files, executables, etc. so you can build from scratch
 .endnote
@@ -606,12 +626,12 @@ Many of the projects use the "pmake" features of builder (see
 ) or standalone pmake tool. If you want to see its guts, the
 .us pmake
 source is in
-.us bld\pmake.
+.us src\pmake.
 .np
 Each makefile has a comment line at the top of the file which is read by
 .us pmake.
 Most of our
-.us lang.ctl
+.us builder.ctl
 files will have a line similar to this:
 .millust begin
 pmake -d build -h ...
@@ -623,7 +643,7 @@ to be run in every subdirectory where the makefile contains
 on the
 .id #pmake
 line. See for instance the C compiler makefiles (in
-.us bld\cc)
+.us src\cc)
 for an example.
 .np
 You can also specify more parmeters to build a smaller subset of files. This
@@ -632,13 +652,13 @@ for all target platforms.
 .np
 For example:
 .millust begin
-builder rel2 os_nt
+builder rel os_nt
 .millust end
 will (generally) build only the NT version of the tools.
 .np
 A word of warning: running a full build may take upwards of two hours on
-a ~1GHz machine. There is a LOT to build! This is not your ol' OS kernel
-or a single-host, single-target C/C++ compiler.
+a ~1GHz machine, although it should finish in half an hour or less on
+a ~4GHz system with flash storage. 
 .np
 It is generally possible to build specific binaries/libraries by going to
 their directory and running
@@ -646,7 +666,7 @@ their directory and running
 For instance to build the OS/2 version of
 .us wlink
 you can go to
-.us bld\wl\os2386
+.us src\link\os2386
 and run
 .us wmake
 there (note that the process won't successfully finish unless several
@@ -667,7 +687,7 @@ than you may have expected: Ensure that what you built actually works.
 .np
 Fortunately there is a number of more or less automated test available in the
 source tree. Currently these tests are not part of the build process per se,
-although that might (and perhaps should) change in future.
+although that should change in future.
 .np
 There are two major classes of situations when the tests should be run:
 .begbull
@@ -721,40 +741,40 @@ helps them avoid babysitting the tests.
 .begnote
 .note as
 In
-.us bld\as\alpha\test
+.us src\as\alpha\test
 there are several tests exercising the Alpha AXP assembler, using C wrappers
 for infrastructure.
 .note aui
-Not a real test, nevertheless the sample programs in
-.us bld\aui\sample
+Not a test per se, nevertheless the sample programs in
+.us src\aui\sample
 are useful in demonstrating and informally testing the user interface library.
 .note brinfo
 In
-.us bld\brinfo\test
+.us src\brinfo\test
 there is a simple browser information test program.
 .note browser
 Tests exercising the class browser are located in
-.us bld\browser\test.
+.us src\browser\test.
 .note cg
 In
 .us cg\test\far16
-there is a test exercising the
+there is a test exercising the curious and OS/2 specific
 .id __far16
 keyword. Real code generator tests are found elsewhere.
 .note clib
 The C runtime library tests are located in
-.us bld\clib\qa.
+.us src\clib\qa.
 These tests are not terribly comprehensive but they do verify the basic C
 runtime functionality.
 .note gui
 Again not a real test, there is a GUI library sample in
-.us bld\gui\sample.
+.us src\gui\sample.
 .note ndisasm
 Tests for the 'new' disassembler (not many at this point) are located in
-.us bld\ndisasm\test.
+.us src\disasm\test.
 .note orl
 The Object Reader Library tests are in
-.us bld\orl\test.
+.us src\orl\test.
 .note plustest
 This project holds
 .us the
@@ -764,31 +784,26 @@ C compiler. Running these tests can take a while as there are over a thousand
 test cases. Highly recommended.
 .note ssl
 In
-.us bld\ssl\test
+.us src\ssl\test
 there are several simple test scripts for SSL.
 .note trmem
 While the memory tracker is not a test, it bears mentioning here. This can be
 used for testing many other projects for memory leaks, memory overwrites and
 other cases of rude behaviour.
-.note viprdemo
-Again not a test per se, the 'Viper demo' is a good way to verify basic IDE
+.note idedemo
+Again not a test per se, the 'IDE demo' is a good way to verify basic IDE
 functionality.
 .note wasm
 Extensive assembler test can be found (rather predictably) in
-.us bld\wasm\test.
-.note wdisasm
-Tests for the 'old' disassembler are located in
-.us bld\wdisasm\test.
+.us src\wasm\test.
 .note wmake
 Extensive make utility tests can be found in
-.us bld\wmake\reg
-and
-.us bld\wmake\regress.
+.us src\make\regress.
 .note wprof
 A profiler test program is located in
-.us bld\wprof\test.
+.us src\profiler\test.
 .note yacc
 Several sample/test YACC input files are in
-.us bld\yacc\y.
+.us src\yacc\y.
 .endnote
 

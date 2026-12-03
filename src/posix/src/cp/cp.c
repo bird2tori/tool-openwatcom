@@ -35,8 +35,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <time.h>
-#include <dos.h>
-#include <direct.h>
+#include <sys/stat.h>
 #include "cp.h"
 #include "getopt.h"
 #include "filerx.h"
@@ -79,7 +78,7 @@ int main( int argc, char *argv[] )
     char                c;
     timedate            *t_d;
     int                 rc;
-    struct find_t       ft;
+    struct stat         st;
     int                 ch;
 
     /*
@@ -166,8 +165,7 @@ int main( int argc, char *argv[] )
     } else {
         strcpy( destination, argv[ argc-1 ] );
     }
-    rc = _dos_findfirst( destination, _A_NORMAL | _A_RDONLY | _A_HIDDEN |
-                        _A_SYSTEM | _A_SUBDIR | _A_ARCH, &ft );
+    rc = stat( destination, &st );
 
     StartTime = clock();
 
@@ -175,7 +173,7 @@ int main( int argc, char *argv[] )
      * see if destination is a directory
      */
     c = destination[ strlen(destination)-1 ];
-    if( ( !rc && ft.attrib & _A_SUBDIR) || c=='.' || c==':' || c=='\\' ) {
+    if( ( !rc && S_ISDIR( st.st_mode ) ) || c=='.' || c==':' || c=='\\' ) {
         if( !(c==':' || c=='\\') ) {
             strcat(destination,"\\");
         }

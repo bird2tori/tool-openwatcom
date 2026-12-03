@@ -300,7 +300,7 @@ static walk_result Sym2Callback( sym_walk_info info, sym_handle *sym, void *_idx
             printf( "INH-END   " );
             break;
         default:
-            printf( "%#d  ", info );
+            printf( "%d  ", info );
             break;
     }
 
@@ -474,9 +474,9 @@ static void CompareCues( cue_handle *cue, cue_handle *cue2,
             printf( "FAILED: %s: cue2:{file=%#x line=%lu addr=%04x:%08lx}\n"
                     "       %*s != cue:{file=%#x line=%lu addr=%04x:%08lx}\n",
                     operation,
-                    CueFileId( cue2 ), line2, addr2.mach.segment, (long)addr2.mach.offset,
+                    (unsigned)CueFileId( cue2 ), line2, addr2.mach.segment, (long)addr2.mach.offset,
                     strlen( operation ), "",
-                    CueFileId( cue ), line, addr.mach.segment, (long)addr.mach.offset );
+                    (unsigned)CueFileId( cue ), line, addr.mach.segment, (long)addr.mach.offset );
         }
     }
 }
@@ -585,7 +585,6 @@ static walk_result File2Callback( cue_handle *cue, void *ignored )
  */
 static walk_result Mod2Callback( mod_handle mh, void *_idx )
 {
-    walk_result     walkres;
     int             i;
     int             need_trailing_newline = 0;
     int             *idx = (int *)_idx;
@@ -600,7 +599,7 @@ static walk_result Mod2Callback( mod_handle mh, void *_idx )
                 "\n",
                 *idx );
         i = 0;
-        walkres = WalkFileList( mh, File2Callback, &i );
+        WalkFileList( mh, File2Callback, &i );
         printf( "\n"
                 "\n" );
         need_trailing_newline = 1;
@@ -617,7 +616,7 @@ static walk_result Mod2Callback( mod_handle mh, void *_idx )
                 "---------------------------------------\n",
                 *idx);
         i = 0;
-        walkres = WalkTypeList( mh, Type2Callback, &i );
+        WalkTypeList( mh, Type2Callback, &i );
         printf( "\n"
                 "\n" );
         need_trailing_newline = 1;
@@ -633,7 +632,7 @@ static walk_result Mod2Callback( mod_handle mh, void *_idx )
                 "\n",
                 *idx );
         i = 0;
-        walkres = WalkSymList( SS_MODULE, &mh, Sym2Callback, &i );
+        WalkSymList( SS_MODULE, &mh, Sym2Callback, &i );
         printf( "\n"
                 "\n" );
         need_trailing_newline = 1;
@@ -782,10 +781,7 @@ static walk_result ModCallback( mod_handle mh, void *_idx )
  */
 static int DumpIt( const char *file, mod_handle mh, process_info *proc )
 {
-    walk_result     walkres;
     struct stat     s;
-    char            buf[1024];
-    int             len;
     int             i;
 
     /*
@@ -806,16 +802,6 @@ static int DumpIt( const char *file, mod_handle mh, process_info *proc )
     }
     printf( "DIP         = %s\n", ImageDIP( mh ) );
 
-#if 0 /* crashes codeview, nothing on dwarf. */
-    buf[0] = '\0';
-    len = ModName( mh, buf, sizeof( buf ) );
-    if( len ) {
-        printf( "module name = %s\n", buf );
-    }
-#else
-    len = len;
-    (void)buf;
-#endif
     printf( "\n"
             "\n" );
 
@@ -829,7 +815,7 @@ static int DumpIt( const char *file, mod_handle mh, process_info *proc )
                 "index   seg:offset    info  lang  name\n"
                 "---------------------------------------\n");
         i = 0;
-        walkres = WalkModList( mh, ModCallback, &i );
+        WalkModList( mh, ModCallback, &i );
         printf( "\n"
                 "\n" );
     }
@@ -862,7 +848,7 @@ static int DumpIt( const char *file, mod_handle mh, process_info *proc )
                 "index  kind   seg:offset    info  lng name\n"
                 "------------------------------------------\n");
         i = 0;
-        walkres = WalkSymList( SS_MODULE, &mh, SymCallback, &i );
+        WalkSymList( SS_MODULE, &mh, SymCallback, &i );
         printf( "\n"
                 "\n" );
     }
@@ -873,7 +859,7 @@ static int DumpIt( const char *file, mod_handle mh, process_info *proc )
      */
     if( 1 ) {
         i = 0;
-        walkres = WalkModList( mh, Mod2Callback, &i );
+        WalkModList( mh, Mod2Callback, &i );
     }
 
     printf("\n");

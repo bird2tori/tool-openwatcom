@@ -30,8 +30,9 @@
 
 
 #include "cvars.h"
-#include <unistd.h>
 #include <limits.h>
+#include <unistd.h>
+
 #if defined( __DOS__ ) || defined( __OS2__ ) || defined( __NT__ )
   #include <process.h>
 #endif

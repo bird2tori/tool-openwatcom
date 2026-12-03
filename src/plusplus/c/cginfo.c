@@ -140,7 +140,7 @@ void FEMessage(                 // MESSAGES FROM CODE-GENERATOR
         if( CompFlags.ide_console_output ) {
             if( ! CompFlags.quiet_mode ) {
                 char buffer[16];
-                utoa( (unsigned)parm, buffer, 10 );
+                utoa( (uintptr_t)parm, buffer, 10 );
                 MsgDisplayLineArgs( "\rCode size: "
                                   , buffer
                                   , NULL );
@@ -157,7 +157,7 @@ void FEMessage(                 // MESSAGES FROM CODE-GENERATOR
         CppExit( 1 );         /* exit to DOS do not pass GO */
         break;
     case MSG_BAD_PARM_REGISTER:
-        CErr2( ERR_BAD_PARM_REGISTER, (int)parm );
+        CErr2( ERR_BAD_PARM_REGISTER, (intptr_t)parm );
         break;
     case MSG_BAD_RETURN_REGISTER:
         CErr2p( ERR_BAD_RETURN_REGISTER, FEName( (SYMBOL)parm ) );
@@ -181,7 +181,7 @@ void FEMessage(                 // MESSAGES FROM CODE-GENERATOR
         }
         break;
     case MSG_BACK_END_ERROR:
-        CErr2( ERR_BACK_END_ERROR, (int)parm );
+        CErr2( ERR_BACK_END_ERROR, (uintptr_t)parm );
         break;
     case MSG_BAD_SAVE:
         CErr2p( ERR_BAD_SAVE, FEName( (SYMBOL)parm ) );
@@ -712,7 +712,7 @@ char *FEExtName( SYMBOL sym, int request ) {
     case EXTN_PATTERN:
         return( GetNamePattern( sym ) );
     case EXTN_PRMSIZE:
-        return( (char *)GetParmsSize( sym ) );
+        return( (char *)(uintptr_t)GetParmsSize( sym ) );
     default:
         return( NULL );
     }
@@ -1170,7 +1170,7 @@ void *FEAuxInfo(                // REQUEST AUXILLIARY INFORMATION
     case STACK_SIZE_8087:
         DbgNotSym();
         DbgNotRetn();
-        retn = (char *)Stack87;
+        retn = (void *)(uintptr_t)Stack87;
         break;
 #endif
 #if _INTEL_CPU
@@ -1218,7 +1218,7 @@ void *FEAuxInfo(                // REQUEST AUXILLIARY INFORMATION
     case PROEPI_DATA_SIZE:
         DbgNotSym();
         DbgNotRetn();
-        retn = (void *) ProEpiDataSize;
+        retn = (void *)(uintptr_t)ProEpiDataSize;
         break;
 #if _CPU == 386
     case P5_PROF_DATA:
@@ -1245,10 +1245,10 @@ void *FEAuxInfo(                // REQUEST AUXILLIARY INFORMATION
     case CLASS_NAME:
         DbgNotSym();
         DbgNotRetn();
-        if(((fe_seg_id) sym) == SEG_CODE ) {
+        if(((fe_seg_id)(intptr_t)sym) == SEG_CODE ) {
             retn = CodeClassName;
         } else {
-            retn = SegmentClassName( (fe_seg_id) sym );
+            retn = SegmentClassName( (fe_seg_id)(intptr_t)sym );
         }
         break;
 #endif
@@ -1396,7 +1396,7 @@ void *FEAuxInfo(                // REQUEST AUXILLIARY INFORMATION
     case TEMP_LOC_TELL :
         DbgNotSym();
         DbgNotRetn();
-        CgBackDtorAutoOffset( dtor_sym, (unsigned)sym );
+        CgBackDtorAutoOffset( dtor_sym, (uintptr_t)sym );
         break;
     case DEFAULT_IMPORT_RESOLVE :
         retn = ExtrefResolve( sym, &res_info );
@@ -1480,7 +1480,7 @@ void *FEAuxInfo(                // REQUEST AUXILLIARY INFORMATION
     case PEGGED_REGISTER :
         DbgNotSym();
         DbgNotRetn();
-        retn = SegmentBoundReg( (fe_seg_id)sym );
+        retn = SegmentBoundReg( (fe_seg_id)(intptr_t)sym );
         break;
 #endif
     case CLASS_APPENDED_NAME :

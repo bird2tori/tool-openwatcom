@@ -82,7 +82,6 @@ cg_objs = &
     propind.obj &
     redefby.obj &
     regalloc.obj &
-    regassgn.obj &
     regsave.obj &
     regtree.obj &
     revcond.obj &
@@ -115,6 +114,7 @@ cg_objs = &
     zoiks.obj
 
 cg_dump_objs = &
+    dmpinc.obj &
     dumpan.obj &
     dumpblk.obj &
     dumpconf.obj &

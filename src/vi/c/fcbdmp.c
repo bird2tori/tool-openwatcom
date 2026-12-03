@@ -33,9 +33,10 @@
 #include "win.h"
 
 #ifndef NDEBUG
-#include <malloc.h>
 static type_style errStyle = { 7, 0, 0 };
 
+#ifdef __WATCOMC__
+#include <malloc.h>
 
 void HeapMsg( int msg )
 {
@@ -60,6 +61,7 @@ void HeapMsg( int msg )
         break;
     }
 } /* HeapMsg */
+#endif
 
 void CheckFcb( fcb *cfcb, int *bcnt, linenum *lnecnt )
 {
@@ -78,6 +80,7 @@ void CheckFcb( fcb *cfcb, int *bcnt, linenum *lnecnt )
 
 #endif
 
+#ifdef __WATCOMC__
 vi_rc HeapCheck( void )
 {
 #ifndef NDEBUG
@@ -107,8 +110,16 @@ vi_rc HeapCheck( void )
     }
 #endif
     return( ERR_NO_ERR );
-
 } /* HeapCheck */
+
+#else
+
+vi_rc HeapCheck( void )
+{
+    /* Heap checking is Watcom only. */
+    return( ERR_NO_ERR );
+}
+#endif
 
 vi_rc FcbDump( void )
 {

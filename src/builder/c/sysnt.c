@@ -36,7 +36,7 @@
 #include <dos.h>
 #include <process.h>
 #include <fcntl.h>
-#include <unistd.h>
+#include <io.h>
 #include "builder.h"
 
 #include <windows.h>
@@ -127,7 +127,7 @@ int SysRunCommandPipe( const char *cmd, int *readpipe )
     CloseHandle( pipe_input );
     rc = RunChildProcessCmdl( cmd );
     CloseHandle( pipe_output );
-    *readpipe = _hdopen( ( int ) pipe_input_dup, O_RDONLY );
+    *readpipe = _open_osfhandle( (intptr_t)pipe_input_dup, O_RDONLY );
     return( rc );
 }
 

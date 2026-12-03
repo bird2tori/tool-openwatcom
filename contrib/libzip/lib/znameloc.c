@@ -40,6 +40,10 @@
 #include "zip.h"
 #include "zipint.h"
 
+#ifdef _MSC_VER
+#define strcasecmp stricmp
+#endif
+
 
 
 int

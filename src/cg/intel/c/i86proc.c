@@ -458,7 +458,7 @@ static void DoStackCheck( void ) {
         return;
     #if _TARGET & _TARG_80386
     if( CurrProc->prolog_state & GENERATE_GROW_STACK ) {
-        if( BlockByBlock || CurrProc->locals.size >= 4*1024 ) {
+        if( CurrProc->locals.size >= 4*1024 ) {
             GenUnkPush( &CurrProc->targ.stack_check );
             RTCall( RT_GROW, ATTR_POP );
         }
@@ -512,7 +512,7 @@ static  int ProEpiDataSize( void )
 */
 {
 
-    return( ( (int)(pointer)FEAuxInfo( NULL, PROEPI_DATA_SIZE )
+    return( ( (uintptr_t)FEAuxInfo( NULL, PROEPI_DATA_SIZE )
         + (WORD_SIZE-1) ) & ~(WORD_SIZE-1) );
 }
 

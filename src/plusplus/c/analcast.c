@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Analyze type casts.
 *
 ****************************************************************************/
 
@@ -2081,6 +2080,7 @@ PTREE CastConst                 // CONST_CASTE< TYPE >( EXPR )
             result = DIAG_CONST_CAST_REF_TYPE;
         }
     } else switch( constTable[ ctl.tgt.kind ][ ctl.src.kind ] ) {
+      default:
       case  0 : // impossible
         DbgVerify( 0, "ReintCast -- bad selection" );
         result = DIAG_IMPOSSIBLE;
@@ -2173,6 +2173,7 @@ PTREE CastReint                 // REINTERPRET_CASTE< TYPE >( EXPR )
             result = DIAG_REINT_CAST_REF_TYPE;
         }
     } else switch( reintTable[ ctl.tgt.kind ][ ctl.src.kind ] ) {
+      default:
       case  0 : // impossible
         DbgVerify( 0, "ReintCast -- bad selection" );
         result = DIAG_IMPOSSIBLE;
@@ -2280,6 +2281,7 @@ PTREE CastStatic                // STATIC_CASTE< TYPE >( EXPR )
             break;
         }
         switch( jump ) {
+          default:
           case  0 : // impossible
             DbgVerify( 0, "ReintCast -- bad selection" );
             result = DIAG_IMPOSSIBLE;
@@ -2361,6 +2363,8 @@ PTREE CastStatic                // STATIC_CASTE< TYPE >( EXPR )
             break;
         }
         break;
+      DbgDefault( "invalid cast type" );
+        result = DIAG_IMPOSSIBLE;
     }
     return doCastResult( &ctl, result );
 }
@@ -2403,6 +2407,7 @@ PTREE CastDynamic               // DYNAMIC_CASTE< TYPE >( EXPR )
 
     ConvCtlInitCast( &ctl, expr, &diagDynamic );
     switch( dynamicTable[ ctl.tgt.kind ][ ctl.src.kind ] ) {
+      default:
       case  0 : // impossible
         DbgVerify( 0, "DynamicCast -- bad selection" );
         result = DIAG_IMPOSSIBLE;
@@ -2617,6 +2622,8 @@ PTREE CastExplicit              // EXPLICIT CASTE: ( TYPE )( EXPR )
             break;
         }
         break;
+      DbgDefault( "invalid class destination ");
+        result = DIAG_IMPOSSIBLE;
     }
     ctl.expr = doCastResult( &ctl, result );
     return forceToDestination( &ctl );
@@ -2705,10 +2712,8 @@ PTREE AddCastNode               // ADD A CAST NODE
 }
 
 
-#ifndef NDEBUG
 int infinite_ctr;
 #define INFINITY 10
-#endif
 
 
 static void setupCastImplicit   // SETUP FOR AN IMPLICIT CAST
@@ -2860,6 +2865,9 @@ static PTREE doCastImplicit     // DO AN IMPLICIT CAST
             }
             break;
         }
+        break;
+      DbgDefault( "unexpected implicit cast" );
+        result = DIAG_IMPOSSIBLE;
     }
     ctl.expr = doCastResult( &ctl, result );
     ctl.expr = forceToDestination( &ctl );
@@ -3106,6 +3114,8 @@ PTREE CastImplicitCommonPtrExpr // CONVERT TO COMMON PTR EXPRESSION
             final_type = NULL;
         }
         break;
+      DbgDefault( "invalid conversion" );
+        final_type = NULL;
     }
     if( NULL != final_type ) {
         if( check_cv ) {

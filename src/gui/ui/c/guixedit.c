@@ -49,9 +49,9 @@ bool GUISetEditText( an_edit_control *edit_control, char const *text, bool is_GU
  * isGUIdata chooses between local and ui functions to allow ui to realloc
  */
 {
-    void        *uimalloc( unsigned size );
+    void        *uimalloc( size_t size );
     void        uifree( void *ptr );
-    void        *(*allocate)( unsigned size );
+    void        *(*allocate)( size_t size );
     void        (*dealloc)( void *ptr );
     char const  *filler;
     size_t      fillerLength;

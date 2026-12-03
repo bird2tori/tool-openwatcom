@@ -1,5 +1,4 @@
-all : $(objfiles) $(libname).lib .symbolic
-    @%null
+all : $(objfiles) $(libname).lib
 
 $(libname).lib : $(objs)
     $(librarian) $(lib_flags) $^@ $(objs)

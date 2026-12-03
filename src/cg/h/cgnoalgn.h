@@ -24,10 +24,17 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Compiler independent way to disable struct packing.
 *
 ****************************************************************************/
 
 
-#pragma pack(1)
+#if defined( _MSC_VER )
+    #pragma warning(disable:4103)
+    #pragma pack(1)
+#elif defined( __clang__ )
+    #pragma clang diagnostic ignored "-Wpragma-pack"
+    #pragma pack(1)
+#else
+    #pragma pack(1)
+#endif

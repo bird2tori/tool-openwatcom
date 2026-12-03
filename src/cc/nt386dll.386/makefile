@@ -2,8 +2,9 @@
 
 host_os    = nt
 host_cpu   = 386
+target_cpu = 386
 
 cc_dll     = 1
 cc_rtdll   = 1
 
-!include ../targ_386.mif
+!include ../master.mif

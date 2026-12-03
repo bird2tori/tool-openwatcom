@@ -12,12 +12,8 @@ w32api_distrib_lib  = 1
 !error root_dir is not set!
 !endif
 
-# This should be including the newly built headers when bootstrapping.
-!ifdef bootstrapmode
-inc_dirs = -I"$(dev_dir)/w32api/nt/ddk" -I"$(dev_dir)/w32api/nt/directx"
-!else
-inc_dirs = -I"$(lang_root)/h/nt/ddk" -I"$(lang_root)/h/nt/directx"
-!endif
+# This should be including w32api's own DDK and DirectX headers
+inc_dirs = -I"$(root_dir)/nt" -I"$(root_dir)/nt/ddk" -I"$(root_dir)/nt/directx"
 
 splice = wsplice -i$(hdr_dir) -i$(root_dir)/include $[@ $^@
 rsplice = wsplice -i$(hdr_dir) -i$(root_dir)/include -kRESOURCE $[@ $^@
@@ -638,6 +634,11 @@ all : $($(what_to_build)) .SYMBOLIC
 
 winsock2.h: winsock.mh
     $(ws2splice)
+
+!ifeq host_cpu axp
+kernel32.lbc: kernel32.def kernel32.$(host_cpu)
+    $(awk) -v cpu=$(host_cpu) -f $(root_dir)/def2lbc.awk $< > $@
+!endif
 
 vfw32.lbc: $(vfw32_lbcs) vfwuuid.obj
     @%create $@

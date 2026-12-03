@@ -67,7 +67,7 @@ test_cflags_i86 += -s -os -wx -we $(run_quietly)
     @%append exec.out PASS decoding $[@
 
 ./chk_exec.exe : ../../c/chk_exec.c
-    $(bld_cl) -DINLINETEST $< $(wcl_util_opts)
+    $(host_cl) $(host_cl_opts) -DINLINETEST $<
 
 test : .symbolic start_test $($(arch)_inline_objs) ./chk_exec.exe
     @set error_file=error.out

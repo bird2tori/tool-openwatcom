@@ -31,7 +31,6 @@
 
 
 #include "as.h"
-#include <ctype.h>
 #include "preproc.h"
 #include "banner.h"
 
@@ -125,10 +124,8 @@ extern bool OptionsInit( int argc, char **argv ) {
 
 #ifdef AS_ALPHA
     s = "__WASAXP__=" BANSTR( _BANVER ) ;
-#elif defined( AS_PPC )
+#else
     s = "__WASPPC__=" BANSTR( _BANVER ) ;
-#elif defined( AS_MIPS )
-    s = "__WASMPS__=" BANSTR( _BANVER ) ;
 #endif
     maxNumPredefines = argc + 2; // version macro and extra null at the end
     if( !optionsPredefine( s ) )
@@ -136,7 +133,6 @@ extern bool OptionsInit( int argc, char **argv ) {
 
     while( *argv ) {
         if( argv[0][0] == '-' || argv[0][0] == '/' ) {
-            s = &argv[0][2];
             switch( argv[0][1] ) {
             case 'b':
             case 'B':
@@ -144,19 +140,16 @@ extern bool OptionsInit( int argc, char **argv ) {
                 break;
             case 'd':
             case 'D':
-                if( isdigit( *s ) ) {
-                    DebugLevel = strtoul( s, &s, 10 );
-                } else if( !optionsPredefine( s ) ) {
-                    goto errInvalid;
-                }
+                if( !optionsPredefine( &argv[0][2] ) ) goto errInvalid;
                 break;
             case 'e':
-                if( *s == '\0' ) goto errInvalid;
-                ErrorLimit = strtoul( s, &s, 10 );
-                if( *s != '\0' ) goto errInvalid;
+                if( !argv[0][2] ) goto errInvalid;
+                ErrorLimit = strtoul( &argv[0][2], &s, 10 );
+                if( *s ) goto errInvalid;
                 break;
             case 'f':
             case 'F':
+                s = &argv[0][2];
                 switch( *s ) {
                 case 'o':
                     ++s;
@@ -174,6 +167,7 @@ extern bool OptionsInit( int argc, char **argv ) {
                 break;
             case 'i':
             case 'I':
+                s = &argv[0][2];
                 if( *s == '=' ) {
                     ++s;
                 }
@@ -189,6 +183,7 @@ extern bool OptionsInit( int argc, char **argv ) {
                 }
                 break;
             case 'o':
+                s = &argv[0][2];
                 switch( *s ) {
                 case 'c':
                     _SetOption( OBJ_COFF );
@@ -205,19 +200,17 @@ extern bool OptionsInit( int argc, char **argv ) {
                 _SetOption( BE_QUIET );
                 break;
             case 'w':
-                if( isdigit( *s ) ) {
-                    WarningLevel = strtoul( s, &s, 10 );
-                } else {
-                    switch( *s ) {
-                    case 'e':
-                        _SetOption( WARNING_ERROR );
-                        break;
-                    default:
-                        goto errInvalid;
-                    }
+                s = &argv[0][2];
+                switch( *s ) {
+                case 'e':
+                    _SetOption( WARNING_ERROR );
+                    break;
+                default:
+                    goto errInvalid;
                 }
                 break;
             case 'z':
+                s = &argv[0][2];
                 switch( *s ) {
                 case 'q':
                     _SetOption( BE_QUIET );
@@ -228,6 +221,7 @@ extern bool OptionsInit( int argc, char **argv ) {
                 break;
 #ifndef NDEBUG
             case 'v':
+                s = &argv[0][2];
                 while( *s ) {
                     switch( *s ) {
                     case 'p':

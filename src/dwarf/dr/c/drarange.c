@@ -33,7 +33,7 @@
 #include "drgettab.h"
 #include <string.h>
 
-#pragma pack( push, 1 )
+#include "pushpck1.h"
 typedef struct arange_header {
     uint_32     len;
     uint_16     version;
@@ -41,7 +41,8 @@ typedef struct arange_header {
     uint_8      addr_size;
     uint_8      seg_size;
 } _WCUNALIGNED arange_header;
-#pragma pack( pop )
+#include "poppck.h"
+
 /* function prototypes */
 
 typedef struct sec_file {
@@ -62,6 +63,7 @@ static uint_32 ReadInt( dr_handle offset, int size )
     } else if( size == sizeof( uint_8 ) ) {
         ret = DWRVMReadByte( offset );
     } else {
+        ret = 0;    //TODO: DWREXCEPT won't return?
         DWREXCEPT( DREXCEP_BAD_DBG_INFO );
     }
     return( ret );

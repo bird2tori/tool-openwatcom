@@ -70,19 +70,14 @@ objfiles = &
 !inject uiutil.obj    dos
 !inject uivirt.obj                        qnx  unix
 
-# This check is partial! A full check is tedious. W.Briscoe 2004-11-26
-# extra_files must be set in including makefile as mapping of other data is not 1 to 1.
 !ifndef extra_files
 !error $$(extra_files) unset. Must be $$(dos), $$(nlm), $$(nt), $$(os2), $$(qnx), $$(unix) or $$(win)
 !endif
 
-# $(trmem_objs) appended to objfiles = ... is ineffective W.Briscoe 2004-11-25
 objfiles += $(trmem_objs) $(extra_files)
 
 !ifeq release 1
-!ifndef bootstrap
-extra_c_flags += -os-s
-!endif
+extra_wcc_flags += -os-s
 !endif
 
 !include trmem.mif
@@ -109,7 +104,10 @@ sample.exe : samplew.obj sampdial.obj swap.obj $(name).lib
         %append sample.lnk import RESURRECTION GDI.122
         wlink @sample.lnk
 !else
-sample.exe : sample.obj sampdial.obj $(name).lib
-        $(linker) $(lflags) op q,m,st=32k library $(name).lib n sample f sample, sampdial
+!ifdef bootstrap
+ncurses_lib = $(ncurses_dir)/$(%OWOBJDIR)/ncurses.lib
+!endif
+sample.exe : sample.obj sampdial.obj $(name).lib $(ncurses_lib)
+        $(cl) $(clflags) $<
 !endif
 

@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  TYPE manipulations used during expression analysis.
 *
 ****************************************************************************/
 
@@ -532,7 +531,12 @@ CTD TypeCommonDerivation(       // GET COMMON TYPE DERIVATION FOR TWO TYPES
                   case DERIVED_NO :
                     retn = CTD_NO;
                     break;
+                  DbgDefault( "invalid derivation 1->2\n" );
+                    retn = CTD_NO;
                 }
+                break;
+              DbgDefault( "invalid derivation 2->1\n" );
+                retn = CTD_NO;
             }
         }
     }
@@ -563,6 +567,9 @@ boolean PointerToFuncEquivalent( // TEST IF EQUIVALENT TO PTR(FUNCTION)
         } else {
             retn = FALSE;
         }
+    } else {
+        DbgAssert( 0 );
+        retn = FALSE;
     }
     return retn;
 }

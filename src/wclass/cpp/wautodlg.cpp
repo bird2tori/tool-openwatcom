@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  WAutoDialog class implementation.
 *
 ****************************************************************************/
 
@@ -47,9 +46,9 @@ WEXPORT WAutoDialog::WAutoDialog( WWindow *parent, const char *text,
                                   WStringList &prompts, unsigned editwidth )
     : WDialog( parent, text )
     , _prompts( &prompts )
-    , _editwidth( editwidth )
-    , _replys( NULL ) {
-/*********************/
+    , _replys( NULL ) 
+    , _editwidth( editwidth ) {
+/*****************************/
 
 }
 
@@ -100,7 +99,7 @@ void WAutoDialog::initialize() {
     for( i = 0; i < icount; i++ ) {
         WString s( _prompts->cStringAt( i ) );
         bool bro = FALSE;
-        char* p = strchr( s, '=' );
+        char* p = (char *)strchr( s, '=' );
         if( p != NULL ) { // this code depends on internals of WString!
             *p = '\0';
             p++;
@@ -189,9 +188,11 @@ bool WEXPORT WAutoDialog::getInput( WStringList &replys ) {
     return( process() == TRUE );
 }
 
+#ifdef __WATCOMC__
 // Complain about defining trivial destructor inside class
 // definition only for warning levels above 8 
 #pragma warning 656 9
+#endif
 
 WEXPORT WAutoDialog::~WAutoDialog() {
 /***********************************/

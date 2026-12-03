@@ -34,6 +34,7 @@
 #include "asmalloc.h"
 #include "directiv.h"
 #include "mangle.h"
+#include "myassert.h"
 
 
 /* constants used by the name manglers ( changes ) */
@@ -217,6 +218,9 @@ char *Mangle( struct asm_sym *sym, char *buffer )
         if( mangler == NULL )
             mangler = AsmMangler;
         break;
+    default:
+        /**/myassert( 0 );
+        mangler = NULL;
     }
     sym->mangler = mangler;
     return( mangler( sym, buffer ) );

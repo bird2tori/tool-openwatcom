@@ -34,13 +34,13 @@
 #else
     #include "clibext.h"
 #endif
-#include <unistd.h>
 #include <signal.h>
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #ifdef __UNIX__
+    #include <unistd.h>
     #include <dirent.h>
     #include <sys/stat.h>
 #else
@@ -309,7 +309,9 @@ void SubstituteAndRun( char *fname )
             Compare( &Buff[sizeof( CMP_NAME )] );
             fflush( stdout );
         } else {
-            system( Buff );
+            if( system( Buff ) )
+                if( errno )
+                    perror( "system" );
         }
     }
 }
@@ -393,9 +395,11 @@ void ProcessCurrentDirectory( void )
                 memcpy( stack->name, dp->d_name, stack->name_len + 1 );
                 stack->prev = Stack;
                 Stack = stack;
-                chdir( stack->name );
+		if( chdir( stack->name ) == -1 )
+                    perror( "chdir" ); 
                 ProcessCurrentDirectory();
-                chdir( ".." );
+                if( chdir( ".." ) == -1 )
+                    perror( "chdir" ); 
                 Stack = stack->prev;
                 free( stack );
             }
@@ -486,11 +490,13 @@ int main( void ) {
     Stack->name_len = 1;
     Stack->prev = NULL;
     StringCopy( Stack->name, "." );
-    getcwd( SaveDir, _MAX_PATH );
+    if( !getcwd( SaveDir, _MAX_PATH ) )
+        perror( "getcwd" );
     signal( SIGINT, SetDoneFlag );
     ProcessCurrentDirectory();
     free( Stack );
     Stack = NULL;
-    chdir( SaveDir );
+    if( chdir( SaveDir ) == -1 )
+        perror( "chdir" );
     return( EXIT_SUCCESS );
 }

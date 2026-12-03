@@ -235,7 +235,8 @@ static void PushInclude( const char *name )
     if( SysChdir( dir_name ) != 0 ) {
         Fatal( "Could not CD to '%s': %s\n", dir_name, strerror( errno ) );
     }
-    getcwd( IncludeStk->cwd, sizeof( IncludeStk->cwd ) );
+    if( !getcwd( IncludeStk->cwd, sizeof( IncludeStk->cwd ) ) )
+        perror( "getcwd" );
 }
 
 static bool PopInclude( void )
@@ -256,7 +257,8 @@ static bool PopInclude( void )
 static bool GetALine( char *line )
 {
     for( ;; ) {
-        fgets( line, MAX_LINE, IncludeStk->fp );
+        if( !fgets( line, MAX_LINE, IncludeStk->fp ) )
+            line[0] = '\0';
         if( ferror( IncludeStk->fp ) ) {
             Fatal( "Error reading '%s': %s\n", IncludeStk->name, strerror( errno ) );
         }

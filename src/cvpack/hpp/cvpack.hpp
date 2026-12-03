@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  The CVpack class.
 *
 ****************************************************************************/
 
@@ -61,10 +60,11 @@ class CVpack {
         void DoDirectory();
         void DoPublics( const uint, const uint );
         void DoLibraries();
+        void DoSegMap( char *buffer, unsigned_32 length );
 
         uint DoSrcModule( const uint );
         uint DoSstModule();
-        uint DoSegMap();
+        uint FindCSeg( char*& buffer, unsigned_32& length );
 
         unsigned_32 OFBase() {
             return _eMaker.TellPos()-_lfaBase;

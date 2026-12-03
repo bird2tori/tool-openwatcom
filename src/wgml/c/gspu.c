@@ -74,12 +74,21 @@ void    close_all_pu_files( void )
 static  errno_t open_pu_file( int n )
 {
     errno_t         erc = 0;
-    static  char    filename[20] = "SYSUSR0x.GML";
+    static  char    filename[20] = "sysusr0x.gml";
 
     if( n > 0 && n < 10 ) {
         if( workfile[n - 1] == NULL ) {   // not yet open
             filename[7] = '0' + n;
+#ifdef _MSC_VER
+            /* Microsoft does not support the 'u' modifier which is
+             * defined by ISO/IEC TR 24731-1:2007 to produce the same
+             * access permissions as fopen(). Without the 'u', only
+             * the current user can access the file.
+             */
+            erc = fopen_s( &workfile[n - 1], filename, "wt" );
+#else
             erc = fopen_s( &workfile[n - 1], filename, "uwt" );
+#endif
         }
     }
     return( erc );
@@ -153,7 +162,6 @@ void    scr_pu( void )
         if( cc != notnum ) {            // number found
             if( (len > 1) || (cc !=pos)  || (*pa < '1') || (*pa > '9') ) {
                 numb_err();
-                return;
             }
             workn = *pa - '0';          // workfile specified
             pa++;

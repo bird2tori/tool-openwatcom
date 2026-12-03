@@ -11,7 +11,7 @@
 #define pick( a, b, c ) a, b
 STRINGTABLE
 BEGIN
-    #include "wrmsg.gh"
+    #include "master.msg"
 END
 
 #include "selft.dlg"

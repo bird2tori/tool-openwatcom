@@ -457,9 +457,10 @@ char *WdeLoadSymbols( WdeHashTable **table, char *file_name, Bool prompt )
     WdeSetWaitCursor( TRUE );
 
     if( ok ) {
-        flags = PPFLAG_EMIT_LINE;
         if( WdeGetOption( WdeOptIgnoreInc ) ) {
-            flags |= PPFLAG_IGNORE_INCLUDE;
+            flags = PPFLAG_IGNORE_INCLUDE;
+        } else {
+            flags = 0;
         }
         inc_path = WdeGetIncPathOption();
 

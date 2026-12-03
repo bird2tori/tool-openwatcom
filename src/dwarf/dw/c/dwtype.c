@@ -384,6 +384,10 @@ void DWENTRY DWBeginStruct(
     case DW_ST_UNION:
         abbrev = AB_UNION_TYPE;
         break;
+    default:
+        _Assert( 0 );
+        abbrev = 0;
+        break;
     }
     DestroyExtra( cli, struct_hdl );
     abbrev |= AB_SIBLING | AB_START_REF;

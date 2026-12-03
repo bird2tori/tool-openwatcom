@@ -72,7 +72,7 @@ ExtraRptCtr( cgio_locates_thunk );
     static void _dump( CGFILE* cgfile, const char* prefix )
     {
         if( PragDbgToggle.callgraph ) {
-            printf( "Cgio: %x %s - %s\n"
+            printf( "Cgio: %p %s - %s\n"
                   , cgfile
                   , prefix
                   , DbgSymNameFull( cgfile->symbol ) );
@@ -85,8 +85,8 @@ ExtraRptCtr( cgio_locates_thunk );
             CGFILE* curr;
             printf( "\n%s\n", msg );
             RingIterBeg( ring, curr ) {
-                printf( "\nCGFILE[%x] %s\n"
-                        "     first[%x] offset[%x] buffer[%x] cursor[%x]"
+                printf( "\nCGFILE[%p] %s\n"
+                        "     first[%lx] offset[%x] buffer[%p] cursor[%p]"
                         " cond_flags(%d)\n"
                         "     delayed(%d) refed(%d) stgen(%d)"
                         " oe_inl(%d) state_table(%d) once_inl(%d)\n"
@@ -432,10 +432,7 @@ void CgioFreeFile(              // FREE A VIRTUAL FILE
     CarveFree( carveCGFILE, ctl );
 #else
     if( ! changeRing( &cg_file_removed, ctl, &cg_file_ring ) ) {
-  #ifndef NDEBUG
-        int changed =
-  #endif
-        changeRing( &cg_file_removed, ctl, &cg_thunk_ring );
+        int changed = changeRing( &cg_file_removed, ctl, &cg_thunk_ring );
         DbgVerify( changed, "CgioFreeFile -- could not free" );
     }
 #endif
@@ -457,10 +454,7 @@ void CgioWalkFiles(             // WALK THRU FILES
 void CgioThunkStash(            // STASH AWAY A THUNK TO BE GEN'ED
     CGFILE* thunk )             // - that thunk
 {
-#ifndef NDEBUG
-    int changed =
-#endif
-    changeRing( &cg_thunk_ring, thunk, &cg_file_ring );
+    int changed = changeRing( &cg_thunk_ring, thunk, &cg_file_ring );
     DbgVerify( changed, "CgioThunkStash -- could not stash" );
     _dump( thunk, "stash thunk" );
 }
@@ -697,6 +691,7 @@ static void saveCGFILE( void *e, carve_walk_base *d )
         ++ics;
     }
     padOutICBlock( ics );
+    PCHFlushBuffer();   /* Force PCH buffer to be aligned. */
     CgioBuffRdClose( h );
 }
 

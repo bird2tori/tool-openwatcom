@@ -21,13 +21,11 @@ use_text_msgs = 1
 
 !include trmem.mif
 
-fpu_flags = -fpc
-
 inc_dirs  = -I. -I"../h" -I"$(womp_dir)/h"
 
 !ifndef use_text_msgs
 !include wres.mif
-libs = $(wres_dir)/$(%OBJDIR)/wres.lib
+libs = $(wres_dir)/$(%OWOBJDIR)/wres.lib
 !endif
 
 #cflags stuff
@@ -113,35 +111,25 @@ proj_obj += clibext.obj
 res_objs = $(name).res
 !endif
 
-# systems where version resources must be added to .EXE
-!ifndef prebuild
-version_res_nt_386 = exever.res
-!endif
-
-$(name).exe : usage.msg asmops.gh asmopsd.gh wmpmsg.gh $(res_objs) $(proj_obj) $(version_res_$(host_os)_$(host_cpu)) $(__MAKEFILES__)
+$(name).exe : usage.msg asmops.gh asmopsd.gh wmpmsg.gh $(res_objs) $(proj_obj) $(__MAKEFILES__)
 !ifdef bootstrap
-        $(cl) -o $@ $(proj_obj) $(libs)
+        $(cl) $(clflags) $(proj_obj) $(libs)
 !else
         @%write  $^&.lnk $(lflags)
         @%append $^&.lnk file { $(proj_obj) }
 !ifeq host_OS osi
         @%append $^&.lnk name $^&.rex
         $(linker) @$^&.lnk
-        $(w32bind) $^&.rex $@ $(os2ldr)
+        $(osibind) $^&.rex $@ $(osildr)
         @rm -f $^&.rex
 !else
         @%append $^&.lnk name $@
         $(linker) @$^&.lnk
 !endif
 !endif
-!ifdef version_res_$(host_os)_$(host_cpu)
-        $(rc) -k $(version_res_$(host_os)_$(host_cpu)) $^@
-!endif
 !ifdef res_objs
         wstrip -a -r -q $@ . $(res_objs)
 !endif
-
-!include verrc.mif
 
 ###################################################################
 # resource stuff
@@ -150,13 +138,13 @@ $(name).res : ../h/$(proj_name).rc usage.rc usagej.rc msg.gh wasmmsg.gh wmpmsg.g
         $(rc_aui) -D_STANDALONE_ $[@ -fo=$^@
 
 msg.gh : ../h/asmshare.msg
-        $(awk) -v base=MSG_SHARE_RC_BASE -f $(misc_dir)/makemsg.awk $[@ > $^@
+        $(awk) -v base=MSG_SHARE_RC_BASE -f $(build_dir)/makemsg.awk $[@ > $^@
 
 wasmmsg.gh : ../h/wasm.msg
-        $(awk) -v base=MSG_WASM_RC_BASE -f $(misc_dir)/makemsg.awk $[@ > $^@
+        $(awk) -v base=MSG_WASM_RC_BASE -f $(build_dir)/makemsg.awk $[@ > $^@
 
 wmpmsg.gh : ../h/womp.msg
-        $(awk) -v base=MSG_WOMP_RC_BASE -f $(misc_dir)/makemsg.awk $[@ > $^@
+        $(awk) -v base=MSG_WOMP_RC_BASE -f $(build_dir)/makemsg.awk $[@ > $^@
 
 usage.rc : usage.u
         @%write $^&.tmp -t8 -f "(MSG_USE_E_BASE+%$#%+), \"%s\"" $< $^@
@@ -175,7 +163,7 @@ usagej.msg : usagej.u
         wsplice @$^&.tmp
 
 ./optencod.exe: $(fe_misc_dir)/c/optencod.c
-        $(bld_cl) -I"$(fe_misc_dir)/h" $[@ $(wcl_util_opts)
+        $(host_cl) $(host_cl_opts) -I"$(fe_misc_dir)/h" $[@
  
 usage.u : ./optencod.exe ../h/options.gml
         $[@ -q -u $@ $]@ $(nulldevice) $(nulldevice) $(nulldevice) any
@@ -187,14 +175,14 @@ usagej.u : ./optencod.exe ../h/options.gml
 
 ###################################################################
 
-./mkopcod1.exe: ../mkopcod1.c ../mkopcode.h $(cl_objs)
-        $(bld_cl) $(inc_path) -D_STANDALONE_ $[@ $(wcl_util_opts) $(cl_objs) $(cl_libs) # order is important for gcc (linux bootstrap)
+./mkopcod1.exe: ../mkopcod1.c ../mkopcode.h
+        $(host_cl) $(inc_dirs) $(host_cl_opts) -D_STANDALONE_ $[@
 
 asmops.gh: ./mkopcod1.exe ../fullops.tok ../inlnops.tok
         $< $@
 
-./mkopcode.exe: ../mkopcode.c ../mkopcode.h asmops.gh $(cl_objs)
-        $(bld_cl) $(inc_path) -D_STANDALONE_ $[@ $(wcl_util_opts) $(cl_objs) $(cl_libs) # order is important for gcc (linux bootstrap)
+./mkopcode.exe: ../mkopcode.c ../mkopcode.h asmops.gh
+        $(host_cl) $(inc_dirs) $(host_cl_opts) -D_STANDALONE_ $[@
 
 asmopsd.gh: ./mkopcode.exe ../fullops.tok ../inlnops.tok
-        $< $@
+        $[@ ../fullops.tok ../inlnops.tok $@

@@ -272,7 +272,7 @@ unsigned ReqFile_run_cmd( void )
         tcsetpgrp( 0, pgrp );
         tcsetpgrp( 1, pgrp );
         tcsetpgrp( 2, pgrp );
-        execv( shell, (const char **)argv );
+        execv( shell, argv );
         exit( 1 );
     }
     /* parent */

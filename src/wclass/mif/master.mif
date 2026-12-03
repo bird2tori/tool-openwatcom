@@ -11,9 +11,8 @@ wclass_autodepends = .autodepend
 
 inc_dirs = -I"../hpp" -I"../../hpp" -I"$(gui_dir)/h"
 
-extra_c_flags = -s
-
-extra_c_flags_i86 = -zc -zm
+extra_wcc_flags = -s
+extra_wcc_flags_i86 = -zc -zm
 
 WCLASS_OBJS = &
         wabout.obj &
@@ -93,7 +92,9 @@ extra_objlib_win_i86    = $(win_objs) $(ndos_objs)
 extra_objlib_dos_386    = $(ndos_objs)
 extra_objlib_os2_386    = $(win_objs) $(ndos_objs) wddeobj.obj
 
-extra_objlib = $(extra_objlib_$(host_OS)_$(host_CPU))
+!ifndef bootstrap
+extra_objlib = $(extra_objlib_$(host_os)_$(host_cpu))
+!endif
 
 $(name).lib : $(WCLASS_OBJS) $(extra_objlib)
         $(librarian) $(libflags) $<

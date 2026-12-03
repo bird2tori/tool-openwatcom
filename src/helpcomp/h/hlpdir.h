@@ -24,16 +24,11 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Classes to create the directory of a .HLP file.
 *
 ****************************************************************************/
 
 
-//
-//  hlpdir.h    --Classes to create the directory of a .HLP file.
-//                For the Watcom .HLP compiler.
-//
 #ifndef HLPDIR_H
 #define HLPDIR_H
 

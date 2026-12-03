@@ -24,7 +24,7 @@ BEGIN
 # define pick( code, string1, string2 ) code, string1
 #endif
 
-#include "..\womp.msg"
+#include "../womp.msg"
 
 #if defined( JAPANESE )
 #include "usagej.rc"

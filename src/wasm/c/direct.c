@@ -87,7 +87,7 @@ typedef struct {
     int_16      stack_size;             // size of stack segment
 } last_seg_info;        // information about last opened simplified segment
 
-enum {
+enum dir_tok {
 #undef pick
 #define pick(token,string,value,init_val)   token
 #include "directd.h"
@@ -113,7 +113,7 @@ static typeinfo TypeInfo[] = {
 #define IDEAL_LOCAL_STRING_32    "ebp-"
 
 static char             *Check4Mangler( int *i );
-static int              token_cmp( char **token, int start, int end );
+static int              token_cmp( char **token, enum dir_tok start, enum dir_tok end );
 static void             ModelAssumeInit( void );
 
 extern  char            write_to_file;  // write if there is no error
@@ -401,13 +401,14 @@ static int get_watcom_argument_string( char *buffer, int size, int *parm_number 
 }
 
 #ifdef DEBUG_OUT
-void heap( char *func ) // for debugging only
+#ifdef __WATCOMC__
+void heap( char *func ) // for debugging only, Watcom specific
 /*********************/
 {
     switch(_heapchk()) {
     case _HEAPBADNODE:
     case _HEAPBADBEGIN:
-    DebugMsg(("Function : %s - ", func ));
+        DebugMsg(("Function : %s - ", func ));
         DebugMsg(("ERROR - heap is damaged\n"));
         exit(1);
         break;
@@ -415,6 +416,13 @@ void heap( char *func ) // for debugging only
         break;
     }
 }
+#else
+void heap( char *func )
+/*********************/
+{
+    /* Anything useful to do here? */
+}
+#endif
 #endif
 
 static int SetAssumeCSCurrSeg( void )
@@ -1338,8 +1346,8 @@ int  SetCurrSeg( int i )
     return( SetUse32() );
 }
 
-static int token_cmp( char **token, int start, int end )
-/******************************************************/
+static int token_cmp( char **token, enum dir_tok start, enum dir_tok end )
+/************************************************************************/
 /* compare token against those specified in TypeInfo[ start...end ] */
 {
     int         i;
@@ -2924,7 +2932,7 @@ int ArgDef( int i )
     label_list      *paracurr;
     int             type, register_count, parameter_size, unused_stack_space, parameter_on_stack = TRUE;
 
-    struct asm_sym  *param, *tmp;
+    struct asm_sym  *param, *tmp = NULL;
 
     /*
 
@@ -3253,7 +3261,6 @@ static int proc_exam( dir_node *proc, int i )
     char            *token;
     char            *typetoken;
     int_8           minimum;        // Minimum value of the type of token to be read
-    int_8           finish;
     proc_info       *info;
     regs_list       *regist;
     regs_list       *temp_regist;
@@ -3265,7 +3272,6 @@ static int proc_exam( dir_node *proc, int i )
     info = proc->e.procinfo;
 
     minimum = TOK_PROC_FAR;
-    finish = FALSE;
     proc->sym.langtype = ModuleInfo.langtype;
 
     // fixme ... we need error checking here --- for nested procs
@@ -3670,14 +3676,14 @@ int WritePrologue( void )
             size_override( buffer, curr->size );
             if( Options.mode & MODE_IDEAL ) {
                 if( curr->sym != NULL ) {
-                    sprintf( buffer + strlen(buffer), "(%s %s%d)", curr->sym->name,
+                    sprintf( buffer + strlen( buffer ), "(%s %s%ld)", curr->sym->name,
                              Use32 ? IDEAL_LOCAL_STRING_32 : IDEAL_LOCAL_STRING, offset );
                 } else {
-                    sprintf( buffer + strlen(buffer), "%s%d",
+                    sprintf( buffer + strlen( buffer ), "%s%ld",
                              Use32 ? IDEAL_LOCAL_STRING_32 : IDEAL_LOCAL_STRING, offset );
                 }
             } else {
-                sprintf( buffer + strlen(buffer), "%s%d]",
+                sprintf( buffer + strlen( buffer ), "%s%ld]",
                          Use32 ? LOCAL_STRING_32 : LOCAL_STRING, offset );
             }
             curr->replace = AsmAlloc( strlen( buffer ) + 1 );
@@ -3711,27 +3717,27 @@ int WritePrologue( void )
                 if( Use32 ) {
                     if( Options.mode & MODE_IDEAL ) {
                         if( curr->sym != NULL ) {
-                            sprintf( buffer + strlen(buffer), "(%s %s%d)", curr->sym->name,
+                            sprintf( buffer + strlen( buffer ), "(%s %s%ld)", curr->sym->name,
                                      IDEAL_ARGUMENT_STRING_32, offset );
                         } else {
-                            sprintf( buffer + strlen(buffer), "%s%d",
+                            sprintf( buffer + strlen( buffer ), "%s%ld",
                                      IDEAL_ARGUMENT_STRING_32, offset );
                         }
                     } else {
-                        sprintf( buffer + strlen(buffer), "%s%d]",
+                        sprintf( buffer + strlen( buffer ), "%s%ld]",
                                  ARGUMENT_STRING_32, offset );
                     }
                 } else {
                     if( Options.mode & MODE_IDEAL ) {
                         if( curr->sym != NULL ) {
-                            sprintf( buffer + strlen(buffer), "(%s %s%d)", curr->sym->name,
+                            sprintf( buffer + strlen( buffer ), "(%s %s%ld)", curr->sym->name,
                                      IDEAL_ARGUMENT_STRING, offset );
                         } else {
-                            sprintf( buffer + strlen(buffer), "%s%d",
+                            sprintf( buffer + strlen( buffer ), "%s%ld",
                                      IDEAL_ARGUMENT_STRING, offset );
                         }
                     } else {
-                        sprintf( buffer + strlen(buffer), "%s%d]",
+                        sprintf( buffer + strlen( buffer ), "%s%ld]",
                                  ARGUMENT_STRING, offset );
                     }
                 }

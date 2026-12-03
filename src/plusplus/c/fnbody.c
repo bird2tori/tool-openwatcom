@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Compilation of a function body.
 *
 ****************************************************************************/
 
@@ -1728,8 +1727,11 @@ void FunctionBodyStartup(       // COMMON START-UP FOR ALL COMPILED FUNCTIONS
     FUNCTION_DATA *f,           // - function data for current function
     enum special_func flags )   // - extra flags
 {
+    TOKEN_LOCN  *ptl = NULL;
     initFunctionData( func, f );
-    doFnStartup( func, f, NULL, &func->locn->tl, flags );
+    if( func->locn )
+        ptl = &func->locn->tl;
+    doFnStartup( func, f, NULL, ptl, flags );
 }
 
 static void flushToDepth1( FUNCTION_DATA *f )

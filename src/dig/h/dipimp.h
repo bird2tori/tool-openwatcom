@@ -33,7 +33,6 @@
 #define DIPIMP_H_INCLUDED
 
 #include "diptypes.h"
-#include "digpck.h"
 
 struct imp_image_handle;
 struct imp_type_handle;
@@ -254,5 +253,4 @@ void            DCStatus( dip_status );
 mad_handle      DCCurrMAD(void);
 
 unsigned        DCMachineData( address, unsigned, unsigned, void *, unsigned, void * );
-#include "digunpck.h"
 #endif

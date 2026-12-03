@@ -24,18 +24,12 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Analyze parsed tree of tokens, issue semantic errors,
+*               convert parse tree into a form that can be directly
+*               emitted using IcEmitExpr.
 *
 ****************************************************************************/
 
-
-/*
-ANALYSE.C -- analyse parsed tree of tokens
-          -- issue any semantic errors
-          -- convert parse tree into form that can be directly emitted
-             using IcEmitExpr
-*/
 
 #include "plusplus.h"
 
@@ -1450,6 +1444,7 @@ void warnIfUseless( PTREE op1, PTREE op2, CGOP cgop, PTREE expr )
             rel = REL_LE;
             break;
         DbgDefault("Default in warnIfUseless in analyse.c.c\n");
+            rel = REL_SIZE;   // silence warning
         }
         NodeIsIntConstant( op2, &icon );
         if( icon.type->id == TYP_SLONG64 || icon.type->id == TYP_ULONG64 ) {
@@ -1478,19 +1473,19 @@ void warnIfUseless( PTREE op1, PTREE op2, CGOP cgop, PTREE expr )
                                WARN_ALWAYS_FALSE ) & MS_PRINTED ) {
                 // msg was issued so give informational messages
                 if( NumSign(op1_size) ) { // signed
-                    sprintf( num1, "%lld", low );
-                    sprintf( num2, "%lld", high );
+                    sprintf( num1, "%lld", low.u._64[0] );
+                    sprintf( num2, "%lld", high.u._64[0] );
                     CErr( INF_SIGNED_TYPE_RANGE, op1->type, num1, num2 );
                 } else {
-                    sprintf( num1, "%llu", low );
-                    sprintf( num2, "%llu", high );
+                    sprintf( num1, "%llu", low.u._64[0] );
+                    sprintf( num2, "%llu", high.u._64[0] );
                     CErr( INF_UNSIGNED_TYPE_RANGE, op1->type, num1, num2 );
                 }
                 if( NumSign(result_size) ) {
-                    sprintf( num1, "%lld", val );
+                    sprintf( num1, "%lld", val.u._64[0] );
                     CErr( INF_SIGNED_CONST_EXPR_VALUE, num1 );
                 } else {
-                    sprintf( num1, "%llu", val );
+                    sprintf( num1, "%llu", val.u._64[0] );
                     CErr( INF_UNSIGNED_CONST_EXPR_VALUE, num1 );
                 }
             }
@@ -2744,8 +2739,11 @@ PTREE AnalyseOperator(          // ANALYSE AN OPERATOR
     for( ap = opcomb_actions[ action_code ]; *ap < OPAC_END ; ++ap ) {
         // The following label is goto'ed when a new string is set for
         // analysis.
-        OPAC* opac_memb_ptr_ext;    // - operator-specific analysis string
-                                    //   for member-ptr extension
+        // NB: The following self-assignment shuts up GCC uninitialized variable
+        // warning; opac_memb_ptr_ext may *not* be changed here, the code below
+        // relies on its value being retained after a 'continue'.
+        OPAC* opac_memb_ptr_ext = opac_memb_ptr_ext;    // - operator-specific analysis string
+                                                        //   for member-ptr extension
 start_opac_string:
         // The following cases "break" when an error is detected, and
         // will "continue" when successful
@@ -3587,7 +3585,7 @@ start_opac_string:
           case RESULT_INCDEC_ARITH :
           { TYPE refed = TypeReferenced( type );
             PTREE node;
-            CGOP new_op;
+            CGOP new_op = PTO_UNARY_CPP;   // initialized to silence warning
             if( BoolType( refed ) != NULL ) {
                 switch( expr->cgop ) {
                   case CO_PRE_MINUS_MINUS:
@@ -3787,7 +3785,7 @@ start_opac_string:
                 type = type_left;
             } else {
                 boolean force_rvalue;
-                boolean cast_to_left;
+                boolean cast_to_left = FALSE;
                 if( type_left->id == TYP_POINTER
                  && type_right->id == TYP_POINTER
                  && ( type_left->flag & TF1_REFERENCE )
@@ -3831,6 +3829,8 @@ start_opac_string:
                            cast_to_left = TRUE;
                            force_rvalue = FALSE;
                            break;
+                          DbgDefault( "ANALYSE -- invalid type common derivation" );
+                             force_rvalue = TRUE; // silence warning
                         }
                     }
                 } else {
@@ -3993,9 +3993,9 @@ start_opac_string:
                                   , RTF_RETHROW );
             } else {
                 unsigned rtcode;// - code for R/T routine
-                TYPE cl_type;   // - NULL or class type
+//              TYPE cl_type;   // - NULL or class type
                 type = throw_exp->type;
-                cl_type = ClassTypeForType( type );
+//              cl_type = ClassTypeForType( type );
                 if( ! TypeDefedNonAbstract( type
                                           , throw_exp
                                           , ERR_THROW_ABSTRACT
@@ -4069,6 +4069,7 @@ start_opac_string:
                     rtcode = RTF_THROW;
                     break;
                   DbgDefault( "ANALYSE -- invalid throw category" );
+                    rtcode = 0;  // silence warning
                 }
                 if( expr->op == PT_SYMBOL ) {
                     expr->u.symcg.symbol->flag |= SF_ADDR_TAKEN;

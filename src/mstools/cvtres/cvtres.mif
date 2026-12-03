@@ -14,8 +14,8 @@ extra_c_flags_message = $(targdef)
 # Instructions for building the executable.
 #
 
-cvtres.exe :  $(cvtres_hdrs) $(cvtres_objs) $(version_res_$(host_os)_$(host_cpu))
-        $(linker) $(lflags) name $^@ file {$(cvtres_objs)}
+cvtres.exe :  $(cvtres_hdrs) $(cvtres_objs) $(version_res_$(host_os)_$(host_cpu)) $(cl_objs)
+        $(cl) $(clflags) $(cvtres_objs) $(cl_objs)
 !ifdef version_res_$(host_os)_$(host_cpu)
         $(rc) -k $(version_res_$(host_os)_$(host_cpu)) $^@
 !endif

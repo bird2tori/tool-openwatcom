@@ -28,10 +28,10 @@
 *
 ****************************************************************************/
 
-#include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <unistd.h>
 #include "misc.h"
 
 void Die( const char *str, ... )

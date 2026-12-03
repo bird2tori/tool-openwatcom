@@ -333,6 +333,7 @@ static FILE *open_file_in_include_path( char *name, char *fullpath )
     while( isspace( *name ) )
         name++;
 
+    buffer[0] = '\0';
     inc_path_list = AsmTmpAlloc( strlen( IncludePath ) + 1 );
     strcpy( inc_path_list, IncludePath );
     next_path = strtok( inc_path_list, INCLUDE_PATH_DELIM ";");
@@ -537,25 +538,24 @@ static bool CheckHaveSeg( void )
     return( FALSE );
 }
 
-void AddItemToIncludePath( char *string, int len )
-/************************************************/
+void AddStringToIncludePath( char *string )
+/*****************************************/
 {
-    char    *tmp;
-    int     len1;
+    char *tmp;
 
+    while( isspace( *string ) )
+        string++;
     if( IncludePath == NULL ) {
-        IncludePath = AsmAlloc( len + 1 );
-        memcpy( IncludePath, string, len );
-        IncludePath[len] = '\0';
+        IncludePath = AsmAlloc( strlen( string ) + 1 );
+        strcpy( IncludePath, string );
     } else {
-        len1 = strlen( IncludePath );
-        tmp = AsmAlloc( len1 + 1 + len + 1 );
-        memcpy( tmp, IncludePath, len1 );
-        memcpy( tmp + len1, INCLUDE_PATH_DELIM, 1 );
-        memcpy( tmp + len1 + 1, string, len );
-        tmp[len1 + 1 + len] = '\0';
-        AsmFree( IncludePath );
-        IncludePath = tmp;
+        tmp = IncludePath;
+        IncludePath = AsmAlloc( strlen( tmp ) + strlen( INCLUDE_PATH_DELIM ) +
+                                strlen( string ) + 1 );
+        strcpy( IncludePath, tmp );
+        strcat( IncludePath, INCLUDE_PATH_DELIM );
+        strcat( IncludePath, string );
+        AsmFree( tmp );
     }
 }
 

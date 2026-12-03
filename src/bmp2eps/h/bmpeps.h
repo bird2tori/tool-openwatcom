@@ -2,32 +2,37 @@
 #define __BMPEPS_H__
 
 #include <stdio.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-typedef _Packed struct bmp_file_header {
-    unsigned short  type;
-    unsigned long   size;
-    unsigned short  reserved1;
-    unsigned short  reserved2;
-    unsigned long   off_bits;
+#include "pushpck1.h"
+
+typedef struct bmp_file_header {
+    uint16_t    type;
+    uint32_t    size;
+    uint16_t    reserved1;
+    uint16_t    reserved2;
+    uint32_t    off_bits;
 } bmp_file_header;
 
-typedef _Packed struct bmp_info_header {
-    unsigned long   size;
-    long            width;
-    long            height;
-    unsigned short  planes;
-    unsigned short  bit_count;
-    unsigned long   compression;
-    unsigned long   size_image;
-    long            x_ppm;
-    long            y_ppm;
-    unsigned long   clr_used;
-    unsigned long   clr_important;
+typedef struct bmp_info_header {
+    uint32_t    size;
+    int32_t     width;
+    int32_t     height;
+    uint16_t    planes;
+    uint16_t    bit_count;
+    uint32_t    compression;
+    uint32_t    size_image;
+    int32_t     x_ppm;
+    int32_t     y_ppm;
+    uint32_t    clr_used;
+    uint32_t    clr_important;
 } bmp_info_header;
+
+#include "poppck.h"
 
 typedef struct bmp_rgb_quad {
     unsigned char   blue;

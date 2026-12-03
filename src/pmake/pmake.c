@@ -29,20 +29,21 @@
 ****************************************************************************/
 
 #include <ctype.h>
-#include <unistd.h>
 #include <signal.h>
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #ifdef __UNIX__
-#define IS_PATH_SEP(x) ( (x) == '/')
-#include <dirent.h>
-#include <sys/stat.h>
+  #define IS_PATH_SEP(x) ( (x) == '/')
+  #include <unistd.h>
+  #include <dirent.h>
+  #include <sys/stat.h>
 #else
-#define IS_PATH_SEP(x) ( ( (x) == '\\') || (x) == '/')
-#include <direct.h>
-#include <dos.h>
+  #define IS_PATH_SEP(x) ( ( (x) == '\\') || (x) == '/')
+  #include <io.h>
+  #include <direct.h>
+  #include <dos.h>
 #endif
 #include <assert.h>
 #include <setjmp.h>
@@ -227,12 +228,11 @@ static unsigned CheckTargets( char *filename )
 static void InitQueue( char *cwd )
 {
     dirqueue    *qp;
-    char        *p;
 
     qp = safe_malloc( sizeof( *qp ) );
     qp->next = NULL;
     qp->depth = 0;
-    p = StringCopy( qp->name, cwd );
+    StringCopy( qp->name, cwd );
     QueueHead = qp;
     QueueTail = qp;
 }
@@ -658,7 +658,8 @@ pmake_data *PMakeBuild( const char *cmd )
     void                ( *old_sig ) ( int );
     volatile int        ret;
 
-    getcwd( SaveDir, _MAX_PATH );
+    if( !getcwd( SaveDir, _MAX_PATH ) )
+        perror( "getcwd" );
     DoneFlag = 0;
     old_sig = signal( SIGINT, SetDoneFlag );
     CmdLine = ( char *) cmd;
@@ -666,7 +667,8 @@ pmake_data *PMakeBuild( const char *cmd )
     if( ret == 0 )
         DoIt();
     signal( SIGINT, old_sig );
-    chdir( SaveDir );
+    if( chdir( SaveDir ) == -1 )
+        perror( "chdir" );
     while( QueueHead != NULL ) {
         DeQueue();
     }

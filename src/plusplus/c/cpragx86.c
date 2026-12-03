@@ -50,7 +50,7 @@ static int      GetAliasInfo();
 static byte_seq *AuxCodeDup( byte_seq *code );
 static int      GetByteSeq( void );
 
-static  hw_reg_set      asmRegsSaved = { HW_D( HW_FULL ) };
+static  hw_reg_set      asmRegsSaved = HW_D( HW_FULL );
 
 #define WCPP_ASM     // enable assembler
 
@@ -249,6 +249,9 @@ static boolean GetAliasInfo(
                     PragEnding( TRUE );
                     retn = FALSE;
                 }
+            } else {
+                // TODO: What should really happen here? 
+                retn = TRUE;
             }
         }
     }
@@ -414,7 +417,6 @@ static void doPragAux(                   // #PRAGMA AUX ...
     struct {
         unsigned f_call   : 1;
         unsigned f_loadds : 1;
-        unsigned f_rdosdev: 1;
         unsigned f_export : 1;
         unsigned f_parm   : 1;
         unsigned f_value  : 1;
@@ -432,7 +434,6 @@ static void doPragAux(                   // #PRAGMA AUX ...
     PragObjNameInfo();
     have.f_call   = 0;
     have.f_loadds = 0;
-    have.f_rdosdev = 0;
     have.f_export = 0;
     have.f_parm   = 0;
     have.f_value  = 0;
@@ -452,9 +453,6 @@ static void doPragAux(                   // #PRAGMA AUX ...
         } else if( !have.f_loadds && PragRecog( "loadds" ) ) {
             CurrInfo->cclass |= LOAD_DS_ON_ENTRY;
             have.f_loadds = 1;
-        } else if( !have.f_rdosdev && PragRecog( "rdosdev" ) ) {
-            CurrInfo->cclass |= LOAD_RDOSDEV_ON_ENTRY;
-            have.f_rdosdev = 1;
         } else if( !have.f_export && PragRecog( "export" ) ) {
             CurrInfo->cclass |= DLL_EXPORT;
             have.f_export = 1;
@@ -752,6 +750,8 @@ static int insertFixups( VBUF *src_code )
                     if( sym == NULL ) {
                         return( 0 );
                     }
+                } else {
+                    sym = NULL; // won't be used
                 }
                 /* insert fixup information */
                 skip = 0;
@@ -1206,30 +1206,30 @@ static int GetByteSeq( void )
                             NextToken();
                         }
                     }
-                }
-                switch( fixword ) {
-                case FIXWORD_RELOFF:
+                    switch( fixword ) {
+                    case FIXWORD_RELOFF:
 #if _CPU == 8086
-                    AddAFix( len, name, FIX_RELOFF16, offset );
-                    len += 2;
+                        AddAFix( len, name, FIX_RELOFF16, offset );
+                        len += 2;
 #else
-                    AddAFix( len, name, FIX_RELOFF32, offset );
-                    len += 4;
+                        AddAFix( len, name, FIX_RELOFF32, offset );
+                        len += 4;
 #endif
-                    break;
-                case FIXWORD_OFFSET:
+                        break;
+                    case FIXWORD_OFFSET:
 #if _CPU == 8086
-                    AddAFix( len, name, FIX_OFF16, offset );
-                    len += 2;
+                        AddAFix( len, name, FIX_OFF16, offset );
+                        len += 2;
 #else
-                    AddAFix( len, name, FIX_OFF32, offset );
-                    len += 4;
+                        AddAFix( len, name, FIX_OFF32, offset );
+                        len += 4;
 #endif
-                    break;
-                case FIXWORD_SEGMENT:
-                    AddAFix( len, name, FIX_SEG, 0 );
-                    len += 2;
-                    break;
+                        break;
+                    case FIXWORD_SEGMENT:
+                        AddAFix( len, name, FIX_SEG, 0 );
+                        len += 2;
+                        break;
+                    }
                 }
             }
         }

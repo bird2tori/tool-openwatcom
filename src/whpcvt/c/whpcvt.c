@@ -270,7 +270,8 @@ static char *Error_list[]={
     "Maximum of 20 nested numbered lists allowed",
     "Cross-reference (hyperlink) to undefined topic",
     "Cross-reference (hyperlink) to an empty topic (use -lk option)",
-    "Invalid number of parameters."
+    "Invalid number of parameters.",
+    "Invalid list structure"
 };
 
 #define HELP_PREFIX     "HLP_"
@@ -734,6 +735,7 @@ static int valid_args(
     int                 start_arg;
     FILE                *opt_file;
     char                line[200];
+    char                *line_arg;
     int                 ret;
     int                 i;
     char                *x;
@@ -808,22 +810,23 @@ static int valid_args(
                     break;
                 }
                 line[199] = 0;
-                for (x = line, i = 0; i < 200 && *x != 0; i++, x++) {
-                    if ( *x != ' ' && *x != 9 ) {
-                        strcpy (line, x);
+                for( x = line, i = 0; i < 200 && *x != 0; i++, x++ ) {
+                    /* Skip leading whitespace */
+                    if( *x != ' ' && *x != '\t' )
                         break;
-                    }
                 }
-                for (i = strlen( line ), x = line + i - 1; i > 0; i--, x--) {
-                    if (*x == '\n' || *x == ' ' || *x == 9) {
-                        *x = 0;
+                line_arg = x;
+                for( i = strlen( line_arg ), x = line_arg + i - 1; i > 0; i--, x-- ) {
+                    /* Cut off any trailing whitespace or newline */
+                    if( *x == '\n' || *x == ' ' || *x == '\t' ) {
+                        *x = '\0';
                     } else {
                         break;
                     }
                 }
 
                 _new( argv[argc], i + 1 );
-                strcpy( argv[argc], line );
+                strcpy( argv[argc], line_arg );
             }
             fclose( opt_file );
             ret = process_args( argc, argv );
@@ -1513,7 +1516,7 @@ static bool read_ctx_topic( void )
 static bool read_topic( void )
 /****************************/
 {
-    switch( Line_buf[0] ) {
+    switch( (unsigned char)Line_buf[0] ) {
 
     case CH_CTX_DEF:
         return( read_ctx_def() );
@@ -1938,8 +1941,8 @@ static void output_def_file( void )
     int                         len;
     int                         max_len;
 
-    whp_fprintf( Def_file, "\/* This file was created by WHPCVT.EXE. "
-                        "DO NOT MODIFY BY HAND! */\n\n" );
+    whp_fprintf( Def_file, "/* This file was created by WHPCVT.EXE. "
+                           "DO NOT MODIFY BY HAND! */\n\n" );
 
     max_len = 0;
     buf = NULL;
@@ -1968,8 +1971,8 @@ static void output_hdef_file( void )
 {
     ctx_def                     *ctx;
 
-    whp_fprintf( Hdef_file, "\/* This file was created by WHPCVT.EXE. "
-                                "DO NOT MODIFY BY HAND! *\/\n\n" );
+    whp_fprintf( Hdef_file, "/* This file was created by WHPCVT.EXE. "
+                            "DO NOT MODIFY BY HAND! */\n\n" );
 
     for( ctx = Ctx_list; ctx != NULL; ctx = ctx->next ) {
         if( !ctx->empty ) {

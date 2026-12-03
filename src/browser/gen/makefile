@@ -25,10 +25,10 @@ dialog_headers = $+$(dialogs)$-
 
 dlg_dir = ../res/dlg
 
-!ifdef __LINUX__
-parse = ../dlgprs/o/dlgprs.exe $[@ ../bnd/$[&.bnd $[&.gh $^@
+!ifdef __UNIX__
+parse = dlgprs $[@ ../bnd/$[&.bnd $[&.gh $^@
 !else
-parse = ..\dlgprs\o\dlgprs $[@ ..\bnd\$[&.bnd $[&.gh $^@
+parse = dlgprs $[@ ..\bnd\$[&.bnd $[&.gh $^@
 !endif
 
 .BEFORE

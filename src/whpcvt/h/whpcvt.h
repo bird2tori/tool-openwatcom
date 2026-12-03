@@ -36,10 +36,13 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
-#include <malloc.h>
 #include <setjmp.h>
 #include <string.h>
 #include <ctype.h>
+
+#ifndef __WATCOMC__
+#include "clibext.h"
+#endif
 
 /* for testing */
 //#define static
@@ -258,7 +261,8 @@ enum {
     ERR_MAX_LISTS,
     ERR_UNDEF_LINK,
     ERR_EMPTY_LINK,
-    ERR_BAD_ARGS
+    ERR_BAD_ARGS,
+    ERR_BAD_LIST
 };
 
 

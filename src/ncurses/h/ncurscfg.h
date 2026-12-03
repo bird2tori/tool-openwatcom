@@ -54,7 +54,7 @@
 #define HAVE_LONG_FILE_NAMES 1
 #define MIXEDCASE_FILENAMES 1
 #define USE_DATABASE 1
-#define TERMINFO_DIRS "/lib/terminfo:/usr/share/terminfo"
+#define TERMINFO_DIRS "/usr/share/terminfo"
 #define TERMINFO "/usr/share/terminfo"
 #define HAVE_BIG_CORE 1
 #define PURE_TERMINFO 1
@@ -139,6 +139,21 @@
 #undef inline
 #define inline /* nothing */
 #endif
+#endif
+
+/* Post-fixes for various hosts... */
+#ifdef __OSX__
+#undef inline
+#endif
+
+#ifdef __SOLARIS__
+#undef TERMINFO_DIRS
+#define TERMINFO_DIRS "/usr/share/lib/terminfo"
+#endif
+
+#ifdef __LINUX__
+#undef TERMINFO_DIRS
+#define TERMINFO_DIRS "/usr/share/terminfo:/lib/terminfo"
 #endif
 
 #endif /* NC_CONFIG_H */

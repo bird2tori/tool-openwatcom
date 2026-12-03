@@ -7,19 +7,20 @@ tmp_file = tmp.tmp
 
 .obj.dis:
     @set ERROR_MSG=failure to decode $[@
-    @wdis -l=$@ -a -ff $[@
+    @wdis -l=$@ -a $[@
     @set ESM_CHECK=%null
     @if exist $^&.esm @set ESM_CHECK=diff -i -b $^&.dis $^&.esm
     $(%ESM_CHECK)
-    @dmpobj -q -rec=FIXUPP $[@ | sed -f ../fixlst1.sed >$^&.lst
+    @dmpobj -q -l -rec=FIXUPP $[@
+    @sed -f ../fixlst.sed $^&.lst > $^&.lsf
     @set EMP_CHECK=@%null
-    @if exist $^&.emp @set EMP_CHECK=diff -i -b $^&.lst $^&.emp
+    @if exist $^&.emp @set EMP_CHECK=diff -i -b $^&.lsf $^&.emp
     $(%EMP_CHECK)
     @%append $(%ERROR_FILE) PASS decoding $[@
 
 .obj.dib:
     @set ERROR_MSG=failure to decode $[@
-    @wdis -l=$@ -ff $[@
+    @wdis -l=$@ $[@
     @set ESM_CHECK=%null
     @if exist $^&.esm @set ESM_CHECK=diff -i -b $^&.dib $^&.esm
     $(%ESM_CHECK)
@@ -54,7 +55,7 @@ finish_test : .symbolic ./chk_exec.exe
     %append $(log_file) PASS $(%__CWD__)
 
 ./chk_exec.exe : ../c/chk_exec.c
-    $(bld_cl) $< $(wcl_util_opts)
+    $(host_cl) $(host_cl_opts) $< $(cl_libs)
 
 start_test : .symbolic
     @%create exec.out

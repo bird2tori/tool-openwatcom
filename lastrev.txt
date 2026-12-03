@@ -1,0 +1,4 @@
+Change 39041 on 2026/06/11 by MichalN@MICHALN_RYZEN
+
+	Integrated minor doc updates to V2 branch.
+

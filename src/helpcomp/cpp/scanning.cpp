@@ -47,9 +47,9 @@ Token::Token() : _text( BUF_SIZE )
 //  C-tor and D-tor for class Scanner.
 
 Scanner::Scanner( InFile *src )
-    : _buffer( BUF_SIZE ),
-      _source( src ),
-      _lineNum( 1 )
+    : _source( src ),
+      _lineNum( 1 ),
+      _buffer( BUF_SIZE )
 {
     tokens[2] = new Token;
     tokens[1] = new Token;
@@ -169,7 +169,7 @@ TokenTypes Scanner::handleSlash( Token * tok )
 int Scanner::isSpecial( int c )
 {
     static uint_8 const specials[] = "-:\\_{|}\"";
-    int     i;
+    unsigned    i;
 
     for( i = 0; i < sizeof( specials ) - 1; i++ ) {
         if( c == specials[i] ) {

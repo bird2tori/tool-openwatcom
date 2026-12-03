@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  The WMessageDialog class.
 *
 ****************************************************************************/
 
@@ -42,11 +41,11 @@ extern "C" {
 #define MAX_MESSAGE 500
 
 
-static MsgRetType WMessageDialog::domessage( WWindow *parent,
-                                             const char *text,
-                                             const char *caption,
-                                             unsigned type ) {
-/************************************************************/
+MsgRetType WMessageDialog::domessage( WWindow *parent,
+                                      const char *text,
+                                      const char *caption,
+                                      unsigned type ) {
+/*****************************************************/
 
     if( caption == NULL ) {
         if( type & GUI_EXCLAMATION ) {  // don't call warnings errors
@@ -98,6 +97,8 @@ MsgRetType WEXPORT WMessageDialog::message( WWindow* parent, MsgLevel level,
     type = (unsigned)level | (unsigned)button;
     return( domessage( parent, text, caption, type ) );
 }
+
+
 MsgRetType WEXPORT WMessageDialog::messager( WWindow* parent, MsgLevel level,
                                              MsgButtons button,
                                              uint text_id,

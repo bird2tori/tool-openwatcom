@@ -1,35 +1,24 @@
-proj_name = wcpp
-
-!ifndef wcpp_autodepends
-wcpp_autodepends = .AUTODEPEND
-!endif
+proj_name = cpp
 
 !include cproj.mif
 !include defrule.mif
 !include deftarg.mif
 
-.c : ..;$(posix_dir)/misc
+.c : ..
 
-inc_dirs        = -I"../h" -I"$(posix_dir)/h"
+inc_dir         = -I"../h"
 
 common_objs     = preproc.obj ppexpr.obj ppmacro.obj ppmem.obj
 
 mkmk_objs       = mkmk.obj $(common_objs)
 testpp_objs     = testpp.obj $(common_objs)
 dumpmac_objs    = dumpmac.obj $(common_objs)
-wcpp_objs       = wcpp.obj getopt.obj $(common_objs)
-!ifdef bootstrap
-wcpp_objs       += clibext.obj
-!endif
 
-!ifndef bootstrap
-!ifndef prebuild
-all: mkmk.exe testpp.exe dumpmac.exe wcpp.exe .SYMBOLIC
-!endif
-!endif
+targets         = mkmk.exe testpp.exe dumpmac.exe
 
-wcpp.exe : $(wcpp_objs)
-        $(cl) $(clflags) $(wcpp_objs)
+extra_wcc_flags = -fh
+
+all: $(targets) .SYMBOLIC
 
 mkmk.exe : $(mkmk_objs)
         $(cl) $(clflags) $(mkmk_objs)

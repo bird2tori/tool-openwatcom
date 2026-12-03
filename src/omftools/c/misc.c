@@ -40,6 +40,9 @@
 #include <assert.h>
 #include "pathgrp.h"
 #include "misc.h"
+#ifndef __WATCOMC__
+#include "clibext.h"
+#endif
 
 #ifdef __UNIX__
   #define ISVALIDENTRY(x)   ( 1 )
@@ -137,8 +140,8 @@ extern char *DoWildCard( char *base )
             return( base );
         }
         // create directory name and pattern
-        path = malloc( _MAX_PATH );
-        pattern = malloc( _MAX_PATH );
+        path = malloc( FILENAME_MAX );
+        pattern = malloc( FILENAME_MAX );
         strcpy( path, base );
         FixName( path );
 

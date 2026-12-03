@@ -32,15 +32,13 @@
 #include "cvars.h"
 #include "pragdefn.h"
 #include "autodept.h"
-#include <unistd.h>
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #ifdef __WATCOMC__
-#ifndef  __UNIX__
-    #include <direct.h>
-#endif
     #include <share.h>
 #endif
+
 #ifdef __UNIX__
     #define PMODE       S_IRUSR+S_IWUSR+S_IRGRP+S_IWGRP+S_IROTH+S_IWOTH
 #else
@@ -59,7 +57,7 @@
 extern  TAGPTR  TagHash[TAG_HASH_SIZE + 1];
 
 #define PH_BUF_SIZE     32768
-#define PCH_SIGNATURE   (unsigned long) 'WPCH'
+#define PCH_SIGNATURE   (('H'<<24)|('C'<<16)|('P'<<8)|'W')     /* 'WPCH' */
 #define PCH_VERSION     0x0122
 #if defined(__I86__)
 #define PCH_VERSION_HOST ( ( 1L << 16 ) | PCH_VERSION )

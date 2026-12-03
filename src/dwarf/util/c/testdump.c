@@ -49,7 +49,7 @@ typedef struct {
     char *      name;
 } readable_name;
 
-#pragma pack( push, 1 )
+#include "pushpck1.h"
 typedef struct arange_header {
     uint_32     len;
     uint_16     version;
@@ -57,7 +57,7 @@ typedef struct arange_header {
     uint_8      addr_size;
     uint_8      seg_size;
 } _WCUNALIGNED arange_header;
-#pragma pack( pop )
+#include "poppck.h"
 
 #define table( x )      { x, #x }
 
@@ -315,7 +315,7 @@ static char *getTAG( uint_32 value ) {
 
     result = getName( value, readableTAGs, NUM_TAGS );
     if( result == NULL ) {
-        sprintf( buf, "TAG_%08lx", value );
+        sprintf( buf, "TAG_%08lx", (unsigned long)value );
         return( buf );
     }
     return( result );
@@ -329,7 +329,7 @@ static char *getFORM( uint_32 value ) {
 
     result = getName( value, readableFORMs, NUM_FORMS );
     if( result == NULL ) {
-        sprintf( buf, "FORM_%08lx", value );
+        sprintf( buf, "FORM_%08lx", (unsigned long)value );
         return( buf );
     }
     return( result );
@@ -343,7 +343,7 @@ static char *getAT( uint_32 value ) {
 
     result = getName( value, readableATs, NUM_ATS );
     if( result == NULL ) {
-        sprintf( buf, "AT_%08lx", value );
+        sprintf( buf, "AT_%08lx", (unsigned long)value );
         return( buf );
     }
     return( result );
@@ -491,16 +491,16 @@ static void dumpInfo( const uint_8 *input, uint length ) {
         address_size = *(p+10);
         abbrev_offset = getU32( (uint_32 *)(p+6) );
         printf( "Length: %08lx\nVersion: %04x\nAbbrev: %08lx\nAddress Size %02x\n",
-            unit_length, getU16( (uint_16 *)(p+4) ), abbrev_offset, address_size );
+            (unsigned long)unit_length, getU16( (uint_16 *)(p+4) ), (unsigned long)abbrev_offset, address_size );
         p += 11;
         while( p - unit_base < unit_length ) {
-            printf( "offset %08x: ", p - input );
+            printf( "offset %08lx: ", (long)(p - input) );
             p = DecodeULEB128( p, &abbrev_code );
-            printf( "Code: %08lx\n", abbrev_code );
+            printf( "Code: %08lx\n", (unsigned long)abbrev_code );
             if( abbrev_code == 0 ) continue;
             abbrev = findAbbrev( abbrev_code, abbrev_offset );
             if( abbrev == NULL ) {
-                printf( "can't find abbreviation %08lx\n", abbrev_code );
+                printf( "can't find abbreviation %08lx\n", (unsigned long)abbrev_code );
                 break;
             }
             if( p >= input + length ) break;
@@ -519,12 +519,12 @@ static void dumpInfo( const uint_8 *input, uint length ) {
                     case 4:
                         tmp = getU32( (uint_32 *)p );
                         p += sizeof( uint_32 );
-                        printf( "\t%08lx\n", tmp );
+                        printf( "\t%08lx\n", (unsigned long)tmp );
                         break;
                     case 2:
                         tmp = getU16( (uint_16 *)p );
                         p += sizeof( uint_16 );
-                        printf( "\t%04lx\n", tmp );
+                        printf( "\t%04x\n", tmp );
                         break;
                     default:
                         printf( "Unknown address size\n" );
@@ -569,7 +569,7 @@ static void dumpInfo( const uint_8 *input, uint length ) {
                     break;
                 case DW_FORM_data4:
                 case DW_FORM_ref4:
-                    printf( "\t%08lx\n", getU32( (uint_32 *)p ) );
+                    printf( "\t%08lx\n", (unsigned long)getU32( (uint_32 *)p ) );
                     p += sizeof( uint_32 );
                     break;
                 case DW_FORM_flag:
@@ -581,23 +581,23 @@ static void dumpInfo( const uint_8 *input, uint length ) {
                     goto decode_form;
                 case DW_FORM_sdata:
                     p = DecodeLEB128( p, &stmp );
-                    printf( "\t%08lx\n", stmp );
+                    printf( "\t%08lx\n", (long)stmp );
                     break;
                 case DW_FORM_string:
                     printf( "\t\"%s\"\n", p );
                     p += strlen( (const char *)p ) + 1;
                     break;
                 case DW_FORM_strp:  /* 4 byte index into .debug_str */
-                    printf_debug_str( getU32( (unsigned long *)p ) );
+                    printf_debug_str( getU32( (uint_32 *)p ) );
                     p += 4;
                     break;
                 case DW_FORM_udata:
                 case DW_FORM_ref_udata:
                     p = DecodeULEB128( p, &tmp );
-                    printf( "\t%08lx\n", tmp );
+                    printf( "\t%08lx\n", (unsigned long)tmp );
                     break;
                 case DW_FORM_ref_addr:  //KLUDGE should really check addr_size
-                    printf( "\t%08lx\n", getU32( ((uint_32 *)p) ) );
+                    printf( "\t%08lx\n", (unsigned long)getU32( ((uint_32 *)p) ) );
                     p += sizeof(uint_32);
                     break;
                 default:
@@ -623,7 +623,7 @@ extern void dumpAbbrevs( const unsigned_8 *input, uint length ) {
     for(;;) {
         if( p > input + length ) break;
         p = DecodeULEB128( p, &tmp );
-        printf( "Code: %08lx\n", tmp );
+        printf( "Code: %08lx\n", (long)tmp );
     if( tmp == 0 ) continue;
         if( p >= input + length ) break;
         p = DecodeULEB128( p, &tmp );
@@ -686,7 +686,7 @@ static void initState( state_info *state, int default_is_stmt ) {
 static void dumpState( state_info *state ) {
 
     printf( "-- file %d addr %08lx line %d column %d",
-        state->file, state->address, state->line, state->column );
+        state->file, (unsigned long)state->address, state->line, state->column );
     if( state->is_stmt ) printf( " is_stmt" );
     if( state->basic_block ) printf( " basic_block" );
     if( state->end_sequence ) printf( " end_sequence" );
@@ -727,7 +727,7 @@ static void dumpLines(
         p += sizeof( uint_32 );
         unit_base = p;
 
-        printf( "total_length: 0x%08lx (%u)\n", unit_length, unit_length );
+        printf( "total_length: 0x%08lx (%lu)\n", (unsigned long)unit_length, (unsigned long)unit_length );
         
         printf( "=== unit dump start ===\n" );
         dumpHex( unit_base - sizeof( uint_32 ), unit_length + sizeof (uint_32 ), 1 );
@@ -736,7 +736,7 @@ static void dumpLines(
         printf( "version: 0x%04x\n", getU16( (uint_16 *)p ) );
         p += sizeof( uint_16 );
 
-        printf( "prologue_length: 0x%08lx (%u)\n", getU32( (uint_32 *)p ), getU32( (uint_32 *)p ) );
+        printf( "prologue_length: 0x%08lx (%lu)\n", (unsigned long)getU32( (uint_32 *)p ), (unsigned long)getU32( (uint_32 *)p ) );
         p += sizeof( uint_32 );
 
         min_instr = *p;
@@ -766,7 +766,7 @@ static void dumpLines(
             printf( "%4u: %u\n", u + 1, opcode_lengths[ u ] );
         }
 
-        printf( "-- current_offset = %08x\n", p - input );
+        printf( "-- current_offset = %08lx\n", (long)(p - input) );
 
         if( p - input >= length ) return;
 
@@ -791,7 +791,7 @@ static void dumpLines(
             p = DecodeULEB128( p, &mod_time );
             p = DecodeULEB128( p, &file_length );
             printf( "file %u: '%s' dir_index %08lx mod_time %08lx length %08lx\n",
-                file_index, name, dir_index, mod_time, file_length );
+                file_index, name, (unsigned long)dir_index, (unsigned long)mod_time, (unsigned long)file_length );
             if( p - input >= length ) return;
         }
         printf( "-- end files --\n");
@@ -830,7 +830,7 @@ static void dumpLines(
                     printf( "SET_ADDRESS %04x:%08lx\n", tmp_seg, tmp );
 #else
                     tmp_seg = 0;    /* stop warning */
-                    printf( "SET_ADDRESS %08lx\n", tmp );
+                    printf( "SET_ADDRESS %08lx\n", (unsigned long)tmp );
 #endif
                     break;
                 case DW_LNE_set_segment:
@@ -846,11 +846,11 @@ static void dumpLines(
                     p = DecodeULEB128( p, &mod_time );
                     p = DecodeULEB128( p, &file_length );
                     printf( "DEFINE_FILE %u: '%s' directory %ld mod_time %08lx length %08lx\n",
-                        file_index, name, directory, mod_time, file_length );
+                        file_index, name, (long)directory, (unsigned long)mod_time, (unsigned long)file_length );
                     break;
                 default:
                     printf( "** unknown extended opcode: %02x - %u bytes\n", op_code, op_len );
-                    printf( "** losing %u bytes\n", unit_length - ( p - unit_base ));
+                    printf( "** losing %lu bytes\n", (unsigned long)(unit_length - ( p - unit_base )));
                     
                     dumpHex( p-3, (unit_length - ( p - unit_base )) + 3, 1 );
                     
@@ -868,22 +868,22 @@ static void dumpLines(
                     break;
                 case DW_LNS_advance_pc:
                     p = DecodeLEB128( p, &itmp );
-                    printf( " %ld\n", itmp );
+                    printf( " %ld\n", (long)itmp );
                     state.address += itmp * min_instr;
                     break;
                 case DW_LNS_advance_line:
                     p = DecodeLEB128( p, &itmp );
-                    printf( " %ld\n", itmp );
+                    printf( " %ld\n", (long)itmp );
                     state.line += itmp;
                     break;
                 case DW_LNS_set_file:
                     p = DecodeLEB128( p, &itmp );
-                    printf( " %ld\n", itmp );
+                    printf( " %ld\n", (long)itmp );
                     state.file = itmp;
                     break;
                 case DW_LNS_set_column:
                     p = DecodeLEB128( p, &itmp );
-                    printf( " %ld\n", itmp );
+                    printf( " %ld\n", (long)itmp );
                     state.column = itmp;
                     break;
                 case DW_LNS_negate_stmt:
@@ -907,7 +907,7 @@ static void dumpLines(
                 default:
                     for( u = 0; u < opcode_lengths[ op_code - 1 ]; ++u ) {
                         p = DecodeLEB128( p, &itmp );
-                        printf( " %08lx", itmp );
+                        printf( " %08lx", (long)itmp );
                     }
                     printf( "\n" );
                 }
@@ -924,7 +924,7 @@ static void dumpLines(
             }
         }
 hacky:
-        printf( "-- current_offset = %08x\n", p - input );
+        printf( "-- current_offset = %08lx\n", (unsigned long)(p - input) );
     }
 }
 
@@ -960,7 +960,7 @@ static void dumpRef(
         unit_length = getU32( (uint_32 *)p );
         p += sizeof( uint_32 );
         unit_base = p;
-        printf( "total_length: %08lx\n", getU32( (uint_32 *)p ) );
+        printf( "total_length: %08lx\n", (unsigned long)getU32( (uint_32 *)p ) );
 
         while( p - unit_base < unit_length ) {
             op_code = *p++;
@@ -968,7 +968,7 @@ static void dumpRef(
                 printf( "%s", getReferenceOp( op_code ) );
                 switch( op_code ) {
                 case REF_BEGIN_SCOPE:
-                    printf( " %08lx\n", getU32( (uint_32 *)p ) );
+                    printf( " %08lx\n", (unsigned long)getU32( (uint_32 *)p ) );
                     p += sizeof( uint_32 );
                     break;
                 case REF_END_SCOPE:
@@ -979,19 +979,19 @@ static void dumpRef(
                 case REF_SET_LINE:
                 case REF_SET_COLUMN:
                     p = DecodeULEB128( p, &tmp );
-                    printf( " %lu\n", tmp );
+                    printf( " %lu\n", (unsigned long)tmp );
                     break;
                 case REF_ADD_LINE:
                 case REF_ADD_COLUMN:
                     p = DecodeLEB128( p, &itmp );
-                    printf( " %ld\n", itmp );
+                    printf( " %ld\n", (long)itmp );
                     break;
                 }
             } else {
                 op_code -= REF_CODE_BASE;
                 printf( "REF line += %d, column += %d, %08lx\n",
                     op_code / REF_COLUMN_RANGE, op_code % REF_COLUMN_RANGE,
-                    getU32( (uint_32 *)p )
+                    (unsigned long)getU32( (uint_32 *)p )
                 );
                 p += sizeof( uint_32 );
             }
@@ -1003,8 +1003,8 @@ static void dumpRef(
 static const uint_8 *dumpSegAddr( const uint_8 *input, uint_8 addrsize, uint_8 segsize )
 {
     const uint_8 *          p;
-    uint_32                 addr;
-    uint_32                 seg;
+    unsigned long           addr;
+    unsigned long           seg;
 
     p = input;
 
@@ -1059,7 +1059,7 @@ static void dumpARanges( const uint_8 *input, uint length )
     const uint_8 *              q;
     const uint_8 *              cu_ar_end;
     uint_32                     cu;
-    uint_32                     tmp;
+    unsigned long               tmp;
     uint_32                     tuple_size;
     uint_32                     padding;
     arange_header               ar_header;
@@ -1091,9 +1091,9 @@ static void dumpARanges( const uint_8 *input, uint length )
         ar_header.seg_size = *p;
         p += sizeof( uint_8 );
 
-        printf( "  length:    %08lx\n", ar_header.len );
+        printf( "  length:    %08lx\n", tmp = ar_header.len );
         printf( "  version:   %04x\n", ar_header.version );
-        printf( "  dbg_pos:   %08lx\n", ar_header.dbg_pos );
+        printf( "  dbg_pos:   %08lx\n", tmp = ar_header.dbg_pos );
         printf( "  addr_size: %02x\n", ar_header.addr_size );
         printf( "  seg_size:  %02x\n", ar_header.seg_size );
 
@@ -1101,7 +1101,7 @@ static void dumpARanges( const uint_8 *input, uint length )
          * versions didn't do this right!
          */
         tuple_size = (ar_header.addr_size + ar_header.seg_size) * 2;
-        q = (const uint_8 *)(((uint_32)p + tuple_size - 1) & ~(tuple_size - 1));
+        q = (const uint_8 *)(((uintptr_t)p + tuple_size - 1) & ~(tuple_size - 1));
         padding = q - p;
 
         /* check if padding contains non-zero data */

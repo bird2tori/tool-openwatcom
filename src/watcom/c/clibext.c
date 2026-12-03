@@ -28,29 +28,39 @@
 *
 ****************************************************************************/
 
+
+#ifdef __WATCOMC__
+    /* We don't need any of this stuff, but being able to build this
+     * module simplifies makefiles.
+     */
+#else
+
 #include <stdio.h>
-#include <unistd.h>
 #include <string.h>
 #include <stdlib.h>
 #include <errno.h>
 #include <limits.h>
 #include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
 #include <ctype.h>
 
 #if defined(__UNIX__)
+    #include <unistd.h>
     #include <dirent.h>
-    #include <sys/stat.h>
-    #include <fcntl.h>
-#if defined(__QNX__)
+  #if defined(__QNX__)
     #include <sys/io_msg.h>
-#endif
+  #endif
 #else
+    #include <io.h>
+    #include <time.h>
     #include <direct.h>
-    #if defined(__OS2__)
-        #include <wos2.h>
-    #elif defined(__NT__)
-        #include <windows.h>
-    #endif
+  #if defined(__OS2__)
+    #include <wos2.h>
+  #elif defined(__NT__)
+    #include <windows.h>
+    #include <mbstring.h>
+  #endif
 #endif
 
 #include "clibext.h"
@@ -658,7 +668,7 @@ void _makepath( char *path, const char *drive,
         if( *dir != '\0' ) {
             do {
                     ch = pickup( _mbsnextc(dir), &first_pc );
-                    _mbvtop( ch, path );
+                    *path = ch; //_mbvtop( ch, path );
                     path[_mbclen(path)] = '\0';
                     path = _mbsinc( path );
                     dir = _mbsinc( dir );
@@ -684,7 +694,7 @@ void _makepath( char *path, const char *drive,
         {
         //do {
                 ch = pickup( _mbsnextc(fname), &first_pc );
-                _mbvtop( ch, path );
+                *path = ch; //_mbvtop( ch, path );
                 path[_mbclen(path)] = '\0';
                 path = _mbsinc( path );
                 fname = _mbsinc( fname );
@@ -701,6 +711,8 @@ void _makepath( char *path, const char *drive,
     *path = '\0';
 }
 #endif
+
+#ifndef _MSC_VER    // Microsoft has _fullpath()
 
 /****************************************************************************
 *
@@ -756,12 +768,12 @@ char *_sys_fullpath( char *buff, const char *path, size_t size )
 {
 
 #if defined(__NT__)
-    char *         filepart;
-    DWORD               rc;
+    char        *filepart;
+    DWORD       rc;
 
-    if( stricmp( path, __F_NAME("con",L"con") ) == 0 ) {
+    if( stricmp( path, "con" ) == 0 ) {
         _WILL_FIT( 3 );
-        return( strcpy( buff, __F_NAME("con",L"con") ) );
+        return( strcpy( buff, "con" ) );
     }
 
     /*** Get the full pathname ***/
@@ -771,7 +783,7 @@ char *_sys_fullpath( char *buff, const char *path, size_t size )
     // If the function fails, the return value is zero. To get extended error
     // information, call GetLastError.
     if( (rc == 0) || (rc > size) ) {
-        __set_errno_nt();
+//        __set_errno_nt();
         return( NULL );
     }
 
@@ -1051,6 +1063,8 @@ char *_fullpath( char *buff, const char *path, size_t size )
     return buff;
 }
 
+#endif
+
 /****************************************************************************
 *
 * Description:  Implementation of strlwr(). 
@@ -1130,6 +1144,9 @@ off_t tell( int handle )
 {
     return( lseek( handle, 0L, SEEK_CUR ) );
 }
+
+#ifndef __NT__	// MSVC has _rotl()
+
 /****************************************************************************
 *
 * Description:  Implementation of _rotl().
@@ -1146,6 +1163,8 @@ unsigned int _rotl( unsigned int value, unsigned int shift )
     value = value | tmp;
     return( value );
 }
+
+#endif
 
 /****************************************************************************
 *
@@ -1265,6 +1284,13 @@ char *_cmdname( char *name )
         /* try another way for BSD */
         result = readlink( "/proc/curproc/file", name, PATH_MAX );
     }
+    if( result == -1 ) {
+        char    path[64];
+
+        /* try yet another way for Solaris */
+        sprintf( path, "/proc/%d/path/a.out", getpid() );
+        result = readlink( path, name, PATH_MAX );
+    }
     errno = save_errno;
 
     /* fall back to argv[0] if readlink doesn't work */
@@ -1276,6 +1302,17 @@ char *_cmdname( char *name )
     return( name );
 }
 
+#elif defined __NT__
+
+char *_cmdname( char *name )
+{
+    char    name_buf[1024];
+
+    /* Might perhaps use _pgmptr instead. */
+    GetModuleFileName( NULL, name_buf, sizeof( name_buf ) );
+    return( strcpy( name, name_buf ) );
+}
+
 #else
 
 char *_cmdname( char *name )
@@ -1284,6 +1321,8 @@ char *_cmdname( char *name )
 }
 
 #endif
+
+#ifdef __UNIX__
 
 /****************************************************************************
 *
@@ -1336,7 +1375,63 @@ int (_bgetcmd)( char *buffer, int len )
 
     return( total );
 }
+#endif
 
+#ifdef _MSC_VER
+
+static char *OS_GET_CMD_LINE( void )
+{
+    char    *cmd = GetCommandLine();
+
+    if( *cmd == '"' ) {
+        cmd++;
+        while( *cmd && *cmd != '"' ) {
+            cmd++;
+        }
+        if( *cmd ) cmd++;
+    } else {
+        while( *cmd && *cmd != ' ' && *cmd != '\t' ) {
+            ++cmd;
+        }
+    }
+    return cmd;
+}
+
+int _bgetcmd( char *buffer, int len )
+{
+    int         cmdlen;
+    char        *cmd;
+    char        *tmp;
+
+    if( buffer && (len > 0) )
+        *buffer = '\0';
+
+    cmd = OS_GET_CMD_LINE();
+    if( !cmd )
+        return( 0 );
+
+    while( *cmd == ' ' || *cmd == '\t' )
+        ++cmd;
+
+    for( cmdlen = 0, tmp = cmd; *tmp; ++tmp, ++cmdlen )
+        ;
+
+    if( !buffer || (len <= 0) )
+        return( cmdlen );
+
+    len--;
+    len = (len < cmdlen) ? len : cmdlen;
+
+    while( len ) {
+        *buffer++ = *cmd++;
+        --len;
+    }
+    buffer[len] = '\0';
+
+    return( cmdlen );
+} /* _bgetcmd() */
+
+#endif
 
 char *(getcmd)( char *buffer )
 {
@@ -1378,7 +1473,10 @@ void _searchenv( const char *name, const char *env_var, char *buffer )
             if( name[0] == '/' ) break;
             if( (name[0] != '\0') && (name[1] == ':') ) break;
 #endif
-            getcwd( buffer, _MAX_PATH );
+            if( !getcwd( buffer, _MAX_PATH ) ) {
+                buffer[0] = '\0';
+                return;
+            }
             len = strlen( buffer );
             p = &buffer[ len ];
             if( p[-1] != PATH_SEPARATOR ) {
@@ -1451,7 +1549,7 @@ res_language_enumeration _WResLanguage(void)
     return( RLE_ENGLISH );
 }
 
-#ifdef __GLIBC__
+#if defined( __GLIBC__ ) || defined( _MSC_VER )
 /****************************************************************************
 *
 * Description:  Implementation of BSD style strlcpy().
@@ -1525,4 +1623,875 @@ size_t strlcat( char *dst, const char *t, size_t n )
     }
     return( n );
 }
+#endif
+
+#endif
+
+#if defined( __NT__ ) && defined( _MSC_VER )
+
+/* Microsoft does not have the super convenient
+ * opendir()/readdir()/closedir().
+ */
+#define SEEK_ATTRIB (~_A_VOLID)
+
+#define FIND_FIRST              FindFirstFileA
+#define FIND_NEXT               FindNextFileA
+#define CHECK_FIND_NEXT_ATTR    __NTFindNextFileWithAttr
+#define GET_DIR_INFO            __GetNTDirInfo
+
+#define _DIR_ISFIRST            0
+#define _DIR_NOTFIRST           1
+#define _DIR_INVALID            2
+#define _DIR_CLOSED             3
+
+/* These are from ntex.h */
+#define HANDLE_OF(dirp) ( *( HANDLE * )( &(((char *)(dirp))[0]) ) )
+#define ATTR_OF(dirp)  ( *( DWORD * )( &(((char *)(dirp))[4]) ) )
+
+/* From dosret.c */
+
+static int __set_errno_dos( unsigned int err )
+{
+    __set_errno( EINVAL );  // Fake it
+    return( -1 );
+}
+
+static int __set_errno_nt( void )
+{
+    return( __set_errno_dos( GetLastError() ) );
+}
+
+static int __set_errno_dos_reterr( unsigned int err )
+{
+    __set_errno_dos( err );
+    return( err );
+}
+
+static int __set_errno_nt_reterr( void )
+{
+    return( __set_errno_dos_reterr( GetLastError() ) );
+}
+
+#if 1
+
+/* NB: It might make sense to divide with rounding, but we want
+ * to match Microsoft's CRT behavior.
+ */
+time_t  filetime_to_timet( FILETIME const *ft )
+{
+    ULARGE_INTEGER  ull;
+
+    ull.LowPart  = ft->dwLowDateTime;
+    ull.HighPart = ft->dwHighDateTime;
+    return( (ull.QuadPart /*+ 5000000*/) / 10000000ULL - 11644473600ULL );
+}
+
+enum {
+    TIME_SEC_B  = 0,
+    TIME_SEC_F  = 0x001f,
+    TIME_MIN_B  = 5,
+    TIME_MIN_F  = 0x07e0,
+    TIME_HOUR_B = 11,
+    TIME_HOUR_F = 0xf800
+};
+
+enum {
+    DATE_DAY_B  = 0,
+    DATE_DAY_F  = 0x001f,
+    DATE_MON_B  = 5,
+    DATE_MON_F  = 0x01e0,
+    DATE_YEAR_B = 9,
+    DATE_YEAR_F = 0xfe00
+};
+
+/*
+ * NB: Autodependency information in OMF object files is stored using DOS timestamps.
+ * However, the DosDateTimeToFileTime API incorrectly handles timestamps taken when
+ * the daylight saving state was different from the current daylight saving state,
+ * and the conversion from FILETIME isn't the same as going through time_t first.
+ *  These functions should match the behavior of Microsoft's CRT as much as possible,
+ * otherwise wmake believes that timestamps in object files do not match the
+ * timestamps of files on disk and keeps rebuilding everything.
+ *  Therefore especially the __MakeDOSDT() function is *not* the same as the one
+ * in the Watcom run-time.
+ */
+
+/* Based on autodept.c. */
+static void __FromDOSDT( unsigned short date, unsigned short time, FILETIME *NT_stamp )
+/*************************************************************************************/
+{
+#if 0
+    struct tm   tmbuf;
+    time_t      t_utc;
+
+    tmbuf.tm_year = ( ( date & DATE_YEAR_F ) >> DATE_YEAR_B ) + 80;
+    tmbuf.tm_mon  = ( ( date & DATE_MON_F ) >> DATE_MON_B ) - 1;
+    tmbuf.tm_mday = ( date & DATE_DAY_F ) >> DATE_DAY_B;
+
+    tmbuf.tm_hour = ( time & TIME_HOUR_F ) >> TIME_HOUR_B;
+    tmbuf.tm_min  = ( time & TIME_MIN_F ) >> TIME_MIN_B;
+    tmbuf.tm_sec  = ( ( time & TIME_SEC_F ) >> TIME_SEC_B ) * 2;
+
+    tmbuf.tm_isdst= -1;
+
+    t_utc = mktime( &tmbuf ) );
+    SystemTimeToFileTime( &st_utc, NT_stamp );
+#else
+    FILETIME    local_ft;
+    SYSTEMTIME  st_utc, st_local;
+
+    DosDateTimeToFileTime( date, time, &local_ft );
+    FileTimeToSystemTime( &local_ft, &st_local );
+    TzSpecificLocalTimeToSystemTime( NULL, &st_local, &st_utc );
+    SystemTimeToFileTime( &st_utc, NT_stamp );
+#endif
+}
+
+/* Based on autodept.c. */
+static void __MakeDOSDT( FILETIME *NT_stamp, unsigned short *date, unsigned short *time )
+/***************************************************************************************/
+{
+    time_t          t_utc;
+    struct tm       *ltime;
+
+    t_utc = filetime_to_timet( NT_stamp );
+    ltime = localtime( &t_utc );
+    *date = (( ltime->tm_year - 80 ) << DATE_YEAR_B )
+             | (( ltime->tm_mon + 1 ) << DATE_MON_B )
+             | (( ltime->tm_mday ) << DATE_DAY_B );
+    *time = (( ltime->tm_hour ) << TIME_HOUR_B )
+             | (( ltime->tm_min ) << TIME_MIN_B )
+             | (( ltime->tm_sec / 2 ) << TIME_SEC_B );
+    return;
+}
+
+#else
+
+/* From ntdirinf.c */
+
+static void __FromDOSDT( unsigned short d, unsigned short t, FILETIME *NT_stamp )
+{
+    FILETIME local_ft;
+
+    DosDateTimeToFileTime( d, t, &local_ft );
+#if 0
+    LocalFileTimeToFileTime( &local_ft, NT_stamp );
+#else
+    SYSTEMTIME  st_utc, st_local;
+
+    FileTimeToSystemTime( &local_ft, &st_local );
+    TzSpecificLocalTimeToSystemTime( NULL, &st_local, &st_uts );
+    SystemTimeToFileTime( &st_utc, NT_stamp );
+#endif
+}
+
+static void __MakeDOSDT( FILETIME *NT_stamp, unsigned short *d, unsigned short *t )
+{
+    FILETIME local_ft;
+
+#if 0
+    FileTimeToLocalFileTime( NT_stamp, &local_ft );
+#else
+    /* The FileTimeToLocalTime API does not take daylight saving into
+     * account. It will incorrectly convert timestamps taken when the DST
+     * setting was different from the current DST setting.
+     * The SystemTimeToTzSpecificLocalTime API takes DST into account
+     * correctly, and generates the proper local-time timestamp.
+     */
+    SYSTEMTIME  st_utc, st_local;
+
+    FileTimeToSystemTime( NT_stamp, &st_utc );
+    SystemTimeToTzSpecificLocalTime( NULL, &st_utc, &st_local );
+    SystemTimeToFileTime( &st_local, &local_ft );
+#endif
+    FileTimeToDosDateTime( &local_ft, d, t );
+}
+
+#endif
+
+/* From findwnt.c */
+
+static void __GetNTDirInfo(DIR *dirp, LPWIN32_FIND_DATA ffb )
+{
+    __MakeDOSDT( &ffb->ftLastWriteTime, &dirp->d_date, &dirp->d_time );
+    dirp->d_attr = ffb->dwFileAttributes;
+    dirp->d_size = ffb->nFileSizeLow;
+    strncpy( dirp->d_name, ffb->cFileName, NAME_MAX );
+    dirp->d_name[NAME_MAX] = 0;
+}
+
+static BOOL __NTFindNextFileWithAttr( HANDLE h, DWORD attr, LPWIN32_FIND_DATA ffb )
+{
+    for(;;) {
+        if( ffb->dwFileAttributes == 0 ) {
+            // Win95 seems to return 0 for the attributes sometimes?
+            // In that case, treat as a normal file
+            ffb->dwFileAttributes = FILE_ATTRIBUTE_NORMAL;
+        }
+        // JBS 07-jun-99
+        if( ((attr & _A_HIDDEN) == 0 ) &&
+            (ffb->dwFileAttributes & FILE_ATTRIBUTE_HIDDEN) ) goto skip_file;
+        if( ((attr & _A_SYSTEM) == 0 ) &&
+            (ffb->dwFileAttributes & FILE_ATTRIBUTE_SYSTEM) ) goto skip_file;
+        if( ((attr & _A_SUBDIR) == 0 ) &&
+            (ffb->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ) goto skip_file;
+            return ( TRUE );
+        skip_file:
+        if( !FindNextFileA( h, ffb ) )  return( FALSE );
+    }
+}
+
+/* From dirwnt.c */
+
+static int is_directory( const char *name )
+/*****************************************/
+{
+    unsigned        curr_ch;
+    unsigned        prev_ch;
+
+    curr_ch = '\0';
+    for(;;) {
+        prev_ch = curr_ch;
+        curr_ch = *name;
+        if( curr_ch == '\0' )
+            break;
+        if( prev_ch == '*' )
+            break;
+        if( prev_ch == '?' )
+            break;
+        name = _mbsinc( name );
+    }
+    if( curr_ch == '\0' ) {
+        if( prev_ch == '\\' || prev_ch == '/' || prev_ch == '.' ){
+            return( 1 );
+        }
+    }
+    return( 0 );
+}
+
+static BOOL __find_close( DIR *dirp )
+/***********************************/
+{
+    if( HANDLE_OF( dirp ) )
+        return( FindClose( HANDLE_OF( dirp ) ) );
+    return( TRUE );
+}
+
+
+DIR *__opendir( const char *dirname, unsigned attr, DIR *dirp )
+/*************************************************************/
+{
+    WIN32_FIND_DATA     ffb;
+    HANDLE              h;
+
+    __find_close( dirp );
+    h = FIND_FIRST( dirname, &ffb );
+    if( h == (HANDLE)-1 ) {
+        __set_errno_nt();
+        return( NULL );
+    }
+    if( !CHECK_FIND_NEXT_ATTR( h, attr, &ffb ) ) {
+        __set_errno_dos( ERROR_FILE_NOT_FOUND );
+        return( NULL );
+    }
+    HANDLE_OF( dirp ) = h;
+    ATTR_OF( dirp ) = attr;
+    GET_DIR_INFO( dirp, &ffb );
+    dirp->d_first = _DIR_ISFIRST;
+    return( dirp );
+}
+
+DIR *_opendir( const char *dirname, unsigned attr, DIR *dirp )
+/************************************************************/
+{
+
+    DIR             tmp;
+    int             i;
+    char            pathname[MAX_PATH+6];
+    const char      *p;
+    unsigned        curr_ch;
+    unsigned        prev_ch;
+    int             flag_opendir = ( dirp == NULL );
+
+    HANDLE_OF( &tmp ) = 0;
+    tmp.d_attr = _A_SUBDIR;               /* assume sub-directory */
+    if( !is_directory( dirname ) ) {
+        if( __opendir( dirname, attr, &tmp ) == NULL ) {
+            return( NULL );
+        }
+    }
+    if( tmp.d_attr & _A_SUBDIR ) {
+        prev_ch = '\0';
+        p = dirname;
+        for( i = 0; i < MAX_PATH; i++ ) {
+            pathname[i] = *p;
+            curr_ch = _mbsnextc( p );
+            if( curr_ch > 256 ) {
+                ++i;
+                ++p;
+                pathname[i] = *p;     /* copy second byte */
+            }
+            if( curr_ch == '\0' ) {
+                if( i != 0  &&  prev_ch != '\\' && prev_ch != '/' ){
+                    pathname[i++] = '\\';
+                }
+                strcpy( &pathname[i], "*.*" );
+                if( __opendir( pathname, attr, &tmp ) == NULL ) {
+                    return( NULL );
+                }
+                break;
+            }
+            if( curr_ch == '*' )
+                break;
+            if( curr_ch == '?' )
+                break;
+            ++p;
+            prev_ch = curr_ch;
+        }
+    }
+    if( flag_opendir ) {
+        dirp = malloc( sizeof( DIR ) );
+        if( dirp == NULL ) {
+            __find_close( &tmp );
+            __set_errno_dos( ERROR_NOT_ENOUGH_MEMORY );
+            return( NULL );
+        }
+        tmp.d_openpath = strdup( dirname );
+    } else {
+        __find_close( dirp );
+        tmp.d_openpath = dirp->d_openpath;
+    }
+    *dirp = tmp;
+    return( dirp );
+}
+
+DIR *opendir( const char *dirname )
+/*********************************/
+{
+    return( _opendir( dirname, SEEK_ATTRIB, NULL ) );
+}
+
+DIR *readdir( DIR *dirp )
+/***********************/
+{
+    WIN32_FIND_DATA     ffd;
+    DWORD               err;
+
+    if( dirp == NULL || dirp->d_first >= _DIR_INVALID )
+        return( NULL );
+    if( dirp->d_first == _DIR_ISFIRST ) {
+        dirp->d_first = _DIR_NOTFIRST;
+    } else {
+        if( !FIND_NEXT( HANDLE_OF( dirp ), &ffd ) ) {
+            err = GetLastError();
+            if( err != ERROR_NO_MORE_FILES ) {
+                __set_errno_dos( err );
+            }
+            return( NULL );
+        }
+        if( !CHECK_FIND_NEXT_ATTR( HANDLE_OF( dirp ), ATTR_OF( dirp ), &ffd ) ) {
+            __set_errno_dos( ERROR_NO_MORE_FILES );
+            return( NULL );
+        }
+        GET_DIR_INFO( dirp, &ffd );
+    }
+    return( dirp );
+
+}
+
+int closedir( DIR *dirp )
+/***********************/
+{
+
+    if( dirp == NULL || dirp->d_first == _DIR_CLOSED ) {
+        return( __set_errno_dos( ERROR_INVALID_HANDLE ) );
+    }
+    if( __find_close( dirp ) == FALSE ) {
+        return( __set_errno_nt() );
+    }
+    dirp->d_first = _DIR_CLOSED;
+    if( dirp->d_openpath != NULL )
+        free( dirp->d_openpath );
+    free( dirp );
+    return( 0 );
+}
+
+void rewinddir( DIR *dirp )
+/*************************/
+{
+    if( dirp == NULL || dirp->d_openpath == NULL )
+        return;
+    if( _opendir( dirp->d_openpath, SEEK_ATTRIB, dirp ) == NULL ) {
+        dirp->d_first = _DIR_INVALID;    /* so reads won't work any more */
+    }
+}
+
+/* Partially inspired by setenv.c */
+
+static char setenv_buf[4096];
+
+_WCRTLINK int setenv( const char *name, const char *newvalue, int overwrite )
+{
+    int                 rc;
+
+    /*** Ensure variable is deleted if newvalue == "" ***/
+    if( (newvalue != NULL) && (*newvalue == '\0') ) {
+        if( overwrite || (getenv( name ) == NULL) ) {
+            newvalue = NULL;
+        }
+    }
+
+    /*** Must use putenv() for runtime-supplied getenv() to work. */
+    if( overwrite || getenv( name ) == NULL ) {
+        snprintf( setenv_buf, sizeof( setenv_buf ), "%s=%s", name, newvalue ? newvalue : "" );
+        return( putenv( setenv_buf ) );
+    }
+
+    return( 0 );
+}
+
+/* From gdrvewnt.c */
+
+void _dos_getdrive( unsigned *drive )
+{
+    char        buff[MAX_PATH];
+
+    GetCurrentDirectory( sizeof( buff ), buff );
+    *drive = tolower( buff[0] ) - 'a'+1;
+}
+
+/* From sdrvewnt.c */
+
+void _dos_setdrive( unsigned drivenum, unsigned *drives )
+{
+    char        dir[4];
+
+    dir[0] = drivenum + 'a' - 1;
+    dir[1] = ':';
+    dir[2] = '.';
+    dir[3] = 0;
+
+    SetCurrentDirectory( dir );
+    *drives = -1;
+}
+
+/* From gfattwnt.c */
+
+unsigned _dos_getfileattr( const char *path, unsigned *attribute )
+{
+    HANDLE              h;
+    WIN32_FIND_DATA     ffb;
+
+    h = FindFirstFile( (LPTSTR)path, &ffb );
+    if( h == (HANDLE)-1 ) {
+        return( __set_errno_nt_reterr() );
+    }
+    *attribute = ffb.dwFileAttributes;
+    FindClose( h );
+    return( 0 );
+}
+
+/* From sfattwnt.c */
+
+unsigned _dos_setfileattr( const char *path, unsigned attribute )
+{
+    if( attribute == 0 )
+        attribute = FILE_ATTRIBUTE_NORMAL;
+
+    if( !SetFileAttributes( (LPTSTR) path, attribute ) ) {
+        return( __set_errno_nt_reterr() );
+    }
+    return( 0 );
+}
+
+/* From sftimwnt.c */
+
+unsigned _dos_setftime( int hid, unsigned date, unsigned time )
+{
+    HANDLE      h;
+    FILETIME    ctime, atime, wtime;
+
+    h = (HANDLE)_get_osfhandle( hid );
+    if( GetFileTime( h, &ctime, &atime, &wtime ) ) {
+        __FromDOSDT( date, time, &wtime );
+        if( SetFileTime( h, &ctime, &wtime, &wtime ) ) {
+            return( 0 );
+        }
+    }
+    return( __set_errno_nt_reterr() );
+}
+
+/* From gftimwnt.c */
+
+unsigned _dos_getftime( int hid, unsigned *date, unsigned *time )
+{
+    FILETIME        ctime, atime, wtime;
+    unsigned short  d, t;
+
+    if( GetFileTime( (HANDLE)_get_osfhandle( hid ), &ctime, &atime, &wtime ) ) {
+        __MakeDOSDT( &wtime, &d, &t );
+        *date = d;
+        *time = t;
+        return( 0 );
+    }
+    return( __set_errno_nt_reterr() );
+}
+
+/* From fnmatch.c */
+
+#include "../ch/fnmatch.h"
+
+/* Implementation note: On non-UNIX systems, backslashes in the string
+ * (but not in the pattern) are considered to be path separators and
+ * identical to forward slashes when FNM_PATHNAME is set.
+ */
+#define IS_PATH_SEP(c)   (c == '/' || c == '\\')
+
+static char fnm_icase( int ch, int flags )
+{
+    if( flags & FNM_IGNORECASE ) {
+        return( tolower( ch ) );
+    } else {
+        return( ch );
+    }
+}
+
+/* Maximum length of character class name.
+ * The longest is currently 'xdigit' (6 chars).
+ */
+#define CCL_NAME_MAX    8
+
+/* Note: Using wctype()/iswctype() may seem odd, but that way we can avoid
+ * hardcoded character class lists.
+ */
+static int fnm_sub_bracket( const char *p, int c )
+{
+    const char      *s = p;
+    char            sname[CCL_NAME_MAX + 1];
+    int             i;
+    int             type;
+
+    switch( *++p ) {
+    case ':':
+        ++p;
+        for( i = 0; i < CCL_NAME_MAX; i++ ) {
+            if( !isalpha(*p ) )
+                break;
+            sname[i] = *p++;
+        }
+        sname[i] = '\0';
+        if( *p++ != ':' )
+            return( 0 );
+        if( *p++ != ']' )
+            return( 0 );
+        type = wctype( sname );
+        if( type ) {
+            int     rc;
+
+            rc = p - s;
+            return( iswctype( c, type ) ? rc : -rc );
+        }
+        return( 0 );
+    case '=':
+        return( 0 );
+    case '.':
+        return( 0 );
+    default:
+        return( 0 );
+    }
+}
+
+
+static const char *fnm_cclass_match( const char *patt, int c )
+{
+    int	        ok = 0;
+    int	        lc = 0;
+    int	        state = 0;
+    int         invert = 0;
+    int	        sb;
+
+    /* Meaning of '^' is unspecified in POSIX - consider it equal to '!' */
+    if( *patt == '!' || *patt == '^' ) {
+        invert = 1;
+        ++patt;
+    }
+    while( *patt ) {
+    	if( *patt == ']' )
+    	    return( ok ^ invert ? patt + 1 : NULL );
+
+        if( *patt == '[' ) {
+             sb = fnm_sub_bracket( patt, c );
+             if( sb < 0 ) {
+                 patt -= sb;
+                 ok = 0;
+                 continue;
+             } else if( sb > 0 ) {
+                 patt += sb;
+                 ok = 1;
+                 continue;
+             }
+        }
+
+        switch( state ) {
+        case 0:
+    	    if( *patt == '\\' )
+                ++patt;
+    	    if( *patt == c )
+                ok = 1;
+    	    lc = (int)*patt++;
+    	    state = 1;
+    	    break;
+    	case 1:
+    	    if( state = (*patt == '-') ? 2 : 0 )
+                ++patt;
+    	    break;
+    	case 2:
+    	    if( *patt == '\\' )
+                ++patt;
+            if( lc <= c && c <= *patt )
+                ok = 1;
+    	    ++patt;
+    	    state = 0;
+    	    break;
+    	default:
+    	    return( NULL );
+    	}
+    }
+    return( NULL );
+}
+
+
+int fnmatch( const char *patt, const char *s, int flags )
+/*******************************************************/
+{
+    char        c, cl;
+    const char  *start = s;
+
+    while( 1 ) {
+        c = fnm_icase( *patt++, flags );
+    	switch( c ) {
+        case '\0':
+            if( flags & FNM_LEADING_DIR && IS_PATH_SEP( *s ) )
+                return( 0 );
+            return( *s ? FNM_NOMATCH : 0 );
+    	case '?':
+            if( flags & FNM_PATHNAME && IS_PATH_SEP( *s ) )
+                return( FNM_NOMATCH );
+            if( flags & FNM_PERIOD && *s == '.' && s == start )
+                return( FNM_NOMATCH );
+            ++s;
+    	    break;
+        case '[':
+            if( flags & FNM_PATHNAME && IS_PATH_SEP( *s ) )
+                return( FNM_NOMATCH );
+            if( flags & FNM_PERIOD && *s == '.' && s == start )
+                return( FNM_NOMATCH );
+            patt = fnm_cclass_match( patt, *s );
+    	    if( patt == NULL )
+                return( FNM_NOMATCH );
+    	    ++s;
+    	    break;
+        case '*':
+            if( *s == '\0' )
+                return( 0 );
+            if( flags & FNM_PATHNAME && ( *patt == '/' ) ) {
+                while( *s && !IS_PATH_SEP( *s ) )
+                    ++s;
+                break;
+            }
+            if( flags & FNM_PERIOD && *s == '.' && s == start )
+                return( FNM_NOMATCH );
+            if( *patt == '\0' ) {
+                /* Shortcut - don't examine every remaining character. */
+                if( flags & FNM_PATHNAME ) {
+                    if( flags & FNM_LEADING_DIR || !strchr( s, '/' ) )
+                        return( 0 );
+                    else
+                        return( FNM_NOMATCH );
+                } else {
+                    return( 0 );
+                }
+            }
+            while( (cl = fnm_icase( *s, flags )) != '\0' ) {
+                if( !fnmatch( patt, s, flags & ~FNM_PERIOD ) )
+                    return( 0 );
+                if( flags & FNM_PATHNAME && IS_PATH_SEP( cl ) ) {
+                    start = s + 1;
+                    break;
+                }
+                ++s;
+            }
+    	    return( FNM_NOMATCH );
+        case '\\':
+            if( !( flags & FNM_NOESCAPE ) ) {
+                c = fnm_icase( *patt++, flags );
+            }
+            /* Fall through */
+        default:
+            if( IS_PATH_SEP( *s ) )
+                start = s + 1;
+            cl = fnm_icase( *s++, flags );
+            if( flags & FNM_PATHNAME && cl == '\\' )
+                cl = '/';
+    	    if( c != cl )
+                return( FNM_NOMATCH );
+    	}
+    }
+}
+
+/* From getopt.c */
+
+char      *optarg;            // pointer to option argument
+int       optind = 1;         // current argv[] index
+int       optopt;             // currently processed chracter
+int       opterr = 1;         // error output control flag
+
+char                __altoptchar = '/'; // alternate option character
+char                __optchar;          // matched option char ('-' or altoptchar)
+
+static int          opt_offset = 0;     // position in currently parsed argument
+
+// Error messages suggested by Single UNIX Specification
+#define NO_ARG_MSG      "%s: option requires an argument -- %c\n"
+#define BAD_OPT_MSG     "%s: illegal option -- %c\n"
+
+int getopt( int argc, char * const argv[], const char *optstring )
+/****************************************************************/
+{
+    char        *ptr;
+    char        *curr_arg;
+
+    optarg = NULL;
+    curr_arg = argv[optind];
+    if( curr_arg == NULL ) {
+        return( -1 );
+    }
+    for( ;; ) {
+        optopt = curr_arg[opt_offset];
+        if( isspace( optopt ) ) {
+            opt_offset++;
+            continue;
+        }
+        break;
+    }
+    if( opt_offset > 1 || optopt == '-' || optopt == __altoptchar ) {
+        if( opt_offset > 1 ) {
+            optopt = curr_arg[opt_offset];
+            if( optopt == '-' || optopt == __altoptchar ) {
+                __optchar = optopt;
+                opt_offset++;
+                optopt = curr_arg[opt_offset];
+            }
+        } else {
+            __optchar = optopt;
+            opt_offset++;
+            optopt = curr_arg[opt_offset];
+        }
+        if( optopt == '\0' ) {  // option char by itself should be
+            return( -1 );       // left alone
+        }
+        if( optopt == '-' && curr_arg[opt_offset + 1] == '\0' ) {
+            opt_offset = 0;
+            ++optind;
+            return( -1 );   // "--" POSIX end of options delimiter
+        }
+        ptr = strchr( optstring, optopt );
+        if( ptr == NULL ) {
+            if( opterr && *optstring != ':' ) {
+                fprintf( stderr, BAD_OPT_MSG, argv[0], optopt );
+            }
+            return( '?' );  // unrecognized option
+        }
+        if( *(ptr + 1) == ':' ) {   // check if option requires argument
+            if( curr_arg[opt_offset + 1] == '\0' ) {
+                if( argv[optind + 1] == NULL ) {
+                    if( *optstring == ':' ) {
+                        return( ':' );
+                    } else {
+                        if( opterr ) {
+                            fprintf( stderr, NO_ARG_MSG, argv[0], optopt );
+                        }
+                        return( '?' );
+                    }
+                }
+                optarg = argv[optind + 1];
+                ++optind;
+            } else {
+                optarg = &curr_arg[opt_offset + 1];
+            }
+            opt_offset = 0;
+            ++optind;
+        } else {
+            opt_offset++;
+            if( curr_arg[opt_offset] == '\0' ) {    // last char in argv element
+                opt_offset = 0;
+                ++optind;
+            }
+        }
+        return( optopt );   // return recognized option char
+    } else {
+        return( -1 );       // no more options
+    }
+}
+
+/* From mkstemp.c */
+static int is_valid_template( char *template, char **xs )
+{
+    int                 len;
+    char                *p;
+
+    /*** Ensure the last 6 characters form the string "XXXXXX" ***/
+    len = strlen( template );
+    if( len < 6 ) {
+        return( 0 );        /* need room for six exes */
+    }
+    p = template + len - 6;
+    if( strcmp( p, "XXXXXX" ) ) {
+        return( 0 );
+    }
+    *xs = p;
+
+    return( 1 );
+}
+
+
+int mkstemp( char *template )
+{
+    char                letter;
+    unsigned            pid;
+    char                *xs;
+    int                 fh;
+
+    /*** Ensure the template is valid ***/
+    if( !is_valid_template( template, &xs ) ) {
+        return( -1 );
+    }
+
+    /*** Get the process/thread ID ***/
+    pid = getpid();
+    pid %= 100000;      /* first few digits could be repeated */
+
+    /*** Try to build a unique filename ***/
+    for( letter = 'a'; letter <= 'z'; letter++ ) {
+        snprintf( xs, strlen( xs ) + 1, "%c%05u", letter, pid );
+        if( access( template, F_OK ) != 0 ) {
+            fh = open( template,
+                       O_RDWR | O_CREAT | O_TRUNC | O_EXCL | O_BINARY,
+                       S_IRUSR | S_IWUSR );
+            if( fh != -1 ) {
+                return( fh );       /* file successfully created */
+            }
+            /* EEXIST may occur in case of a race condition or if we simply
+             * created that temp file earlier, and we'll try again. If however
+             * the creation failed for some other reason, it will almost
+             * certainly fail again no matter how many times we try. So don't.
+             */
+            if( errno != EEXIST ) {
+                return( -1 );
+            }
+        }
+    }
+    return( -1 );
+}
+
 #endif

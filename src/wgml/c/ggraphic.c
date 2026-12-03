@@ -56,7 +56,7 @@ void    gml_graphic( const gmltag * entry )
 
     if( (ProcFlags.doc_sect < doc_sect_gdoc) ) {
         if( (ProcFlags.doc_sect_nxt < doc_sect_gdoc) ) {
-            xx_tag_err( err_tag_before_gdoc, entry->tagname );
+            xx_err_c( err_tag_before_gdoc, entry->tagname );
         }
     }
 
@@ -109,10 +109,10 @@ void    gml_graphic( const gmltag * entry )
                 }
                 depth = conv_vert_unit( &cur_su, g_text_spacing, g_curr_font );
                 if( depth == 0 ) {
-                    xx_line_err( err_inv_depth_graphic_1, val_start );
+                    xx_line_err_c( err_inv_depth_graphic_1, val_start );
                 }
                 if( depth > t_page.max_depth ) {
-                    xx_line_err( err_inv_depth_graphic_2, val_start );
+                    xx_line_err_c( err_inv_depth_graphic_2, val_start );
                 }
                 if( ProcFlags.tag_end_found ) {
                     break;
@@ -136,10 +136,10 @@ void    gml_graphic( const gmltag * entry )
                     }
                     width = conv_hor_unit( &cur_su, g_curr_font );
                     if( width == 0 ) {
-                        xx_line_err( err_inv_width_graphic_1, val_start );
+                        xx_line_err_c( err_inv_width_graphic_1, val_start );
                     }
                     if( width > t_page.last_pane->col_width ) {
-                        xx_line_err( err_inv_width_graphic_2, val_start );
+                        xx_line_err_c( err_inv_width_graphic_2, val_start );
                     }
                 }
                 if( ProcFlags.tag_end_found ) {
@@ -153,7 +153,7 @@ void    gml_graphic( const gmltag * entry )
                 }
                 pb = val_start;
                 if( (*pb == '+') || (*pb == '-') ) {    // signs not allowed
-                    xx_line_err( err_num_too_large, val_start );
+                    xx_line_err_c( err_num_too_large, val_start );
                 }
                 scale = 0;
                 while( my_isdigit( *pb ) ) {            // convert to number
@@ -164,10 +164,10 @@ void    gml_graphic( const gmltag * entry )
                     }
                 }
                 if( scale > 0x7fffffff ) {              // wgml 4.0 limit
-                    xx_line_err( err_num_too_large, val_start );
+                    xx_line_err_c( err_num_too_large, val_start );
                 }
                 if( (pb - val_start) < val_len ) {      // value continues on
-                    xx_line_err( err_num_too_large, val_start );
+                    xx_line_err_c( err_num_too_large, val_start );
                 }
                 if( ProcFlags.tag_end_found ) {
                     break;
@@ -227,7 +227,11 @@ void    gml_graphic( const gmltag * entry )
         cur_el->element.graph.yoff = yoff;
         cur_el->element.graph.fp = try_fp;
         try_fp = NULL;
-        cur_el->element.graph.prev_font = g_prev_font;
+        if( nest_cb->c_tag == t_NONE ){
+            cur_el->element.graph.next_font = FONT0;
+        } else {
+            cur_el->element.graph.next_font = g_prev_font;
+        }
         strncpy_s( cur_el->element.graph.short_name, FILENAME_MAX, file, FILENAME_MAX );
         strncpy_s( cur_el->element.graph.file, FILENAME_MAX, try_file_name, FILENAME_MAX );
 
@@ -242,7 +246,7 @@ void    gml_graphic( const gmltag * entry )
         insert_col_main( cur_el );
 
     } else {
-        xx_tag_err( err_file_not_found, file );
+        xx_err_c( err_file_not_found, file );
     }
 
     if( !ProcFlags.reprocess_line && *p != '\0' ) {

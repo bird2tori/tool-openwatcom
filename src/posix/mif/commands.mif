@@ -9,7 +9,7 @@
 #======================================
 !inject basename  all qnx 
 !inject cat       all qnx build     test
-!inject cmp       all qnx 
+!inject cmp       all qnx build     test 
 !inject comm      all qnx 
 !inject compress  all qnx 
 !inject cp        all     build doc test
@@ -22,12 +22,12 @@
 !inject egrep     all     build doc
 !inject env       all qnx 
 !inject expand    all qnx 
-!inject false     all qnx 
+!inject false     all qnx build
 !inject fgrep     all 
 !inject fmt       all qnx 
 !inject fold      all qnx 
 !inject gnutar    all 
-!inject head      all qnx 
+!inject head      all qnx build
 !inject chmod     all     build
 !inject lc        all qnx 
 !inject line      all qnx 
@@ -42,13 +42,13 @@
 !inject rm        all 
 !inject rmdir     all           doc
 !inject sed       all qnx build     test
-!inject sleep     all 
+!inject sleep     all     build
 !inject split     all qnx 
 !inject strings   all qnx 
 !inject tail      all qnx 
-!inject tee       all qnx 
+!inject tee       all qnx build
 !inject tr        all qnx 
-!inject true      all qnx 
+!inject true      all qnx build
 !inject trunc     all qnx 
 !inject unexpand  all qnx 
 !inject uniq      all qnx build

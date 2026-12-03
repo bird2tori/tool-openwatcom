@@ -67,9 +67,6 @@
 #ifndef HAVE__GETPID
 #define HAVE__GETPID            1
 #endif
-#ifndef HAVE_PROCESS_H
-#define HAVE_PROCESS_H          1
-#endif
 #ifndef HAVE__SETMODE
 #define HAVE__SETMODE           1
 #endif
@@ -135,7 +132,10 @@
 #include <string.h>
 #include <fcntl.h>
 #include <unistd.h>
-#include <process.h>
+
+#ifndef __WATCOMC__
+#include "clibext.h"
+#endif
 
 #endif
 /* ifndef BMEPSCO_INC */

@@ -237,7 +237,7 @@ int main( int argc, char *argv[] )
     orl_funcs                   funcs;
     orl_file_format             type;
     orl_file_flags              o_flags;
-    int                         file;
+    long                        file;
     int                         c;
     char                        *secs[MAX_SECS];
     int                         num_secs = 0;

@@ -1,7 +1,3 @@
-#pragma library (cwdll)
-
-#define _CWCAPI     __declspec(__cdecl)
-
 /****************************************************************************
 ;Load a module by file name. If the module already exists in memory a new
 ;version will still be loaded.
@@ -10,14 +6,14 @@
 ;
 ;Returns:
 ;
-;EAX    zero on error else module handle.
+;EAX	zero on error else module handle.
 ;
-;file_name is a standard null terminated string.
+;file_name is a standard zero terminated string.
 ;
 ;Handles returned by this function should always be released via FreeLibrary()
 ;
 ;***************************************************************************/
-_CWCAPI extern void         *LoadLibrary( const char * );
+extern void* _cdecl LoadLibrary(void *);
 
 
 /****************************************************************************
@@ -32,7 +28,7 @@ _CWCAPI extern void         *LoadLibrary( const char * );
 ;module_handle is the value returned by LoadLibrary();
 ;
 ;***************************************************************************/
-_CWCAPI extern void         FreeLibrary( void * );
+extern void _cdecl FreeLibrary(void *);
 
 
 /******************************************************************************
@@ -43,14 +39,14 @@ _CWCAPI extern void         FreeLibrary( void * );
 ;
 ;Returns:
 ;
-;EAX    zero on error else module handle.
+;EAX 	zero on error else module handle.
 ;
 ;module_name is a standard zero terminated string.
 ;
 ;Handles returned by this function should always be released via FreeModule()
 ;
 ******************************************************************************/
-_CWCAPI extern void         *LoadModule( const char * );
+extern void* _cdecl LoadModule(void *);
 
 
 /****************************************************************************
@@ -65,7 +61,7 @@ _CWCAPI extern void         *LoadModule( const char * );
 ;module_handle is the value returned by LoadModule();
 ;
 ;***************************************************************************/
-_CWCAPI extern void         FreeModule( void * );
+extern void _cdecl FreeModule(void *);
 
 
 /******************************************************************************
@@ -81,20 +77,7 @@ _CWCAPI extern void         FreeModule( void * );
 ;module_name is a standard zero terminated string.
 ;
 ******************************************************************************/
-_CWCAPI extern void         *GetProcAddress( void *, const char * );
+extern void* _cdecl GetProcAddress(void *,void *);
 
 
-/******************************************************************************
-;Returns the address of a module file name.
-;
-;Usage: GetModuleFileName(module_PSP);
-;
-;Returns:
-;
-;EAX address of a module file name (standard null terminated string)
-;
-;module_PSP is the DOS PSP segment selector
-;
-******************************************************************************/
-_CWCAPI extern const char   *GetModuleFileName( unsigned );
 

@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Analyze ctor expressiosn like int() and C().
 *
 ****************************************************************************/
 
@@ -227,6 +226,7 @@ static CNV_RETN ctorFindDiag(   // FIND CONSTRUCTOR FOR ARGUMENT LIST
         retn = CNV_AMBIGUOUS;
         break;
       DbgDefault( "unexpected return from ctorExplicitDiag" );
+        retn = CNV_IMPOSSIBLE;
     }
     return retn;
 }
@@ -666,7 +666,7 @@ PTREE EffectCtor(               // EFFECT A CONSTRUCTION
         }
         break;
       case TYP_VOID :
-        node = NodeUnary( CO_TRASH_EXPR, node );
+        node = NodeUnary( CO_TRASH_EXPR, NULL );
         node->type = base_type;
         break;
       default :

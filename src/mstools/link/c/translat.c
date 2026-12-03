@@ -623,9 +623,9 @@ static void linker_opts( struct XlatStatus *status,
 
     if( cmdOpts->debug ) {
         if( cmdOpts->_10x ) {
-            AppendCmdLine( cmdLine, LINK_SYSTEM_SECTION, "DEBUG dwarf" );
+            AppendCmdLine( cmdLine, LINK_SYSTEM_SECTION, "DEBUG codeview" );
         } else {
-            AppendCmdLine( cmdLine, LINK_SYSTEM_SECTION, "DEBUG dwarf all" );
+            AppendCmdLine( cmdLine, LINK_SYSTEM_SECTION, "DEBUG codeview all" );
         }
     }
 

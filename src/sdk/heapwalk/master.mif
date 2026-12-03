@@ -19,17 +19,17 @@ all: $(name).exe .SYMBOLIC
 
 extra_c_flags_i86   = -s-zu-zW
 
-extra_c_flags_ldstr    = -dSPECIAL_STRING_LOADING
-extra_c_flags_mem      = -dNO_WPI
+extra_c_flags_ldstr    = -DSPECIAL_STRING_LOADING
+extra_c_flags_mem      = -DNO_WPI
 extra_c_flags_heapwalk = -3
 extra_c_flags_segmem2  = -3
 
 extra_l_flags = op map
 extra_l_flags_win = op stack=7k, heapsize=2k lib stress.lib
 
-xlibs = $(commonui_dir)/$(host_os)$(host_cpu)/commonui.lib
+xlibs = $(cmnui_dir)/$(host_os)$(host_cpu)/commonui.lib
 
-inc_dirs = -I.. -I"$(commonui_dir)/h" -I"$(commonui_dir)/$(host_os)$(host_cpu)"
+inc_dirs = -I.. -I"$(cmnui_dir)/h" -I"$(cmnui_dir)/$(host_os)$(host_cpu)"
 inc_dirs += $(dis_includes)
 
 .c   : ..;$(dis_srcs)
@@ -48,10 +48,10 @@ $(name).exe : rcstr.gh $(dis_prereq) $(objs) $(dis_objs) $(xlibs) $(name).res
         $(rc) -k $(name).res $^@
 
 rcstr.gh : rcstrmsg.gh
-        $(awk) -f $(misc_dir)/msgtoh.awk $[@ > $^@
+        $(awk) -f $(build_dir)/msgtoh.awk $[@ > $^@
 
 rcstrmsg.gh : ../heapwalk.msg $(msgfiles)
-        $(c_pp) -zk0 -I"$(sdk_dir)/misc" $(inc_path) $[@ >$^@
+        $(cc) $(preproc_opts) $(c_japan_charset) -I"$(sdk_dir)/misc" $[@ -fo=$^@
 
 .rc.res: .AUTODEPEND
         $(rc) $(rc_flags) -ad -zk0 $(inc_path) $[@ -fo=$^@

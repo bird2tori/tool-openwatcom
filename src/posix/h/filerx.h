@@ -24,14 +24,22 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Filename matching.
 *
 ****************************************************************************/
 
 
 #ifndef _INCLUDED_FILERX_H
 #define _INCLUDED_FILERX_H
+
+#ifdef __UNIX__
+#include <dirent.h> /* For DIR */
+#else
+#include <direct.h>
+#ifndef __WATCOMC__
+#include "clibext.h"
+#endif
+#endif
 
 #ifndef TRUE
 #define TRUE    1

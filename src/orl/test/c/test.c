@@ -89,7 +89,7 @@ orl_return PrintSymbolInfo( orl_symbol_handle symbol )
     name = ORLSymbolGetName( symbol );
     //printf( "handle = %x", symbol );
     printf( "%-25s:", name ? name : "" );
-    printf( " %4.4x ", ORLSymbolGetValue( symbol ) );
+    printf( " %4.4x ", (unsigned)ORLSymbolGetValue( symbol ) );
     switch( ORLSymbolGetBinding( symbol ) ) {
         case ORL_SYM_BINDING_NONE:
             printf( "n/a " );
@@ -197,13 +197,13 @@ static char *relocTypes[] = {
 orl_return PrintRelocInfo( orl_reloc *reloc )
 /*******************************************/
 {
-    printf( " tag=%8.8x ", reloc->offset );
+    printf( " tag=%8.8x ", (unsigned)reloc->offset );
     if( reloc->type < sizeof( relocTypes ) / sizeof( *relocTypes ) ) {
         printf( "%-8s", relocTypes[reloc->type] );
     } else {
-        printf( "??? (%2.2x)", reloc->type );
+        printf( "??? (%2.2x)", (unsigned)reloc->type );
     }
-    printf( " addend=%8.8x ", reloc->addend );
+    printf( " addend=%8.8x ", (unsigned)reloc->addend );
     if( reloc->symbol ) {
         printf( " [%s]\n", ORLSymbolGetName( reloc->symbol ) );
     } else {
@@ -237,9 +237,9 @@ orl_return PrintSecInfo( orl_sec_handle o_shnd )
     }
     if( dump.sections ) {
         //printf( "\nSection Handle:\t0x%x\n", o_shnd );
-        printf( "Size=%8.8x ", size );
+        printf( "Size=%8.8x ", (unsigned)size );
         sec_type = ORLSecGetType( o_shnd );
-        printf( "Align=%4.4x ", ORLSecGetAlignment( o_shnd ) );
+        printf( "Align=%4.4x ", (unsigned)ORLSecGetAlignment( o_shnd ) );
         //printf( "Section Type:\t%d\n", sec_type );
         printf( "(" );
         switch( sec_type ) {
@@ -277,7 +277,7 @@ orl_return PrintSecInfo( orl_sec_handle o_shnd )
                 printf( "note or comment" );
                 break;
             default:
-                printf( "unknown type? %s", sec_type );
+                printf( "unknown type? %d", sec_type );
                 break;
         }
         printf( ") " );

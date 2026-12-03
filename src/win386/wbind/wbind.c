@@ -36,7 +36,7 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <string.h>
-#ifdef __WATCOMC__
+#if defined(__WATCOMC__) || defined(_MSC_VER)
 #include <process.h>
 #endif
 #include <sys/types.h>
@@ -226,7 +226,8 @@ void FindExtender( char *extname, char *winext )
     }
 }
 
-#ifndef __WATCOMC__
+#if !(defined(__WATCOMC__) || defined(_MSC_VER))
+#include <sys/wait.h>
 #define P_WAIT 0
 int spawnvp( int mode, const char *cmd, const char * const *args )
 {
@@ -262,7 +263,7 @@ int main( int argc, char *argv[] )
     char            dll[_MAX_PATH];
     char            res[_MAX_PATH];
     char            winext[_MAX_PATH];
-    char            rc[256];
+    char            rc[_MAX_PATH + 4];
     long            totalsize;
     const char      **arglist;
     char            *path = NULL;
@@ -478,7 +479,7 @@ int main( int argc, char *argv[] )
      * use by the loader)
      */
     lseek( out, MAGIC_OFFSET, SEEK_SET );
-    write( out, &tsize, sizeof( tsize ) );
+    write( out, &tsize, sizeof( unsigned_32 ) );
     len = strlen( fname );
     memset( &fname[len],' ',8-len );
     updateNHStuff( out, fname, desc );

@@ -18,12 +18,17 @@ cc_nosymfile = 1
 !include $(dwarf_dir)/dw/client.mif
 
 !include trmem.mif
-
-!include ../ccobjs.mif
+!include ../../ccobjs.mif
 
 # final executable names
+#TODO: Review executable renaming and think about how to avoid it!
+!ifdef bootstrap
+exe_name = wcc$(target_cpu)
+dll_name = wccd$(target_cpu)
+!else
 exe_name = wcc$(target_cpu)c
 dll_name = wccd$(target_cpu)c
+!endif
 
 # Base DLL name needs to be 8 chars or less on OS/2, argh! Additionally,
 # internal module name may be required to match file name on some platforms.
@@ -63,25 +68,23 @@ extra_c_flags = $(defines)
 extra_c_flags += -D_CGDLL
 !endif
 
-extra_c_flags_386 = -3r
-
 !ifdef cc_dll
 idedlldriver_c_flags_dos = -DCAUSEWAY
 !endif
-!ifndef bootstrap
-!ifeq release 1
-extra_c_flags_cscan_386 = -5r
-extra_c_flags_cscan    = $(extra_c_flags_cscan_$(host_cpu))
-!endif
-!endif
 extra_c_flags_ideentry = -bd $(idedlldriver_c_flags_$(host_os))
 extra_c_flags_idedrv   = $(idedlldriver_c_flags_$(host_os))
-!ifdef __LINUX__
+extra_c_flags_cmsg     = -D__msg_file_prefix=$(intname)
+
+# In a '-Dfoo="bar"' option, wcc on non-Unix leaves double quotes in place
+# to produce the equivalent of '#define foo "bar"', but most compiler front
+# ends strip the quotes to end up with '#define foo bar'. For non-wcc builds,
+# the double quotes must be escaped, but for wcc builds on Windows et al they
+# must not be.
+!if defined(__UNIX__) || (defined(__NT__) && defined(bootstrap))
 extra_c_flags_intlload = -D__header=\"fesupp.h\"
 !else
 extra_c_flags_intlload = -D__header="fesupp.h"
 !endif
-extra_c_flags_cmsg     = -D__msg_file_prefix=$(intname)
 
 #
 # WLINK .EXE options
@@ -122,7 +125,7 @@ external_dependencies += $(cg_debug_deps)
 external_dependencies += $(cg_deps)
 !endif
 !ifeq host_os osi
-external_dependencies += $(os2ldr)
+external_dependencies += $(osildr)
 !endif
 
 #
@@ -135,21 +138,19 @@ depends_drv = $(pre_obj_deps) $(drv_objs)
 
 # systems where version resources must be added to .DLL
 version_res_nt_386 = version.res
+verrc_dll_skel     = ../../version.rc
 
 # systems where version resources must be added to .EXE
+!ifndef bootstrap
 exe_version_res_nt_386 = exever.res
-
-!ifdef bootstrap
-
-exe_objs += clibext.obj
-
+verrc_exe_skel         = ../../exever.rc
 !endif
 
-inc_dirs  = -I. -I"../h/$(target_cpu)" -I"../h" $(cg_inc_dirs) $(asminline_inc_dirs)
+inc_dirs  = -I. -I"../../h" -I.. $(cg_inc_dirs) $(asminline_inc_dirs)
 inc_dirs += -I"$(dwarf_dir)/dw/h" -I"$(comp_cfg_dir)/h" -I"$(fe_misc_dir)/h"
 
-.c: ../c;$(asminline_c);$(watcom_dir)/c;$(fe_misc_dir)/c
-.h: ../h;$(watcom_dir)/h
+.c: ../../c;$(asminline_c);$(watcom_dir)/c;$(fe_misc_dir)/c
+.h: ../../h;$(watcom_dir)/h
 
 comp_objs_exe = $(common_objs) $(exe_objs)
 comp_objs_dll = $(common_objs) $(dll_objs)
@@ -164,12 +165,12 @@ $(exe_name).exe : $(drv_objs) $(dll_name).lib $(exe_version_res_$(host_os)_$(hos
 
 !else
 
-$(exe_name).exe: $(depends_exe) exe.lnk $(exe_version_res_$(host_os)_$(host_cpu))
+$(exe_name).exe: $(depends_exe) $(cl_objs) exe.lnk $(exe_version_res_$(host_os)_$(host_cpu))
 !ifdef bootstrap
-        $(cc) $(ldflags) -o $@ $(comp_objs_exe) $(xlibs) $(libs) $(cg_deps)
+        $(cl) $(clflags) $(comp_objs_exe) $(external_dependencies) $(cl_objs)
 !else ifeq host_os osi
         $(linker) name $^&.rex @exe.lnk
-        $(w32bind) $^&.rex $@ $(os2ldr)
+        $(osibind) $^&.rex $@ $(osildr)
         @rm -f $^&.rex
 !else	
         $(linker) name $@ @exe.lnk
@@ -252,30 +253,25 @@ code$(target_cpu).gh : xcode$(target_cpu).tmp ./mkcode.exe
         $]@ $[@ $@
 !endif
 
-target_as_axp   = wasaxp -zq -w8
-target_as_i86   = bwasm -zq -w8
-target_as_386   = bwasm -zq -w8 -3
-target_as_ppc   = wasppc -zq -w8
-target_as_mps   = wasmps -zq -w8
 
-xcode$(target_cpu).tmp: ../a/code$(target_cpu).asm
-        $(target_as_$(target_cpu)) -I"$(watcom_h)" -fo=.obj $[@
-        $(linker) format dos com op nodefault file code$(target_cpu).obj name $@ disable 1023,1080
+xcode$(target_cpu).tmp: ../../a/code$(target_cpu).asm
+        $(as_target) -I"$(watcom_dir)/h" -fo=.obj $[@
+        $(linker_target) format dos com op nodefault file code$(target_cpu).obj name $@ disable 1023,1080
 
-./mkcode.exe: ../a/mkcode.c
-        $(bld_cl) $[@ $(wcl_util_opts)
+./mkcode.exe: ../../a/mkcode.c
+        $(host_cl) $(host_cl_opts) $[@
 
-usage.gh: ../usage.sp
-        wsplice -k T$(target_cpu) -k H$(host_cpu) -k OS_$(host_os)  "-f\"%s\0\"" ../usage.sp usage.gh
+usage.gh: ../../usage.sp
+        wsplice -k T$(target_cpu) -k H$(host_cpu) -k OS_$(host_os)  "-f\"%s\0\"" $[@ usage.gh
 
-wcc.u: ../usage.sp msgencod.exe intlbin.exe
-        wsplice -k T$(target_cpu) -k H$(host_cpu) -k OS_$(host_os) -u -t8 ../usage.sp wcc.u
+wcc.u: ../../usage.sp msgencod.exe intlbin.exe
+        wsplice -k T$(target_cpu) -k H$(host_cpu) -k OS_$(host_os) -u -t8 $[@ wcc.u
 
-./usageenc.exe: $(fe_misc_dir)/c/usageenc.c ../jusage.sp
-        $(bld_cl) -I"$(fe_misc_dir)/h" $[@ $(wcl_util_opts)
+./usageenc.exe: $(fe_misc_dir)/c/usageenc.c ../../jusage.sp
+        $(host_cl) $(host_cl_opts) -I"$(fe_misc_dir)/h" $[@
 
-usage01.int : ./usageenc.exe ../jusage.sp
-        wsplice -k T$(target_cpu) -k H$(host_cpu) -k OS_$(host_os) ../jusage.sp usageenc.int
+usage01.int : ./usageenc.exe ../../jusage.sp
+        wsplice -k T$(target_cpu) -k H$(host_cpu) -k OS_$(host_os) $]@ usageenc.int
         $[@ usageenc.int usage01.int
 
 verrc_dll = $(realdllname)
@@ -283,33 +279,33 @@ verrc_exe = $(realexename)
 !include verrc.mif
 
 ./msgencod.exe: $(fe_misc_dir)/c/msgencod.c $(cl_objs)
-        $(bld_cl) -I"$(fe_misc_dir)/h" $[@ $(wcl_util_opts) $(cl_libs) $(cl_objs)
+        $(host_cl) $(host_cl_opts) -I"$(fe_misc_dir)/h" $[@ $(cl_libs) $(cl_objs)
 
-msgtxt.gh msgdefs.gh msgattr.gh errors01.int : ./msgencod.exe ../gml/cerrs.gml
-        $[@ -s -i -ip -q -g ../gml/cerrs.gml msgtxt.gh msgdefs.gh msgattr.gh
+msgtxt.gh msgdefs.gh msgattr.gh errors01.int : ./msgencod.exe ../../gml/cerrs.gml
+        $[@ -i -ip -q -g $]@ msgtxt.gh msgdefs.gh msgattr.gh
 
 ./intlbin.exe: $(fe_misc_dir)/c/intlbin.c
-        $(bld_cl) -I"$(fe_misc_dir)/h" $[@ $(wcl_util_opts)
+        $(host_cl) $(host_cl_opts) -I"$(fe_misc_dir)/h" $[@
 
 $(intname)01.int : ./intlbin.exe errors01.int usage01.int
         $[@ $(intname)
 
 ./mkopcod1.exe: $(wasm_dir)/mkopcod1.c $(wasm_dir)/mkopcode.h $(cl_objs)
-        $(bld_cl) -I"$(wasm_dir)/h" $[@ $(wcl_util_opts) $(cl_libs) $(cl_objs)
+        $(host_cl) -I"$(wasm_dir)/h" $[@ $(host_cl_opts) $(cl_libs) $(cl_objs)
 
 asmops.gh: ./mkopcod1.exe $(wasm_dir)/inlnops.tok
         $[@ $(wasm_dir)/inlnops.tok $@
 
 ./mkopcode.exe: $(wasm_dir)/mkopcode.c $(wasm_dir)/mkopcode.h asmops.gh $(cl_objs)
-        $(bld_cl) -I"$(wasm_dir)/h" $[@ $(wcl_util_opts) $(cl_libs) $(cl_objs)
+        $(host_cl) -I"$(wasm_dir)/h" $[@ $(host_cl_opts) $(cl_libs) $(cl_objs)
 
 asmopsd.gh: ./mkopcode.exe $(wasm_dir)/inlnops.tok
         $[@ $(wasm_dir)/inlnops.tok $@
 
-key_objs = ../h/c.key ../h/pc.key ../h/seh.key
+key_objs = ../../h/c.key ../../h/pc.key ../../h/seh.key
 
-./findhash.exe : ../../fe_misc/c/findhash.c
-        $(bld_cl) $[@ $(wcl_util_opts)
+./findhash.exe : ../../../fe_misc/c/findhash.c
+        $(host_cl) $(host_cl_opts) $[@
 
 weights.gh keywords.gh : ./findhash.exe $(key_objs)
         $[@ -q $(key_objs)

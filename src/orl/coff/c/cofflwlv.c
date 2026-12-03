@@ -64,7 +64,7 @@ orl_return CoffCreateSymbolHandles( coff_file_handle file_hnd )
             current->name_alloced = COFF_FALSE;
         } else {
             len = strlen( current->symbol->name.name_string );
-            if( strlen( current->symbol->name.name_string ) >= COFF_SYM_NAME_LEN ) {
+            if( len >= COFF_SYM_NAME_LEN ) {
                 current->name = _ClientAlloc( file_hnd, COFF_SYM_NAME_LEN + 1 );
                 strncpy( current->name, current->symbol->name.name_string, COFF_SYM_NAME_LEN );
                 current->name[COFF_SYM_NAME_LEN] = '\0';

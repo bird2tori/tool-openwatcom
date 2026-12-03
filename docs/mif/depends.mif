@@ -5,10 +5,10 @@
 #############################################################
 
 # cc sub-directory
-incs_cc = ../../bld/cc/gml
+incs_cc = ../../src/cc/gml
 objs_cc = &
-../../bld/cc/gml/cerrs.gml &
-../../bld/cc/gml/msgmacs.gml &
+../../src/cc/gml/cerrs.gml &
+../../src/cc/gml/msgmacs.gml &
 
 # cg sub-directory
 bmroot_cg = ../doc/cg
@@ -2319,11 +2319,11 @@ objs_pg = &
 ../doc/pg/winnt.gml &
 
 # plusplus sub-directory
-incs_plusplus = ../../bld/plusplus/gml
+incs_plusplus = ../../src/plusplus/gml
 objs_plusplus = &
-../../bld/plusplus/gml/messages.gml &
-../../bld/plusplus/gml/msgmacs.gml &
-../../bld/plusplus/gml/options.gml
+../../src/plusplus/gml/messages.gml &
+../../src/plusplus/gml/msgmacs.gml &
+../../src/plusplus/gml/options.gml
 
 # rsi sub-directory
 incs_rsi = ../doc/rsi
@@ -2596,17 +2596,17 @@ hlpmix_objs =               &
 ../doc/hlp/fmix.gml
 
 # cgdoc sub-directory
-incs_cgdoc = ../../bld/cg/doc
+incs_cgdoc = ../../src/cg/doc
 objs_cgdoc = &
-../../bld/cg/doc/cgdoc.gml
+../../src/cg/doc/cgdoc.gml
 
 # wddoc sub-directory
-incs_wddoc = ../../bld/wv/doc
+incs_wddoc = ../../src/dbg/doc
 objs_wddoc = &
-../../bld/wv/doc/dbg.gml &
-../../bld/wv/doc/ovl.gml &
-../../bld/wv/doc/trap.gml &
-../../bld/wv/doc/wddoc.gml
+../../src/dbg/doc/dbg.gml &
+../../src/dbg/doc/ovl.gml &
+../../src/dbg/doc/trap.gml &
+../../src/dbg/doc/wddoc.gml
 
 # vi sub-directory
 bmroot_vi = ../doc/vi/snaps

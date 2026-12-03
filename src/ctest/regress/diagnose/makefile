@@ -24,7 +24,7 @@ test : .symbolic start_test diag0000.out
     %append $(log_file) PASS $(%__CWD__)
 
 ./catfile.exe: source/catfile.c
-    $(bld_cl) $< $(wcl_util_opts)
+    $(host_cl) $(host_cl_opts) $<
 
 diag0000.out : ./catfile.exe $(diags_0099)
     $[@ -a *.err | sed -f fixpath.sed >diag0000.out

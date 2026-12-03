@@ -33,7 +33,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
+#ifdef __UNIX__
+  #include <unistd.h>
+#else
+  #include <io.h>
+#endif
 #include <signal.h>
 #include "idedll.h"
 #include "idedrv.h"

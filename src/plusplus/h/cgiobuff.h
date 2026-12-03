@@ -49,8 +49,7 @@ struct cgiobuff {               // CGIOBUFF -- buffer in memory
     unsigned    active : 1;     // - block is active
     char        data[TMPBLOCK_BSIZE]; // - buffer in memory
 #ifndef NDEBUG
-
-    unsigned    check;          // - consistency check
+    size_t      check;          // - consistency check
 #endif
 };
 
@@ -68,7 +67,7 @@ struct cgfile_ins               // CGFILE_INS -- location of instruction
     DISK_OFFSET offset;         // - offset in the block
 };
 
-#define CGINTER_BLOCKING        (sizeof(unsigned))
+#define CGINTER_BLOCKING        (sizeof(void *))
 
 // structure is written out to a file
 #include <pushpck1.h>

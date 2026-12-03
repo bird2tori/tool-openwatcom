@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Assembler instruction/operand parser.
 *
 ****************************************************************************/
 
@@ -256,6 +255,7 @@ static void seg_override( asm_token seg_reg, asm_sym *sym )
                 assume_seg = ASSUME_GS;
                 break;
             default:
+                assume_seg = ASSUME_NOTHING;
                 break;
             }
             if( GetPrefixAssume( sym, assume_seg ) == ASSUME_NOTHING ) {
@@ -2343,8 +2343,8 @@ int AsmParse( void )
 */
 {
     int                 i;
-    bool                cur_opnd_label = FALSE;
-    bool                last_opnd_label = FALSE;
+    OPNDTYPE            cur_opnd = OP_NONE;
+    OPNDTYPE            last_opnd = OP_NONE;
     struct asm_code     *rCode = Code;
     expr_list           opndx;
     int                 temp;
@@ -2398,12 +2398,12 @@ int AsmParse( void )
             if( ExpandAllConsts( i, FALSE ) == ERROR )
                 return( ERROR );
 #endif
-            if( last_opnd_label ) {
+            if( last_opnd != OP_NONE ) {
                 // illegal operand is put before instruction
                 AsmError( SYNTAX_ERROR );
                 return( ERROR );
             }
-            cur_opnd_label = FALSE;
+            cur_opnd = OP_NONE;
 #if defined( _STANDALONE_ )
             if( ( AsmBuffer[i+1]->class == TC_DIRECTIVE )
                 || ( AsmBuffer[i+1]->class == TC_COLON ) ) {
@@ -2538,7 +2538,9 @@ int AsmParse( void )
             }
 #endif
 #if 0
-            if( last_opnd_label ) {
+            if( ( last_opnd != OP_NONE )
+                && ( last_opnd != OP_M )
+                && ( last_opnd != OP_I ) ) {
                 AsmError( SYNTAX_ERROR );
                 return( ERROR );
             }
@@ -2557,7 +2559,7 @@ int AsmParse( void )
 
                 switch( AsmBuffer[i+1]->class ) {
                 case TC_COLON:
-                    cur_opnd_label = TRUE;
+                    cur_opnd = OP_LABEL;
                     break;
 #if ALLOW_STRUCT_INIT
 #if defined( _STANDALONE_ )
@@ -2593,7 +2595,7 @@ int AsmParse( void )
                 return( ERROR );
             }
             i++;
-            cur_opnd_label = FALSE;
+            cur_opnd = OP_NONE;
             curr_ptr_type = EMPTY;
 #if defined( _STANDALONE_ )
             Frame = NULL;
@@ -2648,13 +2650,13 @@ int AsmParse( void )
             i--;
             break;
         case TC_COLON:
-            if( last_opnd_label ) {
+            if ( last_opnd == OP_LABEL ) {
                 if( AsmBuffer[i+1]->class != TC_RES_ID ) {
                     if( MakeLabel( AsmBuffer[i-1]->string_ptr, MT_NEAR )==ERROR ) {
                          return( ERROR );
                     }
                 }
-                cur_opnd_label = FALSE;
+                cur_opnd = OP_NONE;
             } else {
                 AsmError( SYNTAX_ERROR_UNEXPECTED_COLON );
                 return( ERROR );
@@ -2680,7 +2682,7 @@ int AsmParse( void )
 #endif
             break;
         }
-        last_opnd_label = cur_opnd_label;
+        last_opnd = cur_opnd;
     }
     switch( rCode->info.token ) {
     case T_LODS:

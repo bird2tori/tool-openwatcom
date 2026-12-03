@@ -180,7 +180,7 @@ int RTFparser::isParCommand()
     int result=0;
     if( _input->look(1)->_type == TOK_COMMAND ){
     int com_num = FindCommand( _input->look(1)->_text );
-    switch( FindCommand( _input->look(1)->_text ) ){
+    switch( com_num ){
     case RC_BOX:
     case RC_FI:
     case RC_LI:
@@ -228,6 +228,7 @@ int RTFparser::isFontCommand( Token * tok, uint_16 *newfont )
     case RC_STRIKE: style = FNT_STRIKEOUT; break;
     case RC_UL: style = FNT_UNDERLINE; break;
     case RC_ULDB: style = FNT_DBL_UNDER; break;
+    default: style = 0;
     }
     if( !tok->_hasValue || tok->_value != 0 ){
         *newfont = _fontFile->setAttribs( style );
@@ -952,7 +953,7 @@ void RTFparser::handleFootnote( char Fchar )
     case 'K':   // Keyword strings.
     while( !finished ){
         start = skipSpaces( start );
-        if( start == '\0' ) break;
+        if( *start == '\0' ) break;
         end = start;
         while( *end != '\0' && *end != ';' ){
         ++end;
@@ -1246,7 +1247,7 @@ void RTFparser::handleFonts()
     short   cur_num;
     uint_8  cur_family;
     char    cur_name[FONT_NAME_SIZE];
-    int     name_size;
+    int     name_size = 0;
     enum { NUMBER, FAMILY, NAME } state = NUMBER;
 
     // some handy loop variables we may need.

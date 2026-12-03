@@ -141,7 +141,7 @@ cd_back : .symbolic
     cd ..
 
 ./chktest.exe : $(watcom_dir)/c/chktest.c
-    $(bld_cl) $< $(wcl_util_opts)
+    $(host_cl) $(host_cl_opts) $<
 
 finish_test : .symbolic cd_back ./chktest.exe
     @cdsay >> $(log_file)

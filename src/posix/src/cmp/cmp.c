@@ -59,7 +59,7 @@ int     flagSayNothing;
 int     flagSayItInHex;
 
 #define BUFFER_SIZE     16384
-char buffer[ 2 ][ BUFFER_SIZE ];
+unsigned char buffer[ 2 ][ BUFFER_SIZE ];
 
 
 int cmp( int fh[2], char *names[2], long offs[2] ) {

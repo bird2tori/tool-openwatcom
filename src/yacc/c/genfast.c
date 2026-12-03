@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Generate fast YACC tables.
 *
 ****************************************************************************/
 
@@ -259,20 +258,21 @@ static int cmp_action( const void *v1, const void *v2 )
 
     ne1 = s1->num_entries;
     ne2 = s2->num_entries;
+    if( ne1 == 0 ) {
+        if( ne2 == 0 ) {
+            return( 0 );
+        }
+        return( 1 );
+    }
+    if( ne2 == 0 ) {
+        return( -1 );
+    }
     mx1 = s1->max;
     mx2 = s2->max;
     mn1 = s1->min;
     mn2 = s2->min;
-    if( ne1 == 0 ) {
-        n1 = 0;
-    } else {
-        n1 = ( mx1 - mn1 ) + 1;
-    }
-    if( ne2 == 0 ) {
-        n2 = 0;
-    } else {
-        n2 = ( mx2 - mn2 ) + 1;
-    }
+    n1 = ( mx1 - mn1 ) + 1;
+    n2 = ( mx2 - mn2 ) + 1;
     if( n1 < n2 ) {
         return( 1 );
     }
@@ -290,12 +290,6 @@ static int cmp_action( const void *v1, const void *v2 )
     }
     if( mx1 > mx2 ) {
         return( 1 );
-    }
-    if( s1->index < s2->index ) {
-        return( 1 );
-    }
-    if( s1->index > s2->index ) {
-        return( -1 );
     }
     return( 0 );
 }
@@ -334,7 +328,7 @@ static unsigned *orderActionVectors( action_t **av, unsigned size )
         p->index = j;
         p->action_vector = av[j];
     }
-    qsort( a, nstate, sizeof( av_info * ), cmp_action );
+    yacc_qsort( a, nstate, sizeof( av_info * ), cmp_action );
     map = MALLOC( nstate, unsigned );
     for( i = 0; i < nstate; ++i ) {
         map[i] = a[i]->index;

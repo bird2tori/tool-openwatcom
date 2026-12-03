@@ -1,32 +1,31 @@
+#!/bin/sh
+#
 # *****************************************************************
-# CMNVARS.SH - common environment variables
+# cmnvars.sh - common environment variables
 # *****************************************************************
-# NOTE: All scripts to set the environment must call this script at
-#       the end.
+# NOTE: All script files to set the environment must call this script
+#       file at the end.
 
 # Set the version numbers
 export BLD_VER=20
 export BLD_VER_STR=2.0
 
-# Set up default path information variable
-[ -n "$DEFPATH" ] || export DEFPATH=$PATH
+# Save default path information variables
+if [ -z "$OWDEFPATH" ]; then
+    export OWDEFPATH=$PATH:
+    export OWDEFINCLUDE=$INCLUDE
+    export OWDEFWATCOM=$WATCOM
+fi
 
-# Stuff for the Open Watcom build environment
-export BUILD_PLATFORM=linux386
-export BUILDER_CTL=lang.ctl
-export DEVDIR=$OWROOT/bld
+# Subdirectory to be used for bootstrapping
+export OWOBJDIR=bootstrp
 
-# Subdirectory to be used for bootstrapping/prebuild binaries
-export OWBINDIR=$DEVDIR/build/binl
-export RELROOT=$OWROOT/rel2
-export DWATCOM=$WATCOM
-export INCLUDE=$WATCOM/lh
-export EDPATH=$WATCOM/eddat
-export PATH=$OWBINDIR:$OWROOT/bat:$WATCOM/binl:$DEFPATH
+# Subdirectory to be used for bootstrapping binaries
+export OWBINDIR=$OWROOT/build/bin
 
-echo Open Watcom compiler build environment
+# Set environment variables
+export PATH=$OWBINDIR:$OWROOT/build:$OWDEFPATH
+export INCLUDE=$OWDEFINCLUDE
+export WATCOM=$OWDEFWATCOM
 
-# OS specifics
-
-export WD_PATH=$WATCOM/binl
-export MAKE=make
+echo Open Watcom build environment

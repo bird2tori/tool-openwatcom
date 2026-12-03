@@ -21,8 +21,6 @@ rtdll_host_os_linux   =linux
 host_OS=$(rtdll_host_os_$(system))
 
 !include cproj.mif
-!include deftarg.mif
-!include defrule.mif
 
 !include $(rtdll_dir)/dllname.mif
 !include $(rtdll_dir)/dllbase.mif
@@ -51,8 +49,8 @@ extra_l_flags_dll = option impfile=$(dllname).imp reference __DLLstart_ disable 
 extra_l_flags_dll += option map,mangle,artificial,verbose
 !endif
 
-extra_l_flags_dll_os2 = initinstance terminstance op manyautodata libpath $(dev_dir)/os2api/os2386
-extra_l_flags_dll_nt = initinstance terminstance libpath $(dev_dir)/w32api/nt$(host_cpu)
+extra_l_flags_dll_os2 = initinstance terminstance op manyautodata
+extra_l_flags_dll_nt = initinstance terminstance
 
 libflags_nt_386 = -io -ii
 libflags_nt_axp = -ic -ia
@@ -67,7 +65,7 @@ $(libdllname).lib : $(dllname).lbc
     $(librarian) $(libflags) @$(dllname).lbc
 
 $(dllname).lbc : $(dllname).imp $(rtdll_dir)/proclbc.awk $(static_objs)
-    $(awk) -f $(rtdll_dir)/proclbc.awk -v OS=$(host_os) -v BR=$(br_suffix) -v LSTFILE="$(rtdll_dir:\=/)/brfunc.lst" $(dllname).imp > $@
+    $(awk) -f $(rtdll_dir)/proclbc.awk -v OS=$(host_os) -v BR=$(br_suffix) -v LSTFILE="../../../brfunc.lst" $(dllname).imp > $@
     @for %i in ($(static_objs)) do @%append $@ +%i
 
 !ifeq system winnt
@@ -90,7 +88,7 @@ $(dllname).imp : $(version_res_$(host_os)_$(host_cpu)) $(dll_objs) $(dll_libs) $
 $(dllname).lnk : $(dll_def) $(__MAKEFILES__)
     %create $@
     @%append $@ $(lflags_dll)
-    @%append $@ op map $(dllbase)
+    @%append $@ op map $(dllbase) 
     @for %i in ($(dll_objs)) do @%append $@ file %i
     @for %i in ($(dll_def)) do @%append $@ export { @%i }
     @for %i in ($(dll_libs) $(extra_libs)) do @%append $@ lib %i
@@ -99,3 +97,5 @@ $(dllname).lnk : $(dll_def) $(__MAKEFILES__)
 verrc_dll_skel = ../verinfo.rc
 verrc_dll      = $(dllname)
 !include verrc.mif
+
+!include $(rtdll_dir)/clean.mif

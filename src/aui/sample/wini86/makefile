@@ -3,5 +3,8 @@
 host_os  = win
 host_cpu = i86
 
+# Required to pick the right wres library
+!define WINDOWS
+
 !include ../master.mif
 

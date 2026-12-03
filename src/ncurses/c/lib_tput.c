@@ -81,7 +81,7 @@ _nc_flush(void)
     (void) fflush(NC_OUTPUT);
 }
 
-#if 0
+#ifdef TRACE    /* Not needed for Open Watcom except when TRACE is defined. */
 NCURSES_EXPORT(int)
 _nc_outch(int ch)
 {

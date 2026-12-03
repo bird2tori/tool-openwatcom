@@ -31,7 +31,7 @@ ext_nt_axp      = .dll
 ext_rdos_386    = .dll
 
 !ifdef bootstrap
-lib_name = $(name).so
+lib_name = $(name)$(shrlib_ext)
 !else
 lib_name = $(name)$(ext_$(host_os)_$(host_cpu))
 !endif
@@ -44,28 +44,20 @@ objs = dipimp.obj $(imp_objs)
 
 .c: ../c;../../c;$(extra_srcs)
 
-extra_c_flags   = -s -D__DIP__ $(extra_cflags)
-!ifdef bootstrap
-extra_c_flags += -fPIC
-!else
-extra_c_flags += -s
-extra_c_flags_i86 = -zc -zu
-
+extra_c_flags     = -D__DIP__ $(extra_cflags) $(cflags_shared)
+!ifndef bootstrap
+extra_c_flags    += -s
 extra_c_flags_dipimp = -zlf
 !endif
+extra_c_flags_i86 = -zc -zu
 
 inc_dirs = -I"../h" $(extra_incs) -I"$(dig_dir)/h"
 
-lflags_dll_dos_386     = sys pharlap rex disable 1023,1014
-lflags_dll_linux_386   = sys pharlap rex disable 1023,1014
+lflags_dll_dos_386     = sys pharlap rex disable 1023,1014,1062
+lflags_dll_linux_386   = sys pharlap rex disable 1023,1014,1062
 lflags_dll_qnx_i86     = sys qnx disable 1023
-lflags_dll_qnx_386     = sys pharlap rex disable 1023,1014
+lflags_dll_qnx_386     = sys pharlap rex disable 1023,1014,1062
 lflags_dll_win_i86     = sys windows op rwr
-
-!ifdef %BUILDMODE
-lflags_dll_linux_386   += libpath $(clib_dir)/library/linux.386/mf_r
-lflags_dll_linux_386   += libpath $(mathlib_dir)/library/linux.386/ms_r
-!endif
 
 extra_l_flags_dll = op map
 
@@ -79,28 +71,19 @@ extra_l_flags_dll_rdos_386_watcom = op offset=0xda000000
 extra_l_flags_dll_rdos_386_dwarf  = op offset=0xda100000
 extra_l_flags_dll_rdos_386_mapsym = op offset=0xda200000
 
-extra_l_flags_dll_nt      = export DIPLOAD op modname=$(name) $(lflags_nt_$(host_cpu)_$(name))
-extra_l_flags_dll_os2     = export DIPLOAD op modname=$(name)
+extra_l_flags_dll_nt      = op modname=$(name) $(lflags_nt_$(host_cpu)_$(name))
+extra_l_flags_dll_os2     = op modname=$(name)
 extra_l_flags_dll_win     = op modname=$(name)
-extra_l_flags_dll_rdos    = export DIPLOAD op modname=$(name) $(lflags_rdos_386_$(name))
-
-# systems where version resources must be added to .DLL
-version_res_nt_386 = version.res
+extra_l_flags_dll_rdos    = op modname=$(name) $(lflags_rdos_386_$(name))
 
 !ifdef bootstrap
-$(lib_name) : $(objs) $(imp_libs) $(cl_libs) $(__MAKEFILES__)
-        $(cl) -shared $(clflags) $(objs) $(imp_libs) $(cl_libs)
+$(lib_name) : $(objs) $(imp_libs) $(__MAKEFILES__)
+        $(cl) $(clflags_shared) $(clflags) $(objs) $(imp_libs) $(cl_libs)
 !else
-$(lib_name) : $(objs) $(imp_libs) $(version_res_$(host_os)_$(host_cpu)) $(__MAKEFILES__)
+$(lib_name) : $(objs) $(imp_libs) $(__MAKEFILES__)
 !ifdef imp_libs
         $(linker) name $^@ $(lflags_dll) file {$(objs)} library {$(imp_libs)}
 !else
         $(linker) name $^@ $(lflags_dll) file {$(objs)}
 !endif
-!ifdef version_res_$(host_os)_$(host_cpu)
-        $(rc) -k $(version_res_$(host_os)_$(host_cpu)) $^@
 !endif
-!endif
-
-verrc_dll = $(name)
-!include verrc.mif

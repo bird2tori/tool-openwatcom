@@ -46,6 +46,12 @@ extern "C" {
 #include <stdio.h>
 #include <time.h>
 
+/* Sadly Microsoft does not define ssize_t (which is POSIX but not ISO C). */
+#if defined(_MSC_VER)
+#include <BaseTsd.h>
+typedef SSIZE_T ssize_t;
+#endif
+
 /* flags for zip_open */
 
 #define ZIP_CREATE           1

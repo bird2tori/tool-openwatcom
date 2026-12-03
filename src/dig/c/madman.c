@@ -42,7 +42,7 @@
 #include "madcli.h"
 #include "xfloat.h"
 
-#if defined( __386__ ) || defined( __I86__ ) || defined( __ALPHA__ ) || defined( __PPC__ ) || defined( __MIPS__ )
+#if defined( __386__ ) || defined( __I86__ ) || defined( __ALPHA__ ) || defined( __PPC__ ) || defined( __MIPS__ ) || defined( __X64__ )
    #define MNR_HOST_SIGNED      MNR_TWOS_COMP
    #define FLOAT_IEEE
 #else
@@ -1317,6 +1317,34 @@ static char *__xcvt( long_double *value,
     fixup( buf, ndigits );
     return( buf );
 }
+#else
+/* POSIX.1-2017 no longer defines ecvt() and some systems no longer have it. */
+char *my_ecvt( double value, int ndigit, int *decpt, int *sign)
+{
+    static char buf[16];    /* No need to be reentrant. */
+    char        tmp[32];
+    int         i;
+    int         j;
+
+    /* Restrict the number of digits so it fits into buffer. */
+    if( ndigit - 1 > 15 )
+        ndigit = 15;
+    /* sprintf() does all the hard word. */
+    sprintf( tmp, "%.*e", ndigit - 1, value );
+    /* If negative, i will be 1 to skip the sign. */
+    i = tmp[0] == '-';
+    *sign = i;
+
+    /* Copy over, stopping before 'e' and skipping decimal point. */
+    for( j = 0; tmp[i] != 'e'; j += (tmp[i++] != '.') )
+        buf[j] = tmp[i];
+    buf[j] = '\0';
+
+    /* Convert the number after 'e' into radix position. */
+    *decpt = atoi( tmp + i + 1 ) + 1;
+
+    return( buf );
+}
 #endif
 
 static char *DoStrReal( long_double *value, char *p, mad_type_info const *mti )
@@ -1334,7 +1362,7 @@ static char *DoStrReal( long_double *value, char *p, mad_type_info const *mti )
 #ifdef __WATCOMC__
     mant = __xcvt( value, mant_digs, &exp, &sign, buff );
 #else
-    mant = ecvt( value->value, mant_digs, &exp, &sign );
+    mant = my_ecvt( value->value, mant_digs, &exp, &sign );
 #endif
     if( !isdigit( *mant ) ) {
         /* special magical thingy (nan, inf, ...) */

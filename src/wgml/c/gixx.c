@@ -77,6 +77,10 @@ static void gml_ixxx_common( const gmltag * entry, int hx_lvl )
     size_t          seetextlen      = 0;    // val_len for see = <string> value
     size_t          txtlen;                 // val_len for entry value
 
+    if( input_cbs->fmflags & II_tag_mac ) {   // ensure next line is valid 
+        input_cbs->s.m->ix_seen = true;     // records use of tag, even if indexing is off
+    }
+
     if( !GlobalFlags.index ) {          // index option not active
         ProcFlags.index_tag_cw_seen = true;
         scan_start = scan_stop + 1;     // ignore tag
@@ -150,11 +154,11 @@ static void gml_ixxx_common( const gmltag * entry, int hx_lvl )
                     refwk = find_refid( ix_ref_dict, refid );
                     if( refwk == NULL ) {   // refid not in dict
                         if( GlobalFlags.lastpass ) {// this is an error
-                            xx_val_line_err( err_id_undefined, refid, val_start );
+                            xx_line_err_cc( err_id_undefined, refid, val_start );
                         }
                     }
                 } else {                // not allowed for :I1 and :IHx
-                    xx_val_line_err( err_ref_not_allowed, hxstring, val_start );
+                    xx_line_err_cc( err_ref_not_allowed, hxstring, val_start );
                 }
                 if( ProcFlags.tag_end_found ) {
                     break;
@@ -224,7 +228,7 @@ static void gml_ixxx_common( const gmltag * entry, int hx_lvl )
                     seeidwk = find_refid( ix_ref_dict, seeid );
                     if( seeidwk == NULL ) {             // not in dict, this is an error
                         if( GlobalFlags.lastpass ) {    // during lastpass
-                            xx_val_line_err( err_id_undefined, seeid, val_start );
+                            xx_line_err_cc( err_id_undefined, seeid, val_start );
                         }
                     }
                 } else {                        // end-of-tag for Ix
@@ -267,10 +271,10 @@ static void gml_ixxx_common( const gmltag * entry, int hx_lvl )
 
                     /* Groups are ignored, issue warning */
 
-                    xx_warn_att( wng_unsupp_att, "ix" );
+                    xx_warn_c( wng_unsupp_att, "ix" );
 
                     if( (gn.result < 1) || (gn.result > 9) ) { // out of range
-                        xx_line_err( err_struct_range, val_start );
+                        xx_line_err_c( err_struct_range, val_start );
                     }
                 }
                 if( ProcFlags.tag_end_found ) {
@@ -298,7 +302,12 @@ static void gml_ixxx_common( const gmltag * entry, int hx_lvl )
     /***********************************************************************/
 
     txt = p;
-    for( txtlen = strlen( txt ); txtlen > 0; txtlen-- ) { // back off trailing spaces
+    txtlen = strlen( txt );
+    if( txt[txtlen - 1] == CONT_char ) {
+        txtlen--;
+    }
+    intrans( txt, strlen( txt ) + 1, g_curr_font );
+    for( txtlen; txtlen > 0; txtlen-- ) { // back off trailing spaces
         if( txt[txtlen - 1] != ' ' ) {
             break;
         }
@@ -318,13 +327,13 @@ static void gml_ixxx_common( const gmltag * entry, int hx_lvl )
             ixhlvl[1] = false;          // second level not found
         } else if( hx_lvl == 2 ) {      // second level tag
             if( !ixhlvl[0] ) {          // first level must exist
-                xx_tag_err( err_parent_undef, hxstring );
+                xx_err_c( err_parent_undef, hxstring );
             } else {
                 ixhlvl[1] = true;       // record first level found
             }
         } else if( hx_lvl == 3 ) {      // third level tag
             if( !ixhlvl[1] ) {          // second level must exist
-                xx_tag_err( err_parent_undef, hxstring );
+                xx_err_c( err_parent_undef, hxstring );
             }
         }
     }
@@ -474,7 +483,7 @@ static void gml_ixxx_common( const gmltag * entry, int hx_lvl )
             }
             if( GlobalFlags.lastpass ){         // last pass: add data
                 if( refwork == NULL ) {         // shouldn't happen
-                    xx_tag_err( err_id_undefined, id );
+                    xx_err_c( err_id_undefined, id );
                 } else {
                     refwork->u.ix.hblk = ixhwk;
                     refwork->u.ix.base = ixhtag[hx_lvl - 1];
@@ -493,7 +502,7 @@ static void gml_ixxx_common( const gmltag * entry, int hx_lvl )
     }
 
     ProcFlags.null_value = false;
-    ProcFlags.post_ix = true;
+    ProcFlags.post_ix = true;           // records use of index tag only if indexing is on
 
     scan_start = scan_stop + 1;
     return;

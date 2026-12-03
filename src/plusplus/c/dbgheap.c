@@ -24,23 +24,25 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Heap debugging routines.
 *
 ****************************************************************************/
 
 
-#include <malloc.h>
-#include <process.h>
+#undef DEBUG_HEAP
+
 #include <stdio.h>
+#ifdef DEBUG_HEAP
+#include <malloc.h>
+#endif
 
 
+#ifdef DEBUG_HEAP
 typedef struct                  // ALLOCED -- allocated entry
 {   void __far *_pentry;        // - entry
     size_t _size;               // - size
 } ALLOCED;
 
-#if 0
 static ALLOCED* entries;        // - allocated entries
 static unsigned entry_count;    // - # entries
 #endif
@@ -49,7 +51,7 @@ static unsigned entry_count;    // - # entries
 void DbgHeapInit                // INITIALIZATION
     ( void )
 {
-#if 0
+#ifdef DEBUG_HEAP
     unsigned count;             // - # of entries
     _HEAPINFO hi;               // - heap information
     ALLOCED* ae;                // - allocated entry
@@ -129,7 +131,7 @@ void DbgHeapInit                // INITIALIZATION
 void DbgHeapFini                // COMPLETION
     ( void )
 {
-#if 0
+#ifdef DEBUG_HEAP
     unsigned count;             // - # of entries
     _HEAPINFO hi;               // - heap information
     ALLOCED* ae;                // - allocated entry

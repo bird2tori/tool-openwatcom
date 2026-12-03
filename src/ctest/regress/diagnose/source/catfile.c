@@ -31,6 +31,7 @@
 
 #if defined( __UNIX__ )
     #include <dirent.h>
+    #include <libgen.h>
 #else
     #include <direct.h>
 #endif
@@ -313,6 +314,10 @@ static int __fnmatch( char *pattern, char *string )
 }
 
 
+#ifndef _MAX_PATH
+#define _MAX_PATH PATH_MAX
+#endif
+
 static int processFilePattern   // PROCESS FILE PATTERN
     ( Text* tp                  // - file pattern
     , void* data )              // - not used
@@ -326,9 +331,20 @@ static int processFilePattern   // PROCESS FILE PATTERN
     char            pattern[ _MAX_PATH ]; // - file pattern
 
     data = data;
+#ifdef __UNIX__
+    // Use pg.buffer as temporary storage
+    strcpy( pg.buffer, tp->text );
+    strcpy( path, dirname( pg.buffer ) );
+    strcpy( pg.buffer, tp->text );
+    strcpy( pattern, basename( pg.buffer ) );
+    // Now put the path back in pg.buffer/pg.dir
+    strcpy( pg.buffer, path );
+    pg.dir = pg.buffer;
+#else
     _splitpath2( tp->text, pg.buffer, &pg.drive, &pg.dir, &pg.fname, &pg.ext );
     _makepath( path, pg.drive, pg.dir, ".", NULL );
     _makepath( pattern, NULL, NULL, pg.fname, pg.ext );
+#endif
     dp = opendir( path );
     if( dp == NULL ) {
         retn = errMsg( "opening directory:", path, NULL );
@@ -339,7 +355,13 @@ static int processFilePattern   // PROCESS FILE PATTERN
             if( ( entry->d_attr & _A_VOLID ) == 0 ) {
 #endif
                 if( __fnmatch( pattern, entry->d_name ) ) {
+#ifdef __UNIX__
+                    strcpy( path, pg.dir );
+                    strcat( path, "/" );
+                    strcat( path, entry->d_name );
+#else
                     _makepath( path, pg.drive, pg.dir, entry->d_name, NULL );
+#endif
                     if( stat( path, &buf ) == 0 && S_ISREG( buf.st_mode ) ) {
                         Text* tp;           // - current entry
                         retn = textAlloc( strlen( path ) + 1, &tp );

@@ -464,7 +464,7 @@ GetMem32        equ     0ff0ch
 ;If the memory block can't be re-sized in its current location, but a free block
 ;of memory of the new size exists, the memory will be copied to a new block and
 ;the old one released. This is transparent to the application as long as only
-;the selector originaly allocated with GetMem is being used to access the
+;the selector origionaly allocated with GetMem is being used to access the
 ;memory.
 ;
 ResMem  equ     0ff0dh
@@ -506,7 +506,7 @@ ResMemSO        equ     0ff2dh
 ;If the memory block can't be re-sized in its current location, but a free block
 ;of memory of the new size exists, the memory will be copied to a new block and
 ;the old one released. This is transparent to the application as long as only
-;the selector originaly allocated with GetMem is being used to access the
+;the selector origionaly allocated with GetMem is being used to access the
 ;memory.
 ;
 ResMem32        equ     0ff0eh
@@ -1038,7 +1038,7 @@ GetMCBSize      equ     0ff27h
 ;than the value set by this function. The default value is 16384.
 ;
 ;65536 is the maximum value this function will accept. Passing a value above
-;this will return with the carry set and the original value still in force.
+;this will return with the carry set and the origional value still in force.
 ;
 ;The CauseWay API memory allocation functions allocate memory from two sources.
 ;Allocation requests below the value returned by this function are allocated
@@ -1116,7 +1116,7 @@ cwExec  equ     0ff24h
 ;will be released, it is the programs responsability to release any additional
 ;memory etc allocated while the program is running. Alternatively, if you pass
 ;the PSP value to INT 21h, AH=50h before makeing additional memory requests
-;and then reset to the original PSP the memory allocated will be released
+;and then reset to the origional PSP the memory allocated will be released
 ;when the PSP is released.
 ;
 cwLoad  equ     0ff2ah
@@ -1141,38 +1141,6 @@ cwLoad  equ     0ff2ah
 ;The file pointer is not altered by this function.
 ;
 cwcInfo equ     0ff2bh
-
-
-;-------------------------------------------------------------------------------
-;
-;Notify Debugger of new module loaded
-;
-;On Entry:
-;
-;EDI    - module PSP linear address (FLAT).
-;
-;On Exit:
-;
-;NOTES:
-;
-;
-DbgNtfModLoad   equ     0fff7h
-
-
-;-------------------------------------------------------------------------------
-;
-;Notify Debugger of module unloading
-;
-;On Entry:
-;
-;EDI    - module PSP linear address (FLAT).
-;
-;On Exit:
-;
-;NOTES:
-;
-;
-DbgNtfModUnload equ     0fff8h
 
 
 ;-------------------------------------------------------------------------------
@@ -1238,7 +1206,7 @@ GetPatch equ    0fffah
 ;
 ;If error codes 1 or 2 are reported then the file pointer will be where ever it
 ;was last moved to by this function. For error code 3 the file pointer will be
-;back at its original position on entry to this function. If no error occures
+;back at its origional position on entry to this function. If no error occures
 ;then the file pointer will be moved to whatever comes after the compressed
 ;data.
 ;
@@ -1342,43 +1310,44 @@ RealRegsStruc ends
 ;Now the extended PSP structure.
 ;
 EPSP_Struc              struc
-                    db 256 dup (?)
- EPSP_Parent        dw ?            ;Selector of parent/previous PSP, 0 for none.
- EPSP_Next          dw ?            ;Next PSP.
- EPSP_Resource      dd ?            ;Linear address of resource tracking table. 0 for none.
- EPSP_mcbHead       dd ?            ;Linear address of MCB memory head. 0 for none.
- EPSP_mcbMaxAlloc   dd ?            ;Size of MCB chunks.
- EPSP_DTA           df ?            ;DTA address.
- EPSP_TransProt     dw ?            ;Transfer buffer address.
- EPSP_TransReal     dw ?            ;Transfer buffer real mode segment value.
- EPSP_TransSize     dd ?            ;Transfer buffer size.
- EPSP_SSESP         df ?            ;Return SS:ESP to use.
- EPSP_INTMem        dd ?            ;linear address of interrupt/exception vector save buffer. 0 for none.
- EPSP_DPMIMem       dw ?            ;selector for DPMI state save buffer. 0 for none.
- EPSP_MemBase       dd ?            ;Program linear load address.
- EPSP_MemSize       dd ?            ;Program memory size.
- EPSP_SegBase       dw ?            ;Base program selector.
- EPSP_SegSize       dw ?            ;Number of program selectors.
+                db 256 dup (?)
+ EPSP_Parent            dw ?            ;Selector of parent/previous PSP, 0 for none.
+ EPSP_Next              dw ?            ;Next PSP.
+ EPSP_Resource  dd ?            ;Linear address of resource tracking table. 0
+                                ;for none.
+ EPSP_mcbHead   dd ?            ;Linear address of MCB memory head. 0 for none.
+ EPSP_mcbMaxAlloc       dd ?            ;Size of MCB chunks.
+ EPSP_DTA               df ?            ;DTA address.
+ EPSP_TransProt dw ?            ;Transfer buffer address.
+ EPSP_TransReal dw ?            ;Transfer buffer real mode segment value.
+ EPSP_TransSize dd ?            ;Transfer buffer size.
+ EPSP_SSESP             df ?            ;Return SS:ESP to use.
+ EPSP_INTMem            dd ?            ;linear address of interrupt/exception vector
+                                ;save buffer. 0 for none.
+ EPSP_DPMIMem   dw ?            ;selector for DPMI state save buffer. 0 for
+                                ;none.
+ EPSP_MemBase   dd ?            ;Program linear load address.
+ EPSP_MemSize   dd ?            ;Program memory size.
+ EPSP_SegBase   dw ?            ;Base program selector.
+ EPSP_SegSize   dw ?            ;Number of program selectors.
 
- EPSP_NearBase      dd ?            ;NEAR function address translation base.
+ EPSP_NearBase  dd ?            ;NEAR function address translation base.
 
- EPSP_RealENV       dw ?            ;Origional real mode environment SEGMENT.
+ EPSP_RealENV   dw ?            ;Origional real mode environment SEGMENT.
 
- EPSP_NextPSP       dd ?            ;Pointer to next PSP
- EPSP_LastPSP       dd ?            ;Pointer to last PSP
+ EPSP_NextPSP   dd ?            ;Pointer to next PSP
+ EPSP_LastPSP   dd ?            ;Pointer to last PSP
 
- EPSP_Exports       dd ?            ;Pointer to export list.
- EPSP_Imports       dd ?            ;Pointer to import list.
+ EPSP_Exports   dd ?            ;Pointer to export list.
+ EPSP_Imports   dd ?            ;Pointer to import list.
 
- EPSP_Links         dd ?            ;Count of linked modules.
+ EPSP_Links             dd ?            ;Count of linked modules.
 
- EPSP_ExecCount     dd ?            ;PMode pointer to exec counter.
+ EPSP_ExecCount dd ?            ;PMode pointer to exec counter.
 
- EPSP_EntryCSEIP    df ?            ;Entry CS:EIP for DLL's
+ EPSP_EntryCSEIP        df ?            ;Entry CS:EIP for DLL's
 
- EPSP_PSPSel        dw ?            ;This PSP's selector.
-
- EPSP_FileName      db 256 dup (?)  ;This module full file name.
+ EPSP_PSPSel            dw ?            ;This PSP's selector.
 
 EPSP_Struc              ends
 

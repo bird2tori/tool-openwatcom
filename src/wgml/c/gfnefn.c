@@ -99,8 +99,6 @@ void gml_fn( const gmltag * entry )
     nest_cb->p_stack = copy_to_nest_stack();
 
     nest_cb->left_indent = conv_hor_unit( &layout_work.fn.line_indent, g_curr_font );
-    nest_cb->lm = t_page.cur_left;
-    nest_cb->rm = t_page.max_width;
     nest_cb->font = g_curr_font;
     nest_cb->c_tag = t_FN;
 
@@ -166,7 +164,6 @@ void gml_fn( const gmltag * entry )
 
     format_num( fn_entry->number, buffer, sizeof( buffer ),
                                                         layout_work.fn.number_style );
-    input_cbs->fmflags &= ~II_eol;          // prefix is never EOL
     process_text( buffer, layout_work.fn.number_font ); // FN prefix
     t_page.cur_left = nest_cb->lm + conv_hor_unit( &layout_work.fn.align, g_curr_font );
     t_page.cur_width = t_page.cur_left;
@@ -175,7 +172,6 @@ void gml_fn( const gmltag * entry )
     if( !ProcFlags.reprocess_line && *p != '\0' ) {
         SkipDot( p );                       // possible tag end
         SkipSpaces( p );                    // skip preceding spaces
-        input_cbs->fmflags &= ~II_sol;      // number was SOL, so this is not
         ProcFlags.concat = true;            // concatenation on
         if( *p != '\0' ) {
             process_text( p, g_curr_font);  // if text follows

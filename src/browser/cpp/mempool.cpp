@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  The MemoryPool class for browser/dlgprs.
 *
 ****************************************************************************/
 
@@ -45,9 +44,9 @@
 MemoryPool::MemoryPool( const char * owner )
     : _elemSize( 0 )
     , _elemsPerBlock( 0 )
-    , _currBlock( NULL )
     , _lastElement( NULL )
     , _currElement( NULL )
+    , _currBlock( NULL )
     , _freeList( NULL )
 
     #if DEBUG
@@ -66,9 +65,9 @@ MemoryPool::MemoryPool( size_t elemSize, const char * owner,
                         size_t elemsPerBlock )
     : _elemSize( 0 )
     , _elemsPerBlock( 0 )
-    , _currBlock( NULL )
     , _lastElement( NULL )
     , _currElement( NULL )
+    , _currBlock( NULL )
     , _freeList( NULL )
 
     #if DEBUG

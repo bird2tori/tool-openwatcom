@@ -454,14 +454,6 @@ extern owl_offset ObjAlign( uint_8 alignment ) {
     return( offset + alignment );
 }
 
-/*
-extern owl_offset ObjTellOffset( void ) {
-//***************************************
-
-    return( tellOffset() );
-}
-*/
-
 extern void ObjDirectEmitReloc( owl_offset offset, void *target, owl_reloc_type type, bool named_sym ) {
 //******************************************************************************************************
 

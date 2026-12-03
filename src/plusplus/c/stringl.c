@@ -24,13 +24,13 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  String literal pool support.
 *
 ****************************************************************************/
 
 
 #include "plusplus.h"
+#include <stdint.h>
 #include "memmgr.h"
 #include "stringl.h"
 #include "escchars.h"
@@ -382,7 +382,9 @@ pch_status PCHInitStringPool( boolean writing )
         *p = curr;
         ++p;
     }
-    qsort( stringTranslateTable, stringCount, sizeof( STRING_CONSTANT ), cmpString );
+    if( stringCount )
+        qsort( stringTranslateTable, stringCount, sizeof( STRING_CONSTANT ), cmpString );
+
 #ifndef NDEBUG
     {
         int i;
@@ -455,11 +457,11 @@ STRING_CONSTANT StringMapIndex( STRING_CONSTANT index )
         return( NULL );
     }
 #ifndef NDEBUG
-    if( ((unsigned) index) >= stringCount + PCH_FIRST_INDEX ) {
+    if( ((uintptr_t)index) >= stringCount + PCH_FIRST_INDEX ) {
         CFatal( "invalid string index" );
     }
 #endif
-    return stringTranslateTable[ ((unsigned) index) - PCH_FIRST_INDEX ];
+    return stringTranslateTable[ ((uintptr_t)index) - PCH_FIRST_INDEX ];
 }
 
 static int cmpFindString( const void *kp, const void *tp )

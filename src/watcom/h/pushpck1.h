@@ -45,6 +45,9 @@
 #elif defined( _MSC_VER )
     #pragma warning(disable:4103)
     #pragma pack(push,1)
+#elif defined( __clang__ )
+    #pragma clang diagnostic ignored "-Wpragma-pack"
+    #pragma pack(push,1)
 #else
     #pragma pack(push,1)
 #endif

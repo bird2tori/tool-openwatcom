@@ -24,18 +24,13 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Collect definitions for code generator.
 *
 ****************************************************************************/
 
 
 #ifndef _CGSTUFF_H_
-#define CGSTUFF_H_
-
-// CODEGEN.H -- collect definitions for code generator
-//
-// 91/06/11 -- J.W.Welch        -- defined
+#define _CGSTUFF_H_
 
 #define TY_BOOL TY_UINT_1
 
@@ -52,6 +47,7 @@
 #include "cgstd.h"
 #include "cgdefs.h"
 #include "cgswitch.h"
+#define BY_CLI
 #include "cgprotos.h"
 
 #include "ppops.h"

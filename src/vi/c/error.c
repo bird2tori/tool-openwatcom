@@ -91,7 +91,7 @@ void Die( const char *str, ... )
 
 } /* Die */
 
-static char strBuff[25];
+static char strBuff[64];
 static char readMsgData = FALSE;
 static int  errCnt;
 static char *errorList;
@@ -113,12 +113,15 @@ char *GetErrorMsg( vi_rc err )
         EditFlags.Dotable = FALSE;
     }
     if( err < 0 || err > errCnt ) {
-        MySprintf( strBuff, "Err no. %d (no msg)", err );
+        if( !errCnt )
+            MySprintf( strBuff, "Error %d (no message, failed to read errmsg.dat)", err );
+	else
+            MySprintf( strBuff, "Error %d (no message, error no. out of range)", err );
         return( strBuff );
     }
     msg = GetTokenString( errorList, (int)err );
     if( msg == NULL ) {
-        MySprintf( strBuff, "Err no. %d (no msg)", err );
+        MySprintf( strBuff, "Error %d (error message not found)", err );
         return( strBuff );
     }
     return( msg );

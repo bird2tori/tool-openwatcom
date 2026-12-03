@@ -24,7 +24,7 @@ rc_deps = ../win/viw.ico ../win/filelist.dlg ../win/fgrep.dlg &
           ../win/linedlg.dlg ../win/clrbar.dlg ../win/ftbar.dlg &
           ../win/dropclr.cur ../win/nodrop.cur ../win/dropft.cur &
           ../win/dropss.cur &
-          $(commonui_dir)/h/about.dlg  &
+          $(cmnui_dir)/h/about.dlg  &
           ../ctl/setfs.dlg ../ctl/setscr.dlg ../ctl/setgen.dlg
 
 !ifdef sys_windowed

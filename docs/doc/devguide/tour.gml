@@ -16,7 +16,7 @@ document to better reflect evolution of the Open Watcom project.
 .ix 'history'
 .ix 'WATFOR'
 The history of the Open Watcom project is rather long, in terms of
-Interned years it would probably span millennia. The origins can be
+Internet years it would probably span millennia. The origins can be
 traced back to 1965. That summer a team of undergraduate students
 at the University of Waterloo develped a FORTRAN compiler (called
 WATFOR) that ran on the University's IBM 7040 systems. The compiler
@@ -103,13 +103,12 @@ any drive (if your OS uses drive letters) or in any directory, for
 instance
 .id e:\ow.
 Long filenames are not recommended if compatibility with DOS tools is
-desired. Directory names which include spaces are highly discouraged in
-any case.
+desired. Directory names which include spaces are extremely discouraged
+on every host OS.
 .np
 The main subdirectories in the Open Watcom root are the following:
 .begnote
-.note bat
-currently contains mostly useless batch files and several useful ones.
+.note build
 One extremely important file lives here:
 .us makeinit.
 This file controls the operation of wmake and is the key to understanding
@@ -118,14 +117,14 @@ of the build process. Since wmake looks for
 along the
 .id PATH,
 the
-.us bat
+.us build
 directory should be placed at or near the start of your
 .id PATH
 environment variable.
-.note bin, binp
-contains miscellaneous binaries used in the build process. The binp directory
-contains OS/2 executables, bin contains DOS or Win32 executables.
-.note bld
+.note build\bin
+contains miscellaneous binaries used in the build process, compiled to run
+on the development/build machine. 
+.note src
 is
 .us the
 directory where it's at. It contains all the Open Watcom source code. It is
@@ -136,7 +135,7 @@ needed to translate the sources into PostScript, HTML or various online
 help formats. The source files of this document are stored under this directory.
 For more information please refer the the chapter entitled Documentation
 later in this manual.
-.note rel2
+.note rel
 is the "release" directory is where the binaries and other files produced
 in the course of the build process end up. The structure of this directory
 mirrors the
@@ -145,17 +144,19 @@ directory of a typical Open Watcom installation.
 .endnote
 
 
-.section The bld directory
+.section The src directory
 .*
 .np
-.ix 'bld'
-Following is a brief description of all subdirectories of bld. Each subdirectory
+.ix 'src'
+Following is a brief description of all subdirectories of src. Each subdirectory
 roughly corresponds to one "project". There's a lot of projects!
 .begnote
 .note as
 the Alpha AXP and PowerPC assembler. The x86 assembler lives separately.
 .note aui
 user interface library employed by the debugger and profiler.
+.note awk
+a version of the classic awk text processor, used for building.
 .note bdiff
 binary diff and patch utilities.
 .note bmp2eps
@@ -165,24 +166,22 @@ building documentation.
 part of the C++ source browser.
 .note browser
 the GUI C++ source browser.
-.note build
-directory holding build related files such as binaries used internally during
-build process and several master make include files which lie at the heart of
-the build system. Worth visiting!
 .note builder
 builder tool controlled by those
-.us lang.ctl
+.us builder.ctl
 files that are all over the place.
 .note causeway
 the popular CauseWay DOS extender, in a form buildable with Open Watcom tools.
 .note cc
 the C compiler front end.
 .note cfloat
-utility function for conversion between various floating point binary formats.
+utility library for conversion between various floating-point binary formats.
 .note cg
 Open Watcom code generators, the heart of the compilers. These are shared by
 all languages (C, C++, FORTRAN). Currently supported targets are 16-bit and
 32-bit x86 as well as Alpha AXP.
+.note cl
+The C/C++ compiler drivers, wcl and owcc.
 .note clib
 the C runtime library. Pretty big project in itself.
 .note cmdedit
@@ -191,76 +190,99 @@ command line editing utilities, pretty much obsolete.
 compiler configuration header files for various targets.
 .note cpp
 a simple C style preprocessor used by several other projects.
+.note cpplib
+the C++ run-time library.
 .note ctest
 C compiler regression tests. Run them often.
 .note cvpack
 the CV pack utility (for CodeView style debugging information).
-.note diff
-Open Watcom version of the popular utility.
+.note d16api
+Minimal include files needed for building DOS/16M applications.
+.note dbg
+the debugger (formerly known as WVIDEO).
 .note dig
 files used primarily by the debugger &mdash this directory contains files that
 are shared between debugger, profiler, trap files and Dr. Watcom.
 .note dip
 Debug Information Processors, used by debugger. The DIPs provide an
 interface between the debugger and various debug information formats.
+.note disasm
+the "new" disassembler supporting a variety of file formats and
+instruction sets. Very handy.
+.note distrib
+this is where installers get built.
+.note dlgprs
+the dlgprs utility needed to build the source browser.
 .note dmpobj
 a simple OMF dump utility.
+.note dump
+a utility to dump various object and executable formats.
 .note dwarf
 library for reading and writing DWARF style debugging information.
 .note editdll
 interface modules between the IDE and external editors.
-.note emu
+.note emu387
 80387 emulator library.
-.note emu86
+.note emu87
 8087 emulator library.
 .note f77
 FORTRAN 77 compiler front end, runtime library, regression tests and
 samples. All the FORTRAN stuff is crowded in there.
+.note examples
+sample source code distributed with the compiler, some of it is
+referenced in the documentation.
 .note fe_misc
 miscellaneous compiler front-end stuff shared between projects.
-.note fmedit
-form edit library, part of the SDK tools.
 .note graphlib
 Open Watcom graphics library for DOS.
 .note gui
 GUI library used by IDE, debugger, source browser and other tools.
+.note hcdos
+The help compiler for DOS (.ihp) help files.
 .note hdr
 source files of header files distributed with the compilers.
-.note help
+.note helpcomp
+the Windows 3.1 help compiler.
+.note hlpview
 character mode help viewer (WHELP).
+.note ide
+the Open Watcom IDE.
 .note idebatch
 batch processor for the IDE.
+.note idedemo
+IDE demo program.
+.note lib
+the library manager.
 .note lib_misc
 miscellaneous files shared between clib and other tools.
+.note link
+the Open Watcom linker (wlink), also contains the overlay manager library.
 .note mad
 Machine Architecture Description used by debugger.
+.note make
+the make utility (wmake).
 .note mathlib
 the math library.
 .note misc
 stuff that didn't fit anywhere else. Not much really.
+.note mkdisk
+utilities for building the installers.
 .note mstools
 Microsoft clone tools, front ends for compilers and utilities.
+.note omftools
+build utilities used to modify OMF object files.
 .note ncurses
-a version of the ncurses library used by Linux console tools.
-.note ndisasm
-the "new" disassembler supporting variety of file format and
-instruction sets. Very handy.
-.note nwlib
-the "new" library manager.
-.note online
-place for finished online help files and associated header files.
+a version of the ncurses library used by Unix console tools.
 .note orl
 Object Reader Library, reads OMF, COFF and ELF object files.
 .note os2api
 headers and libraries for the OS/2 API (both 16-bit and 32-bit).
+.note osiloadr
+loaders for OS independent (OSI) binaries.
 .note owl
 Object Writer Library, brother of ORL.
-.note pgchart
-presentation graphics and chart library for DOS (part of the graph
-library).
 .note plusplus
-another huge directory containing all C++ stuff. Compiler, runtime
-libraries, all that.
+the C++ compiler.
 .note plustest
 C++ regression test utilities. Extremely worthy of the attention of
 compiler developers.
@@ -270,26 +292,33 @@ what gets built.
 .note posix
 a bunch of POSIX utilites like cp, rm and so on. Not suffering from
 creeping featuritis but they do the job and they're portable.
+.note profiler
+the Open Watcom profiler UI.
+.note rc
+the Watcom resource compiler (wrc).
 .note rcsdll
 interface to various revision control systems, used by IDE and editor.
 .note re2c
-regular expression to C converter, used in C++ compiler build.
+regular expression to C converter, used in C++ compiler build and elsewhere.
 .note redist
 miscellaneous redistributable files.
 .note rtdll
 C, C++ and math runtime DLLs.
+.note sampler
+the execution sampler, companion tool to the profiler.
 .note sdk
-SDK tools like resource editor, resource compiler or dialog editor.
-Also the home of wres library which is used by many other projects.
+SDK tools like resource editor, dialog editor, or image editor.
 .note setupgui
-source for the Open Watcom installer.
-.note src
-sample source code distributed with the compiler, some of it is
-used in the documentation.
+source for the Open Watcom installer user interface.
 .note ssl
 internal tool used for debugger builds.
+.note strip
+wstrip utility for detaching or attaching debug information and/or
+resources.
 .note techinfo
 ancient system information utility.
+.note touch
+a touch utility (wtouch).
 .note trap
 trap files (both local and remote), the heart of the debugger containing
 platform specific debugging code. Heavy stuff.
@@ -299,35 +328,23 @@ memory tracker library (good for discovering and plugging memory leaks).
 user interface library.
 .note vi
 Open Watcom vi editor, clone of the popular (or not) Unix editor.
-.note viper
-the Open Watcom IDE.
-.note viprdemo
-IDE demo program.
 .note w16api
 headers and libraries for the Windows 3.x API.
 .note w32api
 headers and libraries for the Win32 API.
-.note w32loadr
-loaders for OS independent (OSI) binaries.
 .note wasm
 the x86 assembler. Large parts of the source are shared between standalone
 wasm and inline assembler support for compilers targeting x86 platforms.
 .note watcom
 contains internal headers and libraries shared by many projects.
 .note wclass
-an Open Watcom C++ class library.
+a C++ class library used by the IDE and other projects.
 .note wdisasm
 old x86 disassembler, nearly obsolete.
 .note whpcvt
 Watcom Help Converter used for producing online documentation.
-.note wic
-utility for converting include files between various languages.
 .note win386
 the Windows 386 extender.
-.note wl
-the Open Watcom linker, also contains the overlay manager library.
-.note wmake
-the make utility.
 .note womp
 Watcom Object Module Processor, primarily for conversion between
 debug info formats. Some source files are shared with other projects.
@@ -336,19 +353,10 @@ simple file compression/decompression utility.
 .note wpi
 macros and helper functions for facilitating development of Windows
 and OS/2 GUI programs from single source code.
-.note wprof
-the Open Watcom profiler.
-.note wsample
-the execution sampler, companion tool to the profiler.
-.note wstrip
-strip utility for detaching or attaching debug information and/or
-resources.
+.note wres
+the wres library for loading and manipulating resources.
 .note wstub
 stub program for DOS/4GW.
-.note wtouch
-a touch utility.
-.note wv
-the debugger (used to be called WVIDEO, hence the name).
 .note yacc
 Watcom's version of YACC used for building compilers/assemblers.
 .endnote
@@ -378,7 +386,7 @@ at the Open Watcom web site,
 .id http://www.openwatcom.org/
 along with latest information on Perforce setup. You will generally
 need a working installation of the previous release of Open Watcom
-C/C++ and some free disk space to burn (one gigabyte should do).
+C/C++ and some free disk space to burn (several gigabytes will be needed).
 .np
 The Open Watcom source tree can be located in any directory
 on any drive. After extracting the source archive you will find
@@ -407,7 +415,7 @@ and a few others. These tools have to be built manually because the build
 process won't work without them.
 .np
 The tools can be found in appropriately named subdirectory of the
-.us bld
+.us src
 directory, which is named
 .us builder
 (showing complete lack of imagination).

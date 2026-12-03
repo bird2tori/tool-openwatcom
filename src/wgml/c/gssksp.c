@@ -91,8 +91,7 @@ static void sksp_common( void )
                 }
 
                 if( *p != '\0' ) {                      // more text on line
-                    xx_line_err( err_parm_invalid, p );
-                    break;                              // avoids looping
+                    xx_line_err_c( err_parm_invalid, p );
                 }
             }
         }
@@ -109,7 +108,7 @@ static void sksp_common( void )
                 vspace = 0;                             // avoid evaluating negative spacing
             } else {
                 ProcFlags.overprint = false;            // disable overprint
-                vspace = ( text_spacing * spskwork.su_whole * (int32_t)bin_device->vertical_base_units ) / LPI;
+                vspace = (text_spacing * spskwork.su_whole * (int32_t) bin_device->vertical_base_units) / LPI;
             }
         } else {
             vspace = conv_vert_unit( &spskwork, 1, g_curr_font );
@@ -177,9 +176,11 @@ void    scr_sk( void )
 {
     scr_process_break();
     sksp_common();                  // set vspace
+
     if( !ProcFlags.concat && (ProcFlags.overprint || (vspace > 0 )) ) {
         ProcFlags.sk_co = true;     // CO OFF and SK -1 or SK n, n < 0
     }
+
     if( g_skip < vspace ) {         // merge with existing value
         g_skip = vspace;
     }

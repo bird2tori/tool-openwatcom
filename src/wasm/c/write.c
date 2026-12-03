@@ -1024,11 +1024,11 @@ static void write_alias( void )
 
         *new = len1;
         new++;
-        strncpy( new, alias, len1 );
-        new+=len1;
+        memcpy( new, alias, len1 );
+        new += len1;
         *new = len2;
         new++;
-        strncpy( new, subst, len2 );
+        memcpy( new, subst, len2 );
         new -= len1 + 2;
 
         objr = ObjNewRec( CMD_ALIAS );
@@ -1082,6 +1082,9 @@ void FlushCurrSeg( void )
         case FIX_PTR32:
             i = 6;
             break;
+        default:
+            /**/myassert( 0 );
+            i = 0;
         }
         if( FixupListTail->fixup_loc + i - CurrSeg->seg->e.seginfo->start_loc > BufSize ) {
             return; // can't output the ledata record as is
@@ -1174,9 +1177,12 @@ static unsigned long OnePass( char *string )
 }
 
 void WriteObjModule( void )
-/**************************/
+/*************************/
 {
-    uint_8              codebuf[ MAX_LEDATA_THRESHOLD ];
+    /* The actual codebuf needs to be larger than the threshold because
+     * there could be fixups that need to be added. See asmglob.h.
+     */
+    uint_8              codebuf[ MAX_LEDATA_THRESHOLD + 12 ];
     char                string[ MAX_LINE_LEN ];
     char                *p;
     unsigned long       prev_total;

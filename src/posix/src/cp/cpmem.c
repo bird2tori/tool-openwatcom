@@ -33,7 +33,9 @@
 #include <stddef.h>
 #include <malloc.h>
 #include <dos.h>
+#ifdef __WATCOMC__
 #include <dosfunc.h>
+#endif
 #include "cp.h"
 
 long near_allocs,far_allocs;

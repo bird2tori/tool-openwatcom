@@ -4,10 +4,17 @@ whc_autodepends = .autodepend
 !include cproj.mif
 !include deftarg.mif
 !include defrule.mif
+!include trmem.mif
 
-inc_dirs = -I"../h" -I$(cpp_dir)
+inc_dirs = -I"../h" -I"$(cpp_dir)" $(trmem_cflags)
 
-extra_cpp_flags = -xs
+# Enable exceptions for wpp
+extra_wpp_flags = -xs
+extra_mscpp_flags = -EHsc
+
+extra_c_flags_trmem = $(trmem_cflags)
+extra_c_flags_mem   = $(trmem_cover_cflags)
+extra_c_flags_whc   = $(trmem_cover_cflags)
 
 .cpp: ../cpp
 .c: $(trmem_dir)
@@ -27,8 +34,8 @@ objs =                  &
         keywords.obj    &
         scanning.obj    &
         hcerrors.obj    &
+        $(trmem_objs)   &
         mem.obj         &
-        trmem.obj       &
         topic.obj       &
         phrase.obj      &
         bmx.obj         &
@@ -40,5 +47,5 @@ objs =                  &
 version_res_nt_386 = exever.res
 !endif
 
-!include exetarg.mif
+!include exetargp.mif
 !include verrc.mif

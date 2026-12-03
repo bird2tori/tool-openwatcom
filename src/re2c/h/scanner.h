@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Scanner class for re2c.
 *
 ****************************************************************************/
 
@@ -35,19 +34,20 @@
 
 #include "token.h"
 #include <iostream>
+#include <stdio.h>
 
 class Scanner {
   private:
-    int                 in;
+    FILE                *in;
     uchar               *bot, *tok, *ptr, *cur, *pos, *lim, *top, *eof;
     uint                tchar, tline, cline;
   private:
     uchar *fill(uchar*);
   public:
-    Scanner(int);
+    Scanner(FILE *);
     int echo(std::ostream&);
     int scan();
-    void fatal(char*);
+    void fatal(const char *);
     SubStr token();
     uint line();
 };

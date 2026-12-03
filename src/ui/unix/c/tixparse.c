@@ -401,9 +401,9 @@ static struct charmap default_tix[] = {
     {'/', 0x2195}, /* UI_UDARROW   */
 
     /* boxes */
-    {0xa0,0x2584}, /* UI_DBLOCK    */
+    {'x', 0x2584}, /* UI_DBLOCK    */
     {'0', 0x258c}, /* UI_LBLOCK    */
-    {0xa0,0x2590}, /* UI_RBLOCK    */
+    {'x', 0x2590}, /* UI_RBLOCK    */
     {'0', 0x2580}, /* UI_UBLOCK    */
     {'a', 0x2591}, /* UI_CKBOARD   */
     {'h', 0x2592}, /* UI_BOARD     */
@@ -503,10 +503,17 @@ int ti_read_tix( char *termname )
          * we may be on a new VT on the Linux console      */
         if ( utf8_mode ) {
             write( UIConHandle, "\033%G", 3 );
+#ifdef __WATCOMC__
+            /* The wctomb() function in the Watcom Linux clib does not work
+             * correctly. However, the conversion is also not required.
+             * At least not on Linux 3.x/4.x kernels (Ubuntu 12.04 to 18.04).
+             */
+#else
             /* use UTF-8 characters instead of ACS */
             for( i = 0; i < sizeof( default_tix ) / sizeof( default_tix[0] ) ;
                  i ++ )
                 wctomb( ti_char_map[i], default_tix[i].unicode );
+#endif
         }
         else
             write( UIConHandle, "\033%@", 3 );

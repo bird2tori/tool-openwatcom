@@ -1,5 +1,5 @@
 c_dirs_root = $(vi_dir)/$(host_os)
-!if "$(host_os)" == "linux" || "$(host_os)" == "bsd" || "$(host_os)" == "osx"
+!if "$(host_os)" == "linux" || "$(host_os)" == "bsd" || "$(host_os)" == "osx" || "$(host_os)" == "solaris"
 c_dirs_root = $(vi_dir)/unix
 !endif
 !ifdef curses
@@ -51,9 +51,9 @@ extra_c_flags_386_win = -zw -s
 
 extra_c_flags_386 = $(extra_c_flags_386_$(host_os))
 
-extra_c_flags = $(extra_c_flags_trmem) $(extra_c_flags_debug) -DNOUSE3D=1 -fh
+extra_c_flags = $(extra_c_flags_trmem) $(extra_c_flags_debug) -DNOUSE3D=1
 
 .ctl.ch:
-        $(parsectl) $[@ $[&.ch Ctl_$^&
+        parsectl $[@ $[&.ch Ctl_$^&
 .dyn.dh:
-        $(parsedyn) $[@ $[&.dh Dyn_$^&
+        parsedyn $[@ $[&.dh Dyn_$^&

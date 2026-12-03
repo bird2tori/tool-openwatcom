@@ -115,17 +115,6 @@ static void unsupported_opts( OPT_STORAGE *cmdOpts )
     if( cmdOpts->FAs  )  append_unsupported( opts, "FAs"  );
     if( cmdOpts->Fd   )  append_unsupported( opts, "Fd"   );
     if( cmdOpts->Fr   )  append_unsupported( opts, "Fr"   );
-    switch( cmdOpts->calling_convention ) {
-      case OPT_calling_convention_Gd:
-        append_unsupported( opts, "Gd" );
-        break;
-      case OPT_calling_convention_Gr:
-        append_unsupported( opts, "Gr" );
-        break;
-      case OPT_calling_convention_Gz:
-        append_unsupported( opts, "Gz" );
-        break;
-    }
     if( cmdOpts->H    )  append_unsupported( opts, "H"    );
     if( cmdOpts->Ow   )  append_unsupported( opts, "Ow"   );
     if( cmdOpts->u    )  append_unsupported( opts, "u"    );
@@ -427,6 +416,21 @@ static void object_opts( struct XlatStatus *status, OPT_STORAGE *cmdOpts,
         AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-zm" );
     }
 
+    switch( cmdOpts->calling_convention ) {
+      case OPT_calling_convention_Gc:   // pascal
+        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-ecp" );
+        break;
+      case OPT_calling_convention_Gd:   // cdecl
+        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-ecc" );
+        break;
+      case OPT_calling_convention_Gr:   // fastcall
+        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-ecf" );
+        break;
+      case OPT_calling_convention_Gz:   // stdcall
+        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-ecd" );
+        break;
+    }
+
     if( cmdOpts->LD ) {
         AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-bd" );
         if( cmdOpts->threads_linking==OPT_threads_linking_default ) {
@@ -456,13 +460,30 @@ static void object_opts( struct XlatStatus *status, OPT_STORAGE *cmdOpts,
         Zoinks();
     }
 
+    if( cmdOpts->ND ) {
+        AppendFmtCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-nd=%s",
+                          cmdOpts->ND_value->data );
+    }
+
+#ifdef __TARGET_386__
+    if( cmdOpts->NM ) {
+        AppendFmtCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-nm=%s",
+                          cmdOpts->NM_value->data );
+    }
+#endif
+
+    if( cmdOpts->NT ) {
+        AppendFmtCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-nt=%s",
+                          cmdOpts->NT_value->data );
+    }
+
     switch( cmdOpts->debug_info ) {
       case OPT_debug_info_Z7:
-        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-hd" );
+        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-hc" );
         status->debugLevel = 2;
         break;
       case OPT_debug_info_Zd:
-        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-hd" );
+        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-hc" );
         status->debugLevel = 1;
         break;
       case OPT_debug_info_Zi:
@@ -725,6 +746,33 @@ static void merge_opts( struct XlatStatus *status, OPT_STORAGE *cmdOpts,
         AppendFmtCmdLine( compCmdLine, CL_C_MACROS_SECTION, "-u%s", macro );
     }
 
+    /*** Handle debugging options ***/
+    /*
+     * Do this *before* optimization options. If the -d2 option is produced
+     * (default with MS -Zi/-Z7 options) then optimizations are completely
+     * disabled. However, sometimes it is highly desirable to enable certain
+     * optimizations anyway.
+     * Note that in MS compilers, the -Zi/-Z7 switch is independent of
+     * optimization options and does not disable optimizations like -d2 does.
+     */
+    switch( status->debugLevel ) {
+      case 0:
+        /* no debugging info */
+        break;
+      case 1:
+        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-d1" );
+        break;
+      case 2:
+        if (!cmdOpts->lesswd) {
+            AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-d2" );
+        } else {
+            AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-d1" );
+        }
+        break;
+      default:
+        Zoinks();
+    }
+
     /*** Merge optimization options ***/
     if( status->opt_od ) {
         AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-od" );
@@ -747,25 +795,6 @@ static void merge_opts( struct XlatStatus *status, OPT_STORAGE *cmdOpts,
         if( strcmp( buf, "-o" ) != 0 ) {
             AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, buf );
         }
-    }
-
-    /*** Handle debugging options ***/
-    switch( status->debugLevel ) {
-      case 0:
-        /* no debugging info */
-        break;
-      case 1:
-        AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-d1" );
-        break;
-      case 2:
-        if (!cmdOpts->lesswd) {
-            AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-d2" );
-        } else {
-            AppendCmdLine( compCmdLine, CL_C_OPTS_SECTION, "-d1" );
-        }
-        break;
-      default:
-        Zoinks();
     }
 
     if( !status->charTypeUnsigned ) {

@@ -122,6 +122,7 @@ extern void DRGetSubrangeInfo( dr_handle sub, dr_subinfo *info )
     abbrev = DWRVMReadULEB128( &sub );
     abbrev = DWRLookupAbbrev( sub, abbrev );
     tag = DWRVMReadULEB128( &abbrev );
+    tag = tag;  // Silence warning, 'tag' can be used for debugging
     ++abbrev; /* skip child flag */
     DWRGetAT( abbrev, sub, vals, SubATList );
     info->low = vals[0];
@@ -147,6 +148,7 @@ extern int DRGetBitFieldInfo( dr_handle mem, dr_bitfield *info )
     abbrev = DWRVMReadULEB128( &mem );
     abbrev = DWRLookupAbbrev( mem, abbrev );
     tag = DWRVMReadULEB128( &abbrev );
+    tag = tag;  // Silence warning, 'tag' can be used for debugging
     ++abbrev; /* skip child flag */
     count =  DWRGetAT( abbrev, mem, vals, BitATList );
     info->byte_size = vals[0];
@@ -169,6 +171,7 @@ extern bool DRGetTypeInfo( dr_handle entry,  dr_typeinfo *info )
 
     info->acc = DR_STORE_NONE;
     info->mclass = DR_MOD_NONE;
+    kind = DR_TYPEK_VOID;   // Silence warning; is this truly necessary?
 
     for( ;; ) {
         if( entry == DR_HANDLE_VOID ) {
@@ -377,6 +380,9 @@ extern dr_ptr DRGetAddrClass( dr_handle entry )
     case DW_ADDR_far32:
         ret = DR_PTR_far32;
         break;
+    default:
+        //TODO: Can this even happen?
+        ret = DR_PTR_none;
     }
     return( ret );
 }
@@ -408,6 +414,7 @@ extern dr_array_stat DRGetArrayInfo( dr_handle entry, dr_array_info *info )
     abbrev = DWRVMReadULEB128( &entry );
     abbrev = DWRLookupAbbrev( entry, abbrev );
     tag = DWRVMReadULEB128( &abbrev );
+    tag = tag;  // Silence warning, 'tag' can be used for debugging
     haschild = DWRVMReadByte( abbrev );
     ++abbrev; /* skip child flag */
     if( DWRGetConstAT( abbrev, entry, DW_AT_ordering, &value ) ) {

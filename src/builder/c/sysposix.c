@@ -50,7 +50,7 @@ int SysRunCommandPipe( const char *cmd, int *readpipe )
     pid_t       pid;
     char        *cmdnam = strdup( cmd );
     char        *sp = cmdnam;
-    const char  **argv = malloc( strlen( cmd )* sizeof( char * ) );
+    char        **argv = malloc( strlen( cmd )* sizeof( char * ) );
     int         i = 0;
 
     while( sp != NULL ) {

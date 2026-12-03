@@ -7,10 +7,10 @@ host_cpu = 386
 # Create the 32-bit OS/2 std.dll
 #
 
-os      = os2v2
-srv     = lcl
-cpu     = x86
-name    = std
+os    = os2v2
+srv   = lcl
+cpu   = x86
+name  = std
 which = TRAP
 
 extra_objs =          &
@@ -34,8 +34,9 @@ extra_linker = &
         imp DoOpen_ wdsplice, DoWritePgmScrn_ wdsplice &
         imp DoReadXMMRegs_ wdsplice                    &
         imp DoWriteXMMRegs_ wdsplice                   &
-        imp _XferBuff wdsplice, DoDupFile_ wdsplice    &
-        lib $(os2386),$(os2286)
+        imp _XferBuff wdsplice, DoDupFile_ wdsplice
+
+extra_libs = $(os2286)
 
 !include $(trap_dir)/lcl/lcl.mif
 !include $(trap_dir)/master.mif

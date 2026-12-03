@@ -84,7 +84,7 @@ void FiniInstance( void )
     // OLE2Fini();
 }
 
-#ifndef NDEBUG
+#ifdef DBG
 void *HeapWalker( void )
 {
     struct _heapinfo    info;

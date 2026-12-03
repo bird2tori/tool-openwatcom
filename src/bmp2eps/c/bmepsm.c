@@ -639,6 +639,7 @@ int main(int argc, char *argv[])
   Get the file descriptor number
 */
         f = fileno(stdin);
+#ifdef __WATCOMC__
 /*
   Set the mode type.
 */
@@ -655,7 +656,7 @@ int main(int argc, char *argv[])
           fprintf(stderr, "setmode(): Binary mode established.\n");
         }
 #endif
-
+#endif
         /*
           Now the descriptor is set up if necessary.
         */

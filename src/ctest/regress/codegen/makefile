@@ -106,7 +106,7 @@ test_cflags_386 += $(add_br_$(no_br_$^*))
 #    wstrip -q $^@
 
 ./chk_exec.exe : ../../c/chk_exec.c
-    $(bld_cl) $< $(wcl_util_opts)
+    $(host_cl) $(host_cl_opts) $<
 
 test : .symbolic start_test $(codegen_exes) ./chk_exec.exe
     @set error_file=error.out

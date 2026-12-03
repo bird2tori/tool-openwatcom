@@ -29,6 +29,10 @@
 ****************************************************************************/
 
 
+/* This file is expected to be identical to src/wres/h/wressetr.h
+ * but additionally includes wresset2.h at the end.
+ */
+
 #ifndef WRESSETRTNS_INCLUDED
 #define WRESSETRTNS_INCLUDED
 

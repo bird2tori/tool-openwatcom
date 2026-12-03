@@ -7,7 +7,7 @@ dllname_profile    =p
 !else
 dllname_profile    =
 !endif
-!ifeq release 0
+!ifeq rtdll_release 0
 dllname_debug      =d
 !else
 dllname_debug      =

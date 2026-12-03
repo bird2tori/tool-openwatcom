@@ -47,6 +47,7 @@ public:
     State               *state;
 public:
     Action(State*);
+    virtual ~Action() {};
     virtual void emit(std::ostream&) = 0;
 };
 

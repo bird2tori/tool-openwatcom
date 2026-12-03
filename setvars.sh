@@ -1,55 +1,51 @@
-#set +v
-# *****************************************************************
-# setvars - Linux version
-# *****************************************************************
-# NOTE: Do not use this script directly, but copy it and
-#       modify it as necessary for your own use!!
+# Do not use directly; copy and modify as appropriate
+# NB: This script must be sourced and not executed directly!
 
-# Setup environment variables for Perforce
 export P4PORT=perforce.openwatcom.org:3488
 export P4USER=YourName
-export P4CLIENT=YOURCLIENT
 export P4PASSWD=YourPassword
+export P4CLIENT=YourClient
 
-# root of source tree
-export OWROOT=`cd \`dirname -- $0\` && pwd`
+# Change this only if automatic determination is unsatisfactory
+OWROOT_CWD=`cd \`dirname -- $0\` && pwd`
+# $OWROOT may differ from $OWROOT_CWD if symlinks are used
+OWROOT=`cd \`dirname -- $0\` && pwd -P`
 
-# Change this to point to an existing Watcom compiler (if applicable)
-export WATCOM=$OWROOT/rel2
+# Check that $OWROOT is not empty and that cmnvars.sh can be found
+if [ -z "$OWROOT" ]; then
+    echo "Failed to set OWROOT environment variable!"
+    return 1
+fi
+if [ ! -e $OWROOT/cmnvars.sh ]; then
+    echo "Failed to find \$OWROOT/cmnvars.sh! (OWROOT=$OWROOT)"
+    return 2
+fi
+
+# Export $OWROOT now that it looks reasonable
+export OWROOT
+
+# Change this to point to your existing Open Watcom installation 
+# if bootstrapping by host native tools is not desired
+# export OWBOOTSTRAP=/usr/bin/watcom
 
 # Change this to the PATH required by GhostScript for PDF creation on used host OS (optional)
-export GHOSTSCRIPTPATH=/usr/bin
+export OWGHOSTSCRIPTPATH=/usr/bin
 
 # Set this variable to 1 to get debug build
-export DEBUG_BUILD=0
+export OW_DEBUG_BUILD=0
 
 # Set this variable to 1 to get default windowing support in clib
-export DEFAULT_WINDOWING=0
+export OW_DEFAULT_WINDOWING=0
 
 # Set this variable to 0 to suppress documentation build
-export DOC_BUILD=0      # Documentation building uses DOS programs.
+export OW_DOC_BUILD=0
 
 # Documentation related variables
-# To run Microsoft help compilers Wine must be installed on box
-# set appropriate variables to point to Windows help compilers which you have installed in Wine
-# export WIN95HC=hcrtf
-# export HHC=hhc
+# set appropriate variables to point Windows help compilers which you have installed
+# export OW_HCRTF=hcrtf
+# export OW_HHC=hhc
 
-# build process requires WGML utility which is available only as DOS executable
-# it is necessary to have some DOS emulator installed
-# DOSBOX emulator is available on most platforms
-# DOSEMU emulator is available on Linux (Intel platform)
-# if DOSBOX emulator is used then OWDOSBOX variable must be set
-# Uncoment and set OWDOSBOX variable bellow to point to DOSBOX emulator executable
-# Otherwise DOSEMU emulator is used on Linux by default (Intel platform)
+source $OWROOT/cmnvars.sh
 
-# export OWDOSBOX=dosbox
+cd $OWROOT_CWD
 
-# Subdirectory to be used for bootstrapping
-export OBJDIR=bootstrp
-
-# Subdirectory to be used for building prerequisite utilities
-export PREOBJDIR=prebuild
-
-# Invoke the script for the common environment
-. $OWROOT/cmnvars.sh

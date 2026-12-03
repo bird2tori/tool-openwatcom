@@ -316,7 +316,7 @@ int EncodeFile( FILE *fo, unsigned_8 *data, unsigned_32 data_size )
     unsigned_32 OutStart;
     unsigned_32 RepLength;
     unsigned_32 FoundLen;
-    unsigned_8  *FoundPos;
+    unsigned_8  *FoundPos = 0;
     unsigned_32 RepMaxLen;
     unsigned_32 RepMaxSize;
     unsigned_16 CodeLast;
@@ -604,6 +604,7 @@ int ProcessEXE( char *fname, char *oname )
 {
     FILE            *f;
     FILE            *fo;
+    int             fi;
     dos_exe_header  exe_header;
     unsigned_8      *fimg;
     unsigned_32     ImageLen;
@@ -613,7 +614,7 @@ int ProcessEXE( char *fname, char *oname )
     unsigned_32     CompressLen;
     signed_32       mem_req;
     cwc_info        cwc_data;
-    char            temp_fname[ L_tmpnam ];
+    char            temp_fname[16] = "cwXXXXXX";
 
     f = fopen( fname, "rb" );
     if( f == NULL ) {
@@ -641,14 +642,14 @@ int ProcessEXE( char *fname, char *oname )
     fread( fimg + ImageLen + sizeof( exe_header ) - 1, exe_header.num_relocs, 4, f );
     fclose( f );
     TotalLen = ImageLen + sizeof( exe_header ) - 1 + exe_header.num_relocs * 4;
-    //
-    tmpnam( temp_fname );
-    fo = fopen( temp_fname, "wb" );
-    if( fo == NULL ) {
+    // create temp file in current directory; tmpnam() might create a temp file
+    // on a different file system, causing rename() to fail.
+    fi = mkstemp( temp_fname );
+    if( fi < 0 ) {
         printf( "Temporary file %s can not be created.", temp_fname );
-        fclose( f );
         return( -1 );
     }
+    fo = fdopen( fi, "wb" );
     // write header
     fwrite( &exe_header, sizeof( exe_header ), 1, fo );
     // allign to para

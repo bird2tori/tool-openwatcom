@@ -24,16 +24,10 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Memory tracking/handling for Watcom .HLP compiler.
 *
 ****************************************************************************/
 
-
-//
-//  HCMEM.H -- Some memory tracking/handling for Watcom .HLP compiler.
-//
-//
 
 #ifndef HCMEM_H
 #define HCMEM_H
@@ -51,6 +45,7 @@ struct Memory
 {
     Memory();
     ~Memory();
+    static void validate();
 };
 
 
@@ -59,7 +54,9 @@ struct Memory
 //
 
 extern void *operator new( size_t size );
+extern void *operator new[]( size_t size );
 extern void operator delete( void *p );
+extern void operator delete[]( void *p );
 extern void *renew( void *p, size_t size );
 
 
@@ -79,7 +76,7 @@ class Pool
     const size_t    _size;
 
     // Assignment of Pool's is not permitted.
-    Pool( Pool const & ){};
+    Pool( Pool const & ) : _block(0), _size(0) {};
     Pool &  operator=( Pool const & ) { return *this; };
 
 protected:

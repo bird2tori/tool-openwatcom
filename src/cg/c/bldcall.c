@@ -627,11 +627,11 @@ extern  void    ParmIns( pn parm, call_state *state ) {
             AddIns( ins );
         } else if( !CvtOk( TypeClass(addr->tipe), reg->n.name_class ) ) {
             ins = NULL;
-            FEMessage( MSG_BAD_PARM_REGISTER, (pointer) parm->num );
+            FEMessage( MSG_BAD_PARM_REGISTER, (pointer)(intptr_t)parm->num );
 #if _TARGET & ( _TARG_IAPX86 | _TARG_80386 )
         } else if( HW_CEqual( reg->r.reg, HW_ABCD ) ) {
             ins = NULL;
-            FEMessage( MSG_BAD_PARM_REGISTER, (pointer) parm->num );
+            FEMessage( MSG_BAD_PARM_REGISTER, (pointer)(intptr_t)parm->num );
 #endif
         } else {
             ins = MakeConvert( curr, reg,
@@ -875,7 +875,7 @@ extern  bool        AssgnParms( cn call, bool in_line ) {
                 reg_tipe  = AllocRegName( parm->regs )->n.name_class;
                 if( parm_tipe != FD || reg_tipe != U8 ) {
                     if( !CvtOk( parm_tipe, reg_tipe ) ) {
-                        FEMessage( MSG_BAD_PARM_REGISTER, (pointer)(parms + 1));
+                        FEMessage( MSG_BAD_PARM_REGISTER, (pointer)(intptr_t)(parms + 1));
                     }
                 }
             }

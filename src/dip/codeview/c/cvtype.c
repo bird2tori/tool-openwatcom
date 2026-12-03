@@ -31,6 +31,11 @@
 
 #include <stddef.h>
 #include <string.h>
+#ifdef _MSC_VER
+#include "clibext.h"
+#else
+#include <strings.h>
+#endif
 #include "walloca.h"
 #include "cvinfo.h"
 
@@ -1124,7 +1129,7 @@ search_result TypeSearchTagName( imp_image_handle *ii, lookup_item *li,
     unsigned_32         *array_p;
     char                *name;
     unsigned            len;
-    int                 (*cmp)( const void *, const void *, size_t );
+    int                 (*cmp)( const char *, const char *, size_t );
     imp_sym_handle      *is;
 
     if( li->mod != NO_MOD && li->mod != MH_GBL ) {
@@ -1151,10 +1156,11 @@ search_result TypeSearchTagName( imp_image_handle *ii, lookup_item *li,
     array_vm = cde->lfo + sizeof( unsigned_32 );
     array_p = VMBlock( ii, array_vm, sizeof( *array_p ) );
     if( array_p == NULL ) return( SR_FAIL );
+    /* NB: CV sym names may not be null terminated, but we know the length */
     if( li->case_sensitive ) {
-        cmp = memcmp;
+        cmp = strncmp;
     } else {
-        cmp = memicmp;
+        cmp = strncasecmp;
     }
     count = *array_p;
     for( ;; ) {
@@ -1252,12 +1258,13 @@ static walk_result SymSearch( imp_image_handle *ii, sym_walk_info swi,
     }
     if( sd->li->name.len != name_len ) return( WR_CONTINUE );
     sr = SR_NONE;
+    /* NB: CV sym names may not be null terminated, but we know the length */
     if( sd->li->case_sensitive ) {
-        if( memcmp( name, sd->li->name.start, name_len ) == 0 ) {
+        if( strncmp( name, sd->li->name.start, name_len ) == 0 ) {
             sr = SR_EXACT;
         }
     } else {
-        if( memicmp( name, sd->li->name.start, name_len ) == 0 ) {
+        if( strncasecmp( name, sd->li->name.start, name_len ) == 0 ) {
             sr = SR_EXACT;
         }
     }

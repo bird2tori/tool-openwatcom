@@ -45,10 +45,6 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-#include <unistd.h>
-#ifndef O_BINARY
-#define O_BINARY 0
-#endif
 
 struct bursts {
     unsigned short defs;
@@ -58,14 +54,14 @@ struct bursts {
 
 static unsigned char *buff;
 
-static char usage[] = "Usage: inp.file out.file\n";
+static char usage[] = "Usage: inp.file out.file";
 
 #define Xptr(x) (unsigned char *)(buff + x)
 
 int main(int argc, char *argv[])
 {
     FILE                *fp;
-    int                 fi;
+    FILE                *fi;
     int                 i;
     int                 len;
     unsigned char       *p;
@@ -74,15 +70,15 @@ int main(int argc, char *argv[])
 
 
     if( argc > 2 ) {
-        fi = open( argv[1], O_BINARY );
+        fi = fopen( argv[1], "rb" );
         fp = fopen( argv[2], "w" );
         stat( argv[1], &bufstat );
     } else {
-        printf( usage );
+        puts( usage );
     }
     buff = malloc( bufstat.st_size );
-    read( fi, buff, bufstat.st_size );
-    close( fi );
+    fread( buff, bufstat.st_size, 1, fi );
+    fclose( fi );
     cb = (struct bursts *) Xptr( *(short*)buff );
     for( ;; ) {
         p = Xptr(cb->defs);

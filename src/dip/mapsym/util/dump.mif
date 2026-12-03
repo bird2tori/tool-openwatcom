@@ -9,6 +9,10 @@ symdump_autodepends = .autodepend
 .c: ..
 .h: ..
 
-objs = symdump.obj
+obj             = .obj
+exe             = .exe
 
-!include exetarg.mif
+objs       =   symdump$(obj)
+
+symdump$(exe) : $(objs)
+        $(cl) $(clflags) $(objs) $(cl_libs)

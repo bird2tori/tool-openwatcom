@@ -10,7 +10,7 @@ installer_f77_os2_386   = open-watcom-f77-os2-$(%BLD_VER_STR).exe
 installer_f77_linux_386 = open-watcom-f77-linux-$(%BLD_VER_STR)
 installer_f77 = $(installer_f77_$(host_os)_$(host_cpu))
 
-setupgui_dir = $(%OWROOT)/bld/setupgui
+setupgui_dir = $(src_dir)/setupgui
 
 setup_c_dos_386     = $(setupgui_dir)/dos386/setup.exe
 setup_c_nt_386      = $(setupgui_dir)/nt386.gui/csetup.exe
@@ -43,17 +43,17 @@ nulldevice = /dev/null
 nulldevice = nul
 !endif
 
-all : ../$(installer_c) ../$(installer_f77) .SYMBOLIC
+all : ../$(installer_c) .SYMBOLIC # disabled ../$(installer_f77)
 
 ../$(installer_c) : ../files.dat $(setup_c) .ALWAYS
     langdat -l filelist -c $[@ c
     @cp $]@ setup.exe >$(nulldevice)
-    mkinf -i.. -i../../include -dDstDir=$(dstdir) c filelist $(%RELROOT)
+    mkinf -i.. -i../../include -dDstDir=$(dstdir) c filelist $(%OWROOT)/rel
     @rm filelist
-    @cp setup.inf $(%RELROOT)/setup.inf >$(nulldevice)
-    uzip setup.zip instarch.lst $(%RELROOT)
+    @cp setup.inf $(%OWROOT)/rel/setup.inf >$(nulldevice)
+    uzip setup.zip instarch.lst $(%OWROOT)/rel
     @rm instarch.lst
-    @rm $(%RELROOT)/setup.inf
+    @rm $(%OWROOT)/rel/setup.inf
     @rm setup.exe
     @rm setup.inf
     mkexezip $@ setup.zip $]@
@@ -62,12 +62,12 @@ all : ../$(installer_c) ../$(installer_f77) .SYMBOLIC
 ../$(installer_f77) : ../files.dat $(setup_f77) .ALWAYS
     langdat -l filelist -c $[@ f77
     @cp $]@ setup.exe >$(nulldevice)
-    mkinf -i.. -i../../include -dDstDir=$(dstdir) f77 filelist $(%RELROOT)
+    mkinf -i.. -i../../include -dDstDir=$(dstdir) f77 filelist $(%OWROOT)/rel
     @rm filelist
-    @cp setup.inf $(%RELROOT)/setup.inf >$(nulldevice)
-    uzip setup.zip instarch.lst $(%RELROOT)
+    @cp setup.inf $(%OWROOT)/rel/setup.inf >$(nulldevice)
+    uzip setup.zip instarch.lst $(%OWROOT)/rel
     @rm instarch.lst
-    @rm $(%RELROOT)/setup.inf
+    @rm $(%OWROOT)/rel/setup.inf
     @rm setup.exe
     @rm setup.inf
     mkexezip $@ setup.zip $]@

@@ -48,7 +48,7 @@
 static _trmem_hdl   memHandle;
 static int          memFile;     /* file handle we'll write() to */
 
-static void memLine( int *fh, const char *buf, unsigned size )
+static void memLine( int *fh, const char *buf, size_t size )
 {
     write( 2, "***", 3 );
     write( 2, buf, size );
@@ -56,6 +56,14 @@ static void memLine( int *fh, const char *buf, unsigned size )
         write( *fh, buf, size );
     }
 }
+
+#ifndef __WATCOMC__
+#undef _expand
+void *_expand( void *ptr, size_t size )
+{
+    return( NULL ); /* Memory block could not be resized. */
+}
+#endif
 #endif
 
 void MemInit( void )

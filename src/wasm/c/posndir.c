@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  WASM positioning directives (ORG/ALIGN).
 *
 ****************************************************************************/
 
@@ -163,6 +162,9 @@ int AlignDirective( asm_token directive, int i )
     case T_EVEN:
         align_val = 2;
         break;
+    default:
+        /**/ myassert( 0 );
+        align_val = 0;
     }
     seg_align = GetCurrSegAlign(); // # of bytes
     if( seg_align <= 0 ) {

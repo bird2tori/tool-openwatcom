@@ -30,12 +30,33 @@
 ****************************************************************************/
 
 
-#ifndef _WATCOM_H_INCLUDED_
-#define _WATCOM_H_INCLUDED_
+#ifndef WATCOM_H_INCLUDED
+#define WATCOM_H_INCLUDED
+
+#ifndef LONG_IS_64BITS
+  #ifdef __LP64__
+    #define LONG_IS_64BITS
+  #endif
+#endif
+
+/* Sanity check */
+#if defined( __x86_64__ ) || defined( __amd64 ) || defined( _LP64 )
+  #ifndef LONG_IS_64BITS
+    #error Bitness mismatch
+  #endif
+#endif
 
 #include <errno.h>
+#include <stdint.h>
 #ifndef __WATCOMC__
 #include "clibext.h"
+#endif
+
+/* An equivalent of the __unaligned keyword may be necessary on RISC
+ * architectures, but on x86/x64 it's useless
+ */
+#ifndef __WATCOMC__
+#define _WCUNALIGNED
 #endif
 
 #if !defined(__sun__) && !defined(sun) && !defined(__sgi) && !defined(__hppa) && !defined(_AIX) && !defined(__alpha) && !defined(_TYPES_H_) && !defined(_SYS_TYPES_H)
@@ -92,12 +113,31 @@ typedef struct {
             unsigned    v       : 1;
 #endif
         }       sign;
-#if defined(__WATCOM_INT64__) || defined(__GNUC__)
+#if defined(__WATCOM_INT64__) || defined(__GNUC__) || defined( __SUNPRO_C )
         unsigned long long   _64[1];
+#elif defined(_MSC_VER)
+        unsigned __int64     _64[1];
 #endif
     } u;
 } unsigned_64;
 typedef unsigned_64     signed_64;
+
+/* The [u]int_64 type needs to be a scalar. */
+#if defined(_MSC_VER) && (_MSC_VER < 1300)
+typedef unsigned __int64        uint_64;
+typedef __int64                 int_64;
+#else
+typedef unsigned long long      uint_64;
+typedef long long               int_64;
+#endif
+
+/* Define here instead of on command line */
+#ifdef _MSC_VER
+    #define _WCUNALIGNED
+#endif
+
+/* A macro for forcing enumeration members to be integers. */
+#define EI( a )         ((int)(a))
 
 /* Macros for low/high end access on little and big endian machines */
 

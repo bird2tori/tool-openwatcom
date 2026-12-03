@@ -33,13 +33,17 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
+#ifdef __UNIX__
+  #include <unistd.h>
+#else
+  #include <io.h>
+#endif
 #include <ctype.h>
 #include <limits.h>
 #include <sys/stat.h>
 #include "diff.h"
 
-#ifdef UNIX
+#ifndef __WATCOMC__
     #include "clibext.h"
 #endif
 

@@ -69,7 +69,7 @@ static int      Height = 0;
 
 #define BUFFER_SIZE     400
 
-static char far UsageText[] = {
+static char UsageText[] = {
         "Usage: hcdos [flags] <infile> <outfile>\n"
     "\n"
     "\tflags:\n"
@@ -92,7 +92,7 @@ static char errBuffer[512];
 
 void Usage( void )
 {
-    fprintf( stderr, "%Ws", UsageText );
+    fprintf( stderr, "%s", UsageText );
     exit( -1 );
 }
 

@@ -90,7 +90,7 @@ static void ByteSwapShdr( Elf32_Shdr *elf_sec, int byteswap )
 }
 
 
-static dip_status GetSectInfo( dig_fhandle f, uint_32 *sizes,
+static dip_status GetSectInfo( dig_fhandle f, unsigned long *sizes,
                                uint_32 *bases, unsigned *byteswap )
 /*****************************************************************/
 // Fill in the starting offset & length of the dwarf sections
@@ -163,8 +163,8 @@ static dip_status GetSectInfo( dig_fhandle f, uint_32 *sizes,
     if( elf_head.e_shnum == 0 ) {
         return( DS_FAIL );  // no sections no DWARF
     }
-    memset( bases, 0, DR_DEBUG_NUM_SECTS * sizeof( unsigned_32 ) );
-    memset( sizes, 0, DR_DEBUG_NUM_SECTS * sizeof( unsigned_32 ) );
+    memset( bases, 0, DR_DEBUG_NUM_SECTS * sizeof( bases[0] ) );
+    memset( sizes, 0, DR_DEBUG_NUM_SECTS * sizeof( sizes[0] ) );
     offset = elf_head.e_shoff
            + elf_head.e_shstrndx * elf_head.e_shentsize+start;
     DCSeek( f, offset, DIG_ORG );
@@ -344,6 +344,7 @@ static int AModHash( dr_handle sym, void *_ii, dr_search_context *cont )
     cont = cont;
     if( !DRIsStatic( sym ) ) {
         len = DRGetNameBuff( sym, buff, sizeof( buff ) );
+        len = len;  // Silence warning, 'len' can be used for debugging
         AddHashName( ii->name_map, buff, sym );
     }
     return( TRUE );

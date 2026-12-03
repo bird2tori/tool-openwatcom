@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  The WCommandArgs class.
 *
 ****************************************************************************/
 
@@ -35,10 +34,6 @@
 
 #include "wobject.hpp"
 #include "wstring.hpp"
-
-extern "C" {
-    #include <process.h>
-}
 
 WCLASS WCommandArgs {
     public:

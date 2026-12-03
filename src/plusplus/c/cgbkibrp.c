@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Back-end support for inline bound parameters.
 *
 ****************************************************************************/
 
@@ -67,6 +66,11 @@ static unsigned parm_no;            // parm # being defined
 
 #ifdef NDEBUG
     #define dump_ibrp( ibrp, text )
+
+    boolean IbpEmpty( void ) 
+    { 
+        return( 1 );
+    }
 #else
     #include <stdio.h>
     #include "dbg.h"

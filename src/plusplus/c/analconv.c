@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Expression support for conversions.
 *
 ****************************************************************************/
 
@@ -233,6 +232,7 @@ unsigned ConvertOvFunNode(      // CONVERT FUN (FUN IS OVERLOADED), NO FREE
                 }
                 break;
               DbgDefault( "ConvertOvFunNode: unexpected return" );
+                retn = CNV_IMPOSSIBLE;
             }
         }
     }
@@ -284,10 +284,10 @@ static boolean convertCommonClass(// CONVERT TO COMMON TYPE, FROM CLASS
 {
     boolean cretn;              // - TRUE ==> conversion handled
     PTREE expr;                 // - expression
-    PTREE* a_cnv;               // - converted subtree
+    PTREE* a_cnv = NULL;        // - converted subtree
     PTREE cnv;                  // - converted subtree
     CTD ctd;                    // - common-type derivation
-    TYPE tgt_type;              // - target type
+    TYPE tgt_type = NULL;       // - target type
 
     expr = *a_expr;
     ctd = TypeCommonDerivation( expr->u.subtree[0]->type

@@ -92,7 +92,7 @@ save : .symbolic
     @if exist exec.out cp exec.out s$(arch)_$(alt_error).sav
 
 ./chk_exec.exe : chk_exec.c
-    $(bld_cl) $< $(wcl_util_opts)
+    $(host_cl) $(host_cl_opts) $<
 
 global : .symbolic
     @if exist failure rm failure

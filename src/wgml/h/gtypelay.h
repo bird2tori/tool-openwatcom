@@ -902,16 +902,4 @@ typedef struct layout_data {
 #pragma enable_message( 128 );// reenable: Warning! W128: 3 padding byte(s) added
 #endif
 
-
-/***************************************************************************/
-/*  parameter structure for parsing layout attributes name + value         */
-/***************************************************************************/
-
-typedef struct att_args {
-    char    *   start[2];
-    int         len[2];
-    bool        quoted;                 // only for value
-} att_args;
-
-
 #endif  /* GTYPELAY_H_INCLUDED */

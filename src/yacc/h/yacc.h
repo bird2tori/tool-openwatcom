@@ -24,13 +24,14 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Core YACC shared internal interfaces.
 *
 ****************************************************************************/
 
 
 #include <stdio.h>
+#include <stdint.h>
+
 
 typedef enum {
     FALSE = 0,
@@ -45,8 +46,8 @@ enum {
     TOKEN_SPARSE_BASE   = 0x007f, TOKEN_SPARSE_MAX      = 0x7fff,
 };
 
-typedef unsigned long   a_word;
-typedef unsigned char   byte;
+typedef uint32_t        a_word;
+typedef uint8_t         byte;
 
 #define MAX_AMBIGS      10
 
@@ -140,7 +141,7 @@ struct a_pro {                          /* production: LHS -> RHS1 RHS2 ... */
     a_SR_conflict_list  *SR_conflicts;  /* list of S/R conflicts */
     unsigned            used : 1;       /* has rule been reduced */
     unsigned            unit : 1;       /* LHS -> RHS and no action specified */
-    an_item             item[ 2 ];      /* must be the last field */
+    an_item             item[ 1 ];      /* must be the last field */
 };
 
 struct a_sym {                          /* symbol: terminal or non-terminal */
@@ -154,6 +155,7 @@ struct a_sym {                          /* symbol: terminal or non-terminal */
     index_t             idx;
     token_t             token;
     unsigned            nullable : 1;
+    unsigned            sn       : 31;  /* serial number */
 };
 
 typedef struct a_shift_action {
@@ -333,3 +335,5 @@ extern unsigned long bytesused;
 
 extern unsigned keyword_id_low;
 extern unsigned keyword_id_high;
+
+void yacc_qsort( void *base, size_t n, size_t size, int (*compar)(const void *, const void *) );

@@ -162,6 +162,7 @@ typedef struct {
     const void          *data;
     mad_type_handle     type;
     mad_string          name;
+    unsigned_32         pad;
 } mad_modify_list;
 
 typedef unsigned_8 mad_disasm_piece; enum {

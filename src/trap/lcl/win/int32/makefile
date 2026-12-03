@@ -1,6 +1,7 @@
 #pmake: build lcl os_win cpu_i86 cpu_386 support x86
+
 host_cpu = i86
-host_os = win
+host_os  = win
 
 NAME = wint32
 
@@ -14,7 +15,7 @@ objs =  intmain.obj ints.obj int32.obj
 !include deftarg.mif
 !include defrule.mif
 
-extra_c_flags = -s -fpc -zu -zw -3
+extra_wcc_flags = -s -fpc -zu -zw -3
 
 lflags_win_i86 += initinstance memory
 

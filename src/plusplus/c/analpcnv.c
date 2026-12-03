@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Analyze pointer conversions.
 *
 ****************************************************************************/
 
@@ -533,6 +532,8 @@ CNV_RETN NodeConvertPtr(        // CONVERT A POINTER
       case CTD_LEFT_AMBIGUOUS :
         retn = CNV_AMBIGUOUS;
         break;
+      DbgDefault( "invalid type common derivation" );
+        retn = CNV_IMPOSSIBLE;
     }
     return retn;
 }

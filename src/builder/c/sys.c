@@ -30,12 +30,12 @@
 
 #include <sys/types.h>
 #include <string.h>
-#include <unistd.h>
 #include <errno.h>
+#include <unistd.h>
 #ifdef __UNIX__
-#include <sys/wait.h>
+  #include <sys/wait.h>
 #else
-#include <process.h>
+  #include <process.h>
 #endif
 #include "watcom.h"
 #include "builder.h"

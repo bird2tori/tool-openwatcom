@@ -118,7 +118,7 @@ test : .symbolic start_test $(positive_exes) ./chk_exec.exe
     %append $(log_file) PASS $(%__CWD__)
 
 ./chk_exec.exe : chk_exec.c
-    $(bld_cl) $< $(wcl_util_opts)
+    $(host_cl) $(host_cl_opts) $<
 
 link3.$(exe) : link3a.obj link3b.obj
     @set error_msg=failure to link $^@

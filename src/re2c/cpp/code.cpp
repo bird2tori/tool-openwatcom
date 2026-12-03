@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Generate re2c code.
 *
 ****************************************************************************/
 
@@ -115,7 +114,7 @@ class BitMap {
 public:
 static BitMap   *first;
 BitMap          *next;
-Go                      *go;
+Go              *go;
 State           *on;
 uint            i;
 uchar           m;
@@ -129,7 +128,7 @@ BitMap(Go*, State*);
 
 BitMap *BitMap::first = NULL;
 
-BitMap::BitMap(Go *g, State *x) : go(g), on(x), next(first) {
+BitMap::BitMap(Go *g, State *x) : next(first), go(g), on(x) {
 first = this;
 }
 
@@ -184,7 +183,7 @@ void genGoTo(std::ostream &o, State *to){
     o  << "\tgoto yy" << to->label << ";\n";
 }
 
-void genIf(std::ostream &o, char *cmp, uint v){
+void genIf(std::ostream &o, const char *cmp, uint v){
     o << "\tif(yych " << cmp << " '";
     prtCh(o, (uchar)v);
     o << "')";
@@ -249,7 +248,7 @@ Accept::Accept(State *x, uint n, uint *s, State **r)
 void Accept::emit(std::ostream &o){
     bool first = true;
     for(uint i = 0; i < nRules; ++i)
-        if(saves[i] != ~0){
+        if(saves[i] != ~0u){
             if(first){
                 first = false;
                 o << "\tYYCURSOR = YYMARKER;\n";
@@ -268,7 +267,7 @@ Rule::Rule(State *s, RuleOp *r) : Action(s), rule(r) {
 
 void Rule::emit(std::ostream &o){
     uint back = rule->ctx->fixedLength();
-    if(back != ~0 && back > 0)
+    if(back != ~0u && back > 0)
         o << "\tYYCURSOR -= " << back << ";";
     o << "\n#line " << rule->code->line
       << "\n\t" << rule->code->text << "\n";
@@ -349,7 +348,7 @@ void Go::genSwitch(std::ostream &o, State *next){
         genGoTo(o, def);
         o << "\t}\n";
 
-        delete sP;
+        delete[] sP;
     }
 }
 
@@ -469,7 +468,7 @@ uint merge(Span *x0, State *fg, State *bg){
     }
 }
 
-const uint cInfinity = ~0;
+const uint cInfinity = ~0u;
 
 class SCC {
 public:
@@ -590,17 +589,17 @@ void DFA::emit(std::ostream &o){
 
     // mark backtracking points
     for(s = head; s; s = s->next){
-        RuleOp *ignore = NULL;
+//        RuleOp *ignore = NULL;
         if(s->rule){
             for(i = 0; i < s->go.nSpans; ++i)
                 if(s->go.span[i].to && !s->go.span[i].to->rule){
                     delete s->action;
-                    if(saves[s->rule->accept] == ~0)
+                    if(saves[s->rule->accept] == ~0u)
                         saves[s->rule->accept] = nSaves++;
                     (void) new Save(s, saves[s->rule->accept]);
                     continue;
                 }
-            ignore = s->rule;
+//            ignore = s->rule;
         }
     }
 

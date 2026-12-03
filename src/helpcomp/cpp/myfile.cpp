@@ -24,15 +24,10 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Special purpose file handling.
 *
 ****************************************************************************/
 
-
-/*
-MYFILE:  Special purpose file handling
-*/
 
 #include <string.h>
 #include <ctype.h>
@@ -69,11 +64,11 @@ File::File( char const filename[], uint_8 type )
 }
 
 File::File()
-    : _shortName( NULL ),
+    : _flags( 0 ),
       _fp( NULL ),
       _badFile( 1 ),
-      _flags( 0 ),
-      _fullName( NULL )
+      _fullName( NULL ),
+      _shortName( NULL )
 {
     // empty
 }
@@ -84,7 +79,7 @@ int File::open( char const filename[], uint_8 type )
     char mode[3] = "rb";
     int length = strlen( filename );
     if( _shortName != NULL ){
-    renew( _shortName, length+1 );
+    _shortName = (char *) renew( _shortName, length+1 );
     } else {
     _shortName = new char[length + 1];
     }

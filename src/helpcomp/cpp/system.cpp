@@ -24,24 +24,20 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Handle "global" WinHelp file information.
 *
 ****************************************************************************/
 
 
-/*
-SYSTEM:  handle "global" WinHelp file information
-*/
-
 #include <time.h>
+#include <stdio.h>
 #include "system.h"
 #include "hcerrors.h"
 
 
 //  SystemText::SystemText
 
-SystemText::SystemText( uint_16 flg, char *txt )
+SystemText::SystemText( uint_16 flg, const char *txt )
 {
     _flag = flg;
     int length = strlen( txt ) + 1;
@@ -120,9 +116,9 @@ SystemWin::SystemWin( uint_16 wflgs,
     _position[1] = y;
     _position[2] = w;
     _position[3] = h;
-    strncpy( _type, type, HLP_SYS_TYPE );
-    strncpy( _name, name, HLP_SYS_NAME );
-    strncpy( _caption, cap, HLP_SYS_CAP  );
+    snprintf( _type, HLP_SYS_TYPE, "%s", type );
+    snprintf( _name, HLP_SYS_NAME, "%s", name );
+    snprintf( _caption, HLP_SYS_CAP, "%s", cap );
 }
 
 

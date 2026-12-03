@@ -75,8 +75,9 @@ int GrabFile( char *src, struct stat *stat_s, char *dest, char srcattr )
     /*
      * file handle
      */
-    if( _dos_open( src, O_RDONLY, &handle ) ) {
-        DropPrintALine( "Error opening file %s",src );
+//    if( _dos_open( src, O_RDONLY, &handle ) ) {
+    if( (handle = open( src, O_RDONLY | O_BINARY )) < 0 ) {
+        DropPrintALine( "Error opening file %s", src );
         IOError( errno );
     }
 
@@ -163,7 +164,7 @@ int GrabFile( char *src, struct stat *stat_s, char *dest, char srcattr )
         PrintALineThenDrop( "Copying file %s to %s", src, dest );
     }
     srcattr = srcattr;
-    _dos_close( handle );
+    close( handle );    //_dos_close( handle );
     /*
      * perform the copy - OS/2 preserves attributes and time stamp
      */
@@ -239,7 +240,7 @@ int GrabFile( char *src, struct stat *stat_s, char *dest, char srcattr )
             break;
         }
     }
-    _dos_close( cb->inhandle );
+    close( cb->inhandle );  //_dos_close( cb->inhandle );
 #endif
     if( okay ) {
         FileCnt++;
@@ -258,7 +259,7 @@ static int readABuffer( void )
     unsigned    buffsize;
     mem_block   *mb;
     int         flushed = FALSE;
-    unsigned    bytes;
+//    unsigned    bytes;
 
     /*
      * get buffer size
@@ -290,8 +291,9 @@ static int readABuffer( void )
     /*
      * read data
      */
-    if( _dos_read( CBTail->inhandle, buff, buffsize, &bytes ) ||
-                bytes != buffsize ) {
+//    if( _dos_read( CBTail->inhandle, buff, buffsize, &bytes ) ||
+//                bytes != buffsize ) {
+    if( read( CBTail->inhandle, buff, buffsize ) != buffsize ) {
         DropPrintALine( "Read error on file %s", CBTail->inname );
         IOError( errno );
     }
@@ -385,9 +387,9 @@ void FlushMemoryBlocks()
          */
         if( curr->outhandle < 0 ) {
 //          if( _dos_creat( curr->outname, _A_NORMAL, &curr->outhandle ) ) {
-            curr->outhandle = creat( curr->outname, S_IRWXU  );
+            curr->outhandle = open( curr->outname, O_RDWR | O_CREAT | O_TRUNC | O_BINARY, _S_IREAD | _S_IWRITE );
             if( curr->outhandle < 0 ) {
-                DropPrintALine( "Error opening destination file %s",curr->outname );
+                DropPrintALine( "Error opening destination file %s", curr->outname );
                 IOError( errno );
             }
             if( !sflag ) {
@@ -408,8 +410,8 @@ void FlushMemoryBlocks()
                 buff = mb->where.buffer;
             }
             total += (long) mb->buffsize;
-            if( _dos_write( curr->outhandle, buff, mb->buffsize, &bytes ) ||
-                        bytes != mb->buffsize ) {
+            bytes = write( curr->outhandle, buff, mb->buffsize );
+            if( bytes != mb->buffsize ) {
                 DropPrintALine( "Error writing destination file %s",curr->outname );
                 IOError( errno );
             }

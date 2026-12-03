@@ -36,6 +36,12 @@
 #else
  #include <direct.h>
 #endif
+#ifndef __WATCOMC__
+ #include "clibext.h"
+#endif
+#ifdef _MSC_VER
+ #include <io.h>
+#endif
 #include "misc.h"
 #include "filerx.h"
 #include "argvrx.h"

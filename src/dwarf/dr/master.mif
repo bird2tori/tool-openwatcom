@@ -8,14 +8,14 @@ dwarfr_autodepends = .AUTODEPEND
 !include defrule.mif
 !include deftarg.mif
 
-extra_c_flags = -s
+extra_wcc_flags = -s
 
 .c: ../c
 
 inc_dirs = -I"../h"
 
-extra_c_flags_i86 = -zc -zu
-extra_c_flags_386 = -zc
-extra_c_flags_win = -zW
+extra_wcc_flags_i86 = -zc -zu
+extra_wcc_flags_386 = -zc
+extra_wcc_flags_win = -zW
 
 !include ../dr.mif

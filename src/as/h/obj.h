@@ -52,7 +52,6 @@ extern void ObjEmitData( owl_section_handle section, void *buffer, int size, boo
 extern void ObjNopPad( owl_section_handle section, uint_8 count );
 extern void ObjNullPad( owl_section_handle section, uint_8 count );
 extern owl_offset ObjAlign( owl_section_handle section, uint_8 alignment );
-//extern owl_offset ObjTellOffset( owl_section_handle section );
 extern void ObjEmitReloc( owl_section_handle section, void *target, owl_reloc_type type, bool do_align, bool named_sym );
 extern void ObjDirectEmitReloc( owl_section_handle section, owl_offset offset, void *target, owl_reloc_type type, bool named_sym );
 extern void ObjRelocsFini( void );
@@ -72,7 +71,6 @@ extern void AsiObjDirectEmitData( void *buffer, int size );
 extern void AsiObjNopPad( uint_8 count );
 extern void AsiObjNullPad( uint_8 count );
 extern owl_offset AsiObjAlign( uint_8 alignment );
-//extern owl_offset AsiObjTellOffset( void );
 extern void AsiObjEmitReloc( void *target, owl_reloc_type type, bool do_align, bool named_sym );
 extern void AsiObjDirectEmitReloc( owl_offset offset, void *target, owl_reloc_type type, bool named_sym );
 extern void AsiObjRelocsFini( void );
@@ -95,7 +93,6 @@ extern sym_obj_hdl AsiObjSymbolInit( char *name );
 #define ObjNopPad                       AsiObjNopPad
 #define ObjNullPad                      AsiObjNullPad
 #define ObjAlign                        AsiObjAlign
-//#define ObjTellOffset                 AsiObjTellOffset
 #define ObjEmitReloc                    AsiObjEmitReloc
 #define ObjDirectEmitReloc              AsiObjDirectEmitReloc
 #define ObjRelocsFini                   AsiObjRelocsFini

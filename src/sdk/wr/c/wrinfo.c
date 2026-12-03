@@ -41,6 +41,7 @@
 #include "wrfindt.h"
 #include "wrmem.h"
 #include "wrmsg.h"
+#include "wrcmsg.gh"
 
 /****************************************************************************/
 /* macro definitions                                                        */

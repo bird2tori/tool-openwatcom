@@ -36,17 +36,13 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <stddef.h>
-#include <unistd.h>
+#ifndef _MSC_VER
+#include <strings.h>
+#endif
 #include <sys/stat.h>
-#ifndef __UNIX__
-#include <sys/utime.h>
-#else
+#include <unistd.h>
 #include <sys/types.h>
 #include <utime.h>
-#endif
-#ifdef __USE_BSD
-#define stricmp strcasecmp
-#endif
 
 #include "lsspec.h"
 #include "encodlng.h"
@@ -381,7 +377,7 @@ static tag_id getId( char *p, char **update_p ) {
         return( TAG_MAX );
     }
     for( tc = tagNames; *tc; ++tc ) {
-        if( stricmp( tag, *tc ) == 0 ) {
+        if( strcasecmp( tag, *tc ) == 0 ) {
             return( tc - tagNames );
         }
     }

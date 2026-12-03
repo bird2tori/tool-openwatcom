@@ -516,7 +516,7 @@ char *RemoteLink( char *name, char server )
     socket_address.sin_family = AF_INET;
     /* OS/2's TCP/IP gethostbyname doesn't handle numeric addresses */
     socket_address.sin_addr.s_addr = inet_addr( name );
-    if( socket_address.sin_addr.s_addr == -1UL ) {
+    if( socket_address.sin_addr.s_addr == INADDR_NONE ) {
         struct hostent  *hp;
 
         hp = gethostbyname( name );

@@ -44,7 +44,7 @@
 #define _BETA_                  _BANEXTRA
 #endif
 
-#define CURR_YEAR       "2010"
+#define CURR_YEAR       "2012"
 
 #define banner1p1(p)  p
 #define banner1p2(v)  "Version " v
@@ -97,9 +97,10 @@
     #define BAN_VER_STR "1.9" _BETA_
 #elif _BANVER == 2000
     #define BAN_VER_STR "2.0" _BETA_
+#elif _BANVER == 2010
+    #define BAN_VER_STR "2.1" _BETA_
 #else
     #error **** Specified Banner version not supported ****
-    #define BAN_VER_STR "12.0" _BETA_
 #endif
 
 /* these should all be _BANVER/100.0 */

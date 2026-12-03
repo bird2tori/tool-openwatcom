@@ -183,7 +183,7 @@ static a_shift_action *addShiftAction( a_sym *sym, a_state *state, a_shift_actio
     for( saction = s; saction->sym != NULL; ++saction ) {
     }
     i = saction - s;
-    new_saction = realloc( s, ( i + 2 ) * sizeof(a_shift_action) );
+    new_saction = REALLOC( s, i + 2, a_shift_action );
     memset( &new_saction[i], 0, sizeof( *new_saction ) * 2 );
     new_saction[i].sym = sym;
     new_saction[i].state = state;
@@ -204,7 +204,7 @@ static a_reduce_action *addReduceAction( a_pro *pro, a_word *follow, a_reduce_ac
     i = raction - r;
     new_follow = CALLOC( wperset, a_word );
     Assign( new_follow, follow );
-    new_raction = realloc( r, ( i + 2 ) * sizeof(a_reduce_action) );
+    new_raction = REALLOC( r, i + 2, a_reduce_action );
     new_raction[i].pro = pro;
     new_raction[i].follow = new_follow;
     new_raction[i+1].pro = NULL;

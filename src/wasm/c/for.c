@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Processing of IRP and related directives.
 *
 ****************************************************************************/
 
@@ -46,12 +45,12 @@ int ForDirective( int i, enum irp_type type )
 {
     int start = i - 1; /* location of "directive name .. after any labels" */
     int arg_loc;
-    char *parmstring;
+    char *parmstring = NULL;    /* Just to shut up warnings. */
     char *ptr;
     char *next_parm;
     char *end_of_parms;
     char buffer[MAX_LINE_LEN];
-    int len;
+    int len = 0;                /* Just to shut up warnings. */
 
     if( type == IRP_REPEAT ) {
         ExpandTheWorld( i, FALSE, TRUE );

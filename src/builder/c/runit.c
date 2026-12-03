@@ -69,7 +69,7 @@ static int ProcSet( char *cmd )
     if( *rep == '\0' ) {
         rep = NULL;     /* Delete the environment variable! */
     }
-#ifdef __WATCOMC__
+#if defined( __WATCOMC__ ) || defined( _MSC_VER )
     /* We don't have unsetenv(), but our setenv() is extended vs. POSIX */
     if( rep == NULL ) {
         setenv( var, NULL, 1 );

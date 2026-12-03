@@ -146,8 +146,6 @@ static type_flag cvFlags(       // GET CV FLAGS FOR AN OPERAND
     return flags & TF1_CV_MASK;
 }
 
-static SYMBOL getVBTableSym( SCOPE, target_offset_t );
-
 static void returnThis(         // RETURN "this" value
     SYMBOL rtn )                // - routine being compiled
 {
@@ -589,6 +587,8 @@ static void emitOpeqCall(       // EMIT AN ASSIGNMENT FOR DEFAULT OP=
             expr = NodeAssign( tgt, src );
         }
         break;
+      DbgDefault( "invalid TITER type" );
+        expr = NULL;
     }
     ScopeGenAccessReset();
     EmitAnalysedStmt( expr );
@@ -800,11 +800,12 @@ static PTREE doBinaryCopy(      // DO A BINARY COPY
     unsigned code_src )         // - error for truncation on source
 {
     TYPE tgt_type;              // - type for class being assigned to
-    TYPE src_type;              // - type for class being assigned from
+//  TYPE src_type;              // - type for class being assigned from
 
     tgt_type = checkCopyModel( tgt, code_tgt );
     src = NodeRvalue( src );
-    src_type = checkCopyModel( src, code_src );
+//  src_type = 
+    checkCopyModel( src, code_src );
     if( OMR_CLASS_REF == ObjModelArgument( tgt_type ) ) {
         src->flags &= ~PTF_CLASS_RVREF;
         src->flags |= PTF_LVALUE | PTF_MEMORY_EXACT;
@@ -893,14 +894,13 @@ static SEARCH_RESULT *accessDefaultCopy( // ACCESS DEFAULT-COPY CTOR
     TYPE type,                  // - class type
     SYMBOL *ctor )              // - constructor
 {
-    SYMBOL sym;
     SEARCH_RESULT *result;
     char *name;
 
     name = CppConstructorName();
     result = classResult( type, ctor, name, NULL );
     if( result == NULL ) {
-        sym = ClassAddDefaultCopy( type->u.c.scope );
+        ClassAddDefaultCopy( type->u.c.scope );
         result = classResult( type, ctor, name, NULL );
     }
     return result;
@@ -1064,6 +1064,7 @@ static PTREE defaultCopyDiag(   // COPY TO CLASS OBJECT, WITH DIAGNOSIS
         if( is_ctor ) {
             src = NodeLvExtract( src );
             result = classResult( type, &ctor_udc, ctor_udc->name->name, NULL );
+            udcf_type = NULL;
         } else {
             TYPE src_class = ClassTypeForType( type_right );
             udcf_type = SymFuncReturnType( ctor_udc );
@@ -1113,6 +1114,7 @@ static PTREE defaultCopyDiag(   // COPY TO CLASS OBJECT, WITH DIAGNOSIS
         opt = CALL_OPT_ERR;
         break;
       DbgDefault( "FindConvFunc -- bad return from overloading" );
+        opt = CALL_OPT_ERR;
     }
     if( opt == CALL_OPT_NONE ) {
         opt = AnalyseCallOpts( type, src, &dtor, &right );
@@ -2525,7 +2527,7 @@ void DtorPrologue(              // GENERATE PROLOGUE FOR DTOR
         if( iter_status == TITER_NONE ) break;
         depth = 0;
         for(;;) {
-            boolean is_exact;
+//          boolean is_exact;
             TITER sub_status = CDoptIterNextElement( iter );
             switch( sub_status ) {
               case TITER_NONE :
@@ -2540,7 +2542,7 @@ void DtorPrologue(              // GENERATE PROLOGUE FOR DTOR
               case TITER_CLASS_EXACT :
               case TITER_CLASS_DBASE :
               case TITER_CLASS_VBASE :
-                is_exact = CDoptIterExact( iter );
+//              is_exact = CDoptIterExact( iter );
                 dtorSubObject( CDoptIterFunction( iter ) );
                 regster = TRUE;
                 continue;

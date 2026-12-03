@@ -24,16 +24,11 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Classes to support WinHelp-style B-trees.
 *
 ****************************************************************************/
 
 
-//
-//  btrees.h    --Classes to support WinHelp-style b-trees, for the Watcom
-//                .HLP compiler
-//
 #ifndef BTREES_H
 #define BTREES_H
 

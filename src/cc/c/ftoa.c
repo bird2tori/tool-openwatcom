@@ -66,7 +66,7 @@ char *ftoa( FLOATVAL *flt )
     __LDFD( (long_double near *)&ld, (double near *)&dbl );
     sprintf( buf, "%.19e", dbl );
   #else
-    sprintf( buf, "%.19e", flt->ld );
+    sprintf( buf, "%.19e", flt->ld.value );
   #endif
 #endif
     return( buf );

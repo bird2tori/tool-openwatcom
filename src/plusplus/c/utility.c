@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Various utility routines.
 *
 ****************************************************************************/
 
@@ -47,7 +46,7 @@ char *stpcpy_after(             // COPY STRING, UPDATE SOURCE POINTER
 {
     const char *src_ptr;        // - source
 
-    for( src_ptr = *src; *tgt++ = *src_ptr++; );
+    for( src_ptr = *src; (*tgt++ = *src_ptr++); );
     *src = src_ptr;
     return( tgt );
 }

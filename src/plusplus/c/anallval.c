@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Analyze parse tree lvalues.
 *
 ****************************************************************************/
 
@@ -536,6 +535,7 @@ static boolean analyseMember(   // ANALYSE A MEMBER NODE
             retn = checkIdLookup( result, start, member->u.subtree[0], expr );
         } else {
             DbgAssert( 0 );
+            retn = FALSE;
         }
     }
     if( retn ) {
@@ -671,10 +671,11 @@ static boolean analyseMembRight(// ANALYSE MEMBER ON RIGHT
                 DumpPTree( right );
 #endif
                 retn = analyseMemberExpr( a_expr );
-#ifndef NDEBUG
             } else {
+#ifndef NDEBUG
                 CFatal( "corrupted member tree" );
 #endif
+                retn = FALSE;
             }
         }
     }

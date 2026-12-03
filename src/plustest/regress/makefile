@@ -5,7 +5,7 @@ all : .symbolic test
 !include environ.mif
 
 ./chktest.exe : $(watcom_dir)/c/chktest.c
-    $(bld_cl) $< $(wcl_util_opts)
+    $(host_cl) $(host_cl_opts) $<
 
 test : .symbolic ./chktest.exe
     @cdsay >> $(log_file)

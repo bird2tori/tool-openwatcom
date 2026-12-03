@@ -135,6 +135,7 @@ static void scr_style_common( style_cw_type type, style_cw_info * cw_info )
 {
     char            *   p;
     char            *   pa;
+    char            *   pb;
     condcode            cc;
     getnum_block        gn;
     int                 len;
@@ -144,7 +145,8 @@ static void scr_style_common( style_cw_type type, style_cw_info * cw_info )
     }
 
     p = scan_start;     // for use later
-    cc = getarg();      // sets token_start, scan_start and scan_end
+    pb = scan_start;    // for use if outputting text
+    cc = getarg();      // sets tok_start, scan_start and scan_end
 
     if( cc == omit ) {                  // same as BD 1
         script_style.style |= type;
@@ -195,7 +197,12 @@ static void scr_style_common( style_cw_type type, style_cw_info * cw_info )
 
                 cc = getnum( &gn );             // try numeric expression evaluation
                 if( (cc == notnum) || (cc == neg) ) {
-                    p = pa;                     // output as text
+                    if( ProcFlags.concat ) {
+                        p = pa;                 // output as text
+                    } else {
+                        pb++;                   // over blank after control word
+                        pa = pb;                 // keep spaces at start of text when CO is OFF
+                    }
                 } else if( gn.result == 0 ) {
                     pa = p;                     // nothing happens at all
                 } else {                        // number > 0
@@ -230,7 +237,7 @@ static void scr_style_common( style_cw_type type, style_cw_info * cw_info )
             cw_info->count = 0;
             cw_info->scope = SCS_line;
         }
-        process_text( pa, g_curr_font );     // submit text on the same line
+        process_text( pa, g_curr_font );         // submit text on the same line
         if( type == SCT_bi ) {
             script_style.style &= ~SCT_bd;
             script_style.cw_bd.scope = SCS_none ;
@@ -294,7 +301,7 @@ font_number scr_style_font( font_number in_font )
 {
     font_number     font;
 
-    if( input_cbs->fmflags & II_sol ) {             // only adjust for SOL
+    if( !input_cbs->fm_hh ) {                           // only adjust for SOL
         if( script_style.cw_bd.scope == SCS_count ) {   // adjust/remove BD if appropriate
             if( script_style.cw_bd.count > 0 ) {
                 script_style.cw_bd.count --;

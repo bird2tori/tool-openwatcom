@@ -1,4 +1,4 @@
 
-extra_c_flags += -zu
+extra_wcc_flags += -zu
 
 !include ../../ui.mif

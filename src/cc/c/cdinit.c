@@ -101,11 +101,16 @@ int DataQuadsAvailable( void )
     return( dql != NULL && dql->next != NULL );
 }
 
-void InitDataQuads( void )
+static void ClearDataQuads( void )
 {
     DataQuadIndex = DATA_QUADS_PER_SEG;
     DataQuadSegIndex = -1;
     memset( DataQuadSegs, 0, sizeof( DataQuadSegs ) );
+}
+
+void InitDataQuads( void )
+{
+    ClearDataQuads();
     /* put a guard at the start */
     CurDataQuad = NewDataQuad();
     CurDataQuad->prev = NULL;
@@ -121,7 +126,7 @@ void FreeDataQuads( void )
         if( DataQuadSegs[i] == NULL ) break;
         FEfree( DataQuadSegs[i] );
     }
-    InitDataQuads();
+    ClearDataQuads();
 }
 
 void *StartDataQuadAccess( void )

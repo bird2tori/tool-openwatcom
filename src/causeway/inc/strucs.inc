@@ -37,20 +37,15 @@ Int_Flags16     equ     52
 Int_Flags32     equ     56
 
 
-ResHead struc
-ResHead_Prev    dd 0
-ResHead_Next    dd 0
-ResHead_Handle  dd 0
-ResHead ends
-
-ResSize         equ     4096                                        ;Size of resource block.
-ResNum          equ     ((((ResSize-size ResHead)/5) shr 2) shl 2)  ;Number of entries.
-ResCount        equ     ResNum-4                                    ;count for free entry checking.
+ResSize equ     4096            ;Size of resource block.
+ResHead equ     16              ;Size of main header.
+ResNum  equ     ((((4096-ResHead)/5) shr 2) shl 2)      ;Number of entries.
+ResCount        equ     ResNum-4                ;count for free entry checking.
 
 Res_NULL        equ     0       ;MUST be zero.
-Res_PSP         equ     1       ;single entry.
-Res_SEL         equ     2       ;single entry.
-Res_MEM         equ     3       ;3 entries.
+Res_PSP equ     1       ;single entry.
+Res_SEL equ     2       ;single entry.
+Res_MEM equ     3       ;3 entries.
 Res_LOCK        equ     4       ;2 entries.
 Res_DOSMEM      equ     5       ;?
 Res_CALLBACK    equ     6       ;3 entries.
@@ -72,9 +67,10 @@ MEM_PHYS        equ     32      ;physical mapping.
 ;
 MEM_FILL        equ     (MEM_LOCK_MASK shl MEM_LOCK_SHIFT)+MEM_START
 
-AutoCallBacks   equ     16+3    ;automatic callbacks (mostly hardware IRQs).
-UserCallBacks   equ     16      ;user callbacks allocated via DPMI
-MaxCallBacks    equ     (AutoCallBacks+UserCallBacks) ;number of call back table entries.
+
+;; MED 02/16/96
+MaxCallBacks            equ     32+3            ;maximum number of call back table entries.
+;MaxCallBacks           equ     32+4            ;maximum number of call back table entries.
 
 ;; MED increased 512 to 1024, 12/05/95
 IFDEF BIGSTACK

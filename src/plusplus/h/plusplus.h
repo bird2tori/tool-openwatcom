@@ -24,18 +24,10 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  C++ common definitions.
 *
 ****************************************************************************/
 
-
-// PLUSPLUS.H -- C++ Common Definitions
-
-//
-// 91/06/04 -- J.W.Welch        -- defined
-// 91/11/07 -- J.W.Welch        -- placed common definitions in WCCP.H
-// 92/12/29 -- B.J. Stecher     -- QNX support
 
 #include <stdlib.h>
 #include <string.h>
@@ -51,12 +43,6 @@
 
 #ifndef NDEBUG
 #define OPT_BR          // OPTIMA-STYLE BROWSING
-#if defined( __X86__ )
-void __trap();
-#pragma aux __trap = "int 3h";
-#elif defined( __AXP__ )
-#define __trap()        _asm { call_pal 0x080 };
-#endif
 #endif
 
 #define  __FAR  #@should not be used anymore@#
@@ -87,8 +73,8 @@ void CFatal( char *msg );
     #define DbgUseless()        (CFatal( "this code isn't useless!" __location ))
 #else
     #include "toggle.h"
-    #define DbgVerify( cond, msg )
-    #define DbgDefault( msg )
+    #define DbgVerify( cond, msg ) if( ! ( cond ) ) do {} while( 0 )
+    #define DbgDefault( msg ) default: do {} while( 0 )
     #define DbgAssert( cond )
     #define DbgStmt( stmt )
     #define IfDbgToggle( n )
@@ -121,8 +107,8 @@ typedef struct type     *TYPE;      // type pointer
 #define PCH_struct      struct      // use to indicate struct is saved in PCH
 
 union cgvalue {                     // CGVALUE: one of
-    target_ulong        uvalue;     // - unsigned integer
-    target_long         ivalue;     // - signed integer
+    uintptr_t           uvalue;     // - unsigned integer (must be ptr sized)
+    intptr_t            ivalue;     // - signed integer (must be ptr sized)
     void                *pvalue;    // - pointer
 };
 

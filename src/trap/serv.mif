@@ -65,16 +65,21 @@ sys_axp_nt      = sys ntaxp op st=16k, modname=$^&, desc $(description)
 
 sys_ppc_nt      = sys ntppc op st=16k, modname=$^&, desc $(description)
 
+!ifndef cpu
+!errord 'cpu' macro not defined
+!endif
+!ifndef os
+!error 'os' macro not defined
+!endif
+
+# Default target executable name
+!define targ_$(cpu)_$(os) $(xname).exe
+
+# Overrides for targets that don't match the common pattern
 targ_x86_os2    = $(xname)1.exe
-targ_x86_os2v2  = $(xname).exe
 targ_x86_qnx    = $(xname).qnx
-targ_x86_linux  = $(xname).elf
-targ_x86_win    = $(xname).exe
-targ_x86_dos    = $(xname).exe
 targ_x86_rsi    = $(xname).exp
-targ_x86_cw     = $(xname).exe
 targ_x86_ads    = $(xname).exp
-targ_x86_rdos   = $(xname).exe
 !ifndef targ_pls
 targ_x86_pls    = $(xname).exp
 !endif
@@ -83,18 +88,9 @@ targ_x86_nt     = jvmhlp_g.dll
 !endif
 !ifeq srv msj
 targ_x86_nt     = msjhlp.dll
-!else
-targ_x86_nt     = $(xname).exe
 !endif
 targ_x86_nlm    = $(xname).nlm
-targ_x86_nto    = $(xname).elf
 
-targ_axp_nt     = $(xname).exe
-
-targ_ppc_nt     = $(xname).exe
-
-targ_ppc_linux  = $(xname).elf
-targ_mips_linux = $(xname).elf
 
 dig_os = $(os)
 !include $(dig_dir)/mif/trpcli.mif

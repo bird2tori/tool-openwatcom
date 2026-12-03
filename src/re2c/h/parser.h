@@ -24,8 +24,7 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Parser interface for re2c.
 *
 ****************************************************************************/
 
@@ -47,6 +46,6 @@ public:
     static Symbol *find(const SubStr&);
 };
 
-void parse(int, std::ostream&);
+void parse(FILE *, std::ostream&);
 
 #endif

@@ -81,7 +81,7 @@ extern  hw_reg_set      High64Reg( hw_reg_set );
 extern  hw_reg_set      Low64Reg( hw_reg_set );
 extern  type_length     NewBase( name * );
 extern  int             GetLog2( unsigned_32 );
-extern  unsigned        UseRepForm( unsigned );
+extern  bool            UseRepForm( unsigned );
 extern  void            DoNothing( instruction * );
 extern  bool            BaseIsSP( name * );
 extern  seg_id          AskCode16Seg( void );
@@ -429,6 +429,10 @@ extern  void    LayLeaRegOp( instruction *ins )
         case 3: shift = 1;  break;
         case 5: shift = 2;  break;
         case 9: shift = 3;  break;
+        default:
+            /* Cannot happen, see V_LEA in DoVerify() */
+            Zoiks( ZOIKS_078 );
+            shift = 0;  /* shut up the compiler */
         }
         disp = GetNextAddConstant( ins );   /* 2004-11-05  RomanT */
         EA( left->r.reg, left->r.reg, shift, disp, NULL, TRUE );

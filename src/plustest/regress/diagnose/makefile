@@ -95,7 +95,7 @@ diagaxp.out : ./catfile.exe $(diags_sys)
     @%make diag_clean
 
 ./catfile.exe: source/catfile.c
-    $(bld_cl) $< $(wcl_util_opts)
+    $(host_cl) $(host_cl_opts) $<
 
 diag_clean : .procedure
     @if exist *.err rm -f *.err

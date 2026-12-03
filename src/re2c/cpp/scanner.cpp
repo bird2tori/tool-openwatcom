@@ -24,14 +24,14 @@
 *
 *  ========================================================================
 *
-* Description:  WHEN YOU FIGURE OUT WHAT THIS FILE DOES, PLEASE
-*               DESCRIBE IT HERE!
+* Description:  Input scanner for re2c.
 *
 ****************************************************************************/
 
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 #include <iostream>
 #include <unistd.h>
 #include "scanner.h"
@@ -55,7 +55,7 @@ extern YYSTYPE yylval;
 #define RETURN(i)       {cur = cursor; return i;}
 
 
-Scanner::Scanner(int i) : in(i),
+Scanner::Scanner(FILE *f) : in(f),
         bot(NULL), tok(NULL), ptr(NULL), cur(NULL), pos(NULL), lim(NULL),
         top(NULL), eof(NULL), tchar(0), tline(0), cline(1) {
     ;
@@ -84,7 +84,7 @@ uchar *Scanner::fill(uchar *cursor){
             delete bot;
             bot = buf;
         }
-        if((cnt = read(in, (char*) lim, BSIZE)) != BSIZE){
+        if((cnt = fread((char*) lim, 1, BSIZE, in)) != BSIZE){
             eof = &lim[cnt]; *eof++ = '\n';
         }
         lim += cnt;
@@ -467,7 +467,7 @@ yy86:
 
 }
 
-void Scanner::fatal(char *msg){
+void Scanner::fatal(const char *msg){
     std::cerr << "line " << tline << ", column " << (tchar + 1) << ": "
         << msg << std::endl;
     exit(1);

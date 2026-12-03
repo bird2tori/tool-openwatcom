@@ -36,8 +36,8 @@ inc_dirs +=  -I"$(lib_misc_dir)/h" -I"$(orl_dir)/h"
 # Instructions for building the executable.
 #
 
-lib.exe :  $(libstub_objs) $(version_res_$(host_os)_$(host_cpu))
-        $(linker) $(lflags) name $^@ file {$(libstub_objs)}
+lib.exe :  $(libstub_objs) $(cl_objs) $(version_res_$(host_os)_$(host_cpu))
+        $(cl) $(clflags) $(libstub_objs) $(cl_objs)
 !ifdef version_res_$(host_os)_$(host_cpu)
         $(rc) -k $(version_res_$(host_os)_$(host_cpu)) $^@
 !endif

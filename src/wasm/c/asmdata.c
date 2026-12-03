@@ -104,6 +104,9 @@ static void output_float( unsigned char index, unsigned no_of_bytes, char negati
         case BYTE_8:
             char_ptr = (char *)&double_value;
             break;
+        default:
+            /* Should not happen! */
+            char_ptr = NULL;
         }
     }
 
@@ -117,12 +120,12 @@ static void output_float( unsigned char index, unsigned no_of_bytes, char negati
 }
 
 #if defined( _STANDALONE_ )
-static void update_sizes( asm_sym *sym, bool first, unsigned no_of_bytes )
-/************************************************************************/
+static void update_sizes( asm_sym *sym, bool first_sym, unsigned no_of_bytes )
+/****************************************************************************/
 {
     sym->total_length++;
     sym->total_size += no_of_bytes;
-    if( first ) {
+    if( first_sym ) {
         sym->first_length++;
         sym->first_size += no_of_bytes;
     }
@@ -658,7 +661,7 @@ static int dup_array( asm_sym *sym, asm_sym *struct_sym, int start_pos, unsigned
 */
 {
     int                 cur_pos = start_pos;
-    int                 returned_pos;
+    int                 returned_pos = 0;   /* Just to shut up gcc. */
     int                 count;
 #if defined( _STANDALONE_ )
     bool                was_first;
@@ -741,7 +744,7 @@ int data_init( int sym_loc, int initializer_loc )
     struct asm_sym      *sym = NULL;
     struct asm_sym      *struct_sym = NULL;
 #if defined( _STANDALONE_ )
-    uint                old_offset;
+    uint                old_offset = 0; /* Just to shut up gcc. */
     char                label_dir = FALSE;
 
     struct_field = FALSE;

@@ -413,13 +413,6 @@ unsigned ReqGet_err_text( void )
     return( strlen( err_txt ) + 1 );
 }
 
-/* Helper function for FindFilePath():
-** check if a file named "name" exists, optionally with one of the
-** file name extensions from "ext_list".  
-** "end" points to the original end of "name"
-** Result:  0 if found with output value of "name"
-**         -1 if nothing found.
-*/
 static int tryPath( char *name, char *end, char *ext_list )
 {
     char    *p;
@@ -429,7 +422,7 @@ static int tryPath( char *name, char *end, char *ext_list )
     done = FALSE;
     do {
         if( *ext_list == 0 ) {
-            done = TRUE;
+            done = 1;
         }
         for( p = end; (*p = *ext_list) != 0; ++p,++ext_list ) {
         }
@@ -445,15 +438,6 @@ static int tryPath( char *name, char *end, char *ext_list )
     return( -1 );
 }
 
-/* Find a file with path name "pgm".
-** If the file name has no extension, try if it can be found with one of the 
-** file name extensions from "ext_list" (a sequence of NUL-terminated strings,
-** ending in a empty string).
-** If the path name contains no directory names, search along the PATH list
-** Return: 0 if file was found (name to be found in "buffer")
-**         1 if not found (no PATH search done).
-**        -1 if not PATH search performed, but nothing found
-*/
 int FindFilePath( char *pgm, char *buffer, char *ext_list )
 {
     char    *p;
@@ -461,7 +445,7 @@ int FindFilePath( char *pgm, char *buffer, char *ext_list )
     char    *p3;
     BOOL    have_ext;
     BOOL    have_path;
-    char    envbuf[2048];
+    char    envbuf[512];
 
     have_ext = FALSE;
     have_path = FALSE;
@@ -485,7 +469,7 @@ int FindFilePath( char *pgm, char *buffer, char *ext_list )
         return( 0 );
     }
     if( have_path ) {
-        return( 1 );
+        return( TRUE );
     }
     GetEnvironmentVariable( "PATH", envbuf, sizeof( envbuf ) );
     p = envbuf;
