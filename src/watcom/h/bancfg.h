@@ -38,4 +38,8 @@
 #define _BANEXTRA   " Bird Build"
 #define _BANEXSHORT " BB"
 #endif
-#define _BANBUILDNOSTR "-39041"
+#ifndef _BETASTR_
+# define _BETASTR_  "_beta"
+#endif
+#define _BANBUILDNO ".39041"
+#define _BANGITHASH "" /* e.g. "+ad9e617c6" */
