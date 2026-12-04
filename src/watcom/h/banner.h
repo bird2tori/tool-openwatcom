@@ -44,7 +44,7 @@
 #define _BETA_                  _BANEXTRA
 #endif
 
-#define CURR_YEAR       "2012"
+#define CURR_YEAR       "2026"
 
 #define banner1p1(p)  p
 #define banner1p2(v)  "Version " v
@@ -76,29 +76,29 @@
 #define _RC_DELIM_RIGHT_        ]
 
 #if _BANVER == 1200
-    #define BAN_VER_STR "1.0" _BETA_
+    #define BAN_VER_STR "1.0" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 1210
-    #define BAN_VER_STR "1.1" _BETA_
+    #define BAN_VER_STR "1.1" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 1220
-    #define BAN_VER_STR "1.2" _BETA_
+    #define BAN_VER_STR "1.2" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 1230
-    #define BAN_VER_STR "1.3" _BETA_
+    #define BAN_VER_STR "1.3" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 1240
-    #define BAN_VER_STR "1.4" _BETA_
+    #define BAN_VER_STR "1.4" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 1250
-    #define BAN_VER_STR "1.5" _BETA_
+    #define BAN_VER_STR "1.5" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 1260
-    #define BAN_VER_STR "1.6" _BETA_
+    #define BAN_VER_STR "1.6" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 1270
-    #define BAN_VER_STR "1.7" _BETA_
+    #define BAN_VER_STR "1.7" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 1280
-    #define BAN_VER_STR "1.8" _BETA_
+    #define BAN_VER_STR "1.8" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 1290
-    #define BAN_VER_STR "1.9" _BETA_
+    #define BAN_VER_STR "1.9" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 2000
-    #define BAN_VER_STR "2.0" _BETA_
+    #define BAN_VER_STR "2.0" _BANBUILDNOSTR _BETA_
 #elif _BANVER == 2010
-    #define BAN_VER_STR "2.1" _BETA_
+    #define BAN_VER_STR "2.1" _BANBUILDNOSTR _BETA_
 #else
     #error **** Specified Banner version not supported ****
 #endif

@@ -31,5 +31,11 @@
 
 #define _BANVER     2000
 #define _BETAVER    1
+#if 0
 #define _BANEXTRA   " Limited Availability"
 #define _BANEXSHORT " LA"
+#else
+#define _BANEXTRA   " Bird Build"
+#define _BANEXSHORT " BB"
+#endif
+#define _BANBUILDNOSTR "-39041"
